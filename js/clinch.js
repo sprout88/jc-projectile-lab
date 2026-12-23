@@ -13,7 +13,7 @@ const CLINCH = { shoot: 0.28, stab: 0.28, bare: 0.42 };   // 붙잡고 나서 �
 // 지금 클릭하면 붙잡힐 적. 겨눈 쪽으로 팔이 닿는 적 가운데 가장 가까운 하나입니다.
 function clinchTarget() {
   const kind = closeKind();
-  if (!kind || over || player.grab || player.swing || player.load || player.born < 1 || (kind !== 'bare' && player.ammo <= 0)) return null;
+  if (!kind || over || player.grab || player.swing || player.roll || player.load || player.born < 1 || (kind !== 'bare' && player.ammo <= 0)) return null;
   let best = null, least = RULES.reach + BODY;
   for (const e of enemies) {
     const gap = dist(e, player) - e.def.radius;

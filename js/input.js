@@ -32,7 +32,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (code === 'Space' && !control) {
-    if (fighting() && !(e.repeat && planning())) trigger.held = trigger.tap = true;
+    if (fighting() && !e.repeat) tumble();
     e.preventDefault();
     return;
   }
@@ -55,7 +55,6 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => {
   if (e.key === 'Meta') held.clear();         // 맥에서는 Cmd를 누른 동안 뗀 키의 소식이 오지 않습니다
   held.delete(e.code);
-  if (e.code === 'Space') trigger.held = false;
 });
 
 // R: 본 게임에서는 무기를 내려놓고 빈손이 됩니다. 연구실에서는 탄약을 채웁니다.
@@ -95,7 +94,7 @@ function touchDown(e) {
   const at = spot(e), side = at.x < world.w / 2 ? 'walk' : 'aim';
   pointer.touch = true;
   if (thumbs[side]) return;
-  thumbs[side] = { id: e.pointerId, x0: at.x, y0: at.y, x: at.x, y: at.y };
+  thumbs[side] = { id: e.pointerId, x0: at.x, y0: at.y, x: at.x, y: at.y, at: performance.now() };
   if (side === 'aim') {                       // 톡 치면 그 자리로 한 발
     stick.aim = Math.atan2(at.y - player.y, at.x - player.x);
     trigger.held = trigger.tap = true;
@@ -112,7 +111,10 @@ function touchMove(e) {
   }
 }
 function touchUp(e) {
-  if (thumbs.walk?.id === e.pointerId) { thumbs.walk = null; Object.assign(stick, { on: false, x: 0, y: 0 }); }
+  if (thumbs.walk?.id === e.pointerId) {
+    const t = thumbs.walk;
+    if (performance.now() - t.at < 220 && Math.hypot(t.x - t.x0, t.y - t.y0) > 24 && fighting()) tumble();   // 왼손 엄지를 짧게 튕기면 구릅니다
+    thumbs.walk = null; Object.assign(stick, { on: false, x: 0, y: 0 }); }
   if (thumbs.aim?.id === e.pointerId) { thumbs.aim = null; trigger.held = false; }
 }
 

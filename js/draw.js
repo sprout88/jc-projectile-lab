@@ -125,6 +125,41 @@ function drawInReach() {
 }
 
 /* ───────── 플레이어 ───────── */
+/* 앞구르기를 위에서 본 모습. 네 자세 사이를 이어 갑니다: 몸을 던짐, 어깨로 닿으며 웅크림, 등으로 넘어감, 발을 디딤.
+     at 진행(0~1)   head 머리의 앞뒤 자리   under 머리가 몸 밑에 있는지   back 몸통의 길이   arm, leg 오른쪽 [팔꿈치, 손], [무릎, 발]. 왼쪽은 거울처럼 같습니다 */
+const TUMBLE = [
+  { at: 0, head: 4, back: 4, arm: [[8, 13], [17, 10]], leg: [[-10, 7], [-18, 6]] },
+  { at: 0.2, head: 9, back: 16, arm: [[15, 13], [27, 8]], leg: [[-20, 7], [-31, 8]] },
+  { at: 0.45, head: 11, under: true, back: 8, arm: [[8, 14], [13, 8]], leg: [[-10, 9], [-14, 4]] },
+  { at: 0.7, head: -8, under: true, back: 8, arm: [[4, 14], [9, 11]], leg: [[9, 9], [15, 6]] },
+  { at: 1, head: 2, back: 2, arm: [[7, 14], [14, 11]], leg: [[5, 7], [9, 6]] },
+];
+function drawRoll(t) {
+  const n = Math.max(1, TUMBLE.findIndex(p => p.at >= t)), a = TUMBLE[n - 1], b = TUMBLE[n], k = clamp((t - a.at) / (b.at - a.at), 0, 1);
+  const limbs = new Path2D(), body = new Path2D(), back = mix(a.back, b.back, k);
+  for (const [part, root] of [['arm', [0, 9]], ['leg', [-back, 5]]]) for (const side of [-1, 1]) {
+    limbs.moveTo(root[0], root[1] * side);
+    a[part].forEach(([x, y], i) => limbs.lineTo(mix(x, b[part][i][0], k), mix(y, b[part][i][1], k) * side));
+  }
+  body.moveTo(0, -6);
+  body.lineTo(0, 6);
+  body.lineTo(-back, 0);
+  body.closePath();
+  const head = disc(mix(a.head, b.head, k), 0, 7.5), under = (k < 0.5 ? a : b).under;
+  ctx.rotate(player.rollTo);
+  if (player.gun) { ctx.save(); ctx.translate(mix(a.arm[1][0], b.arm[1][0], k), -mix(a.arm[1][1], b.arm[1][1], k)); inHand(ctx, player.gun, player.ammo); ctx.restore(); }
+  if (under) paint(ctx, head, COLOR.orange, 3.6);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const [edge, color] of [[2.6, pen.paper], [0, COLOR.orange]]) {
+    ctx.strokeStyle = ctx.fillStyle = color;
+    ctx.lineWidth = 6 + edge;
+    ctx.stroke(limbs);
+    ctx.lineWidth = 10 + edge;
+    ctx.stroke(body);
+    ctx.fill(body);
+  }
+  if (!under) paint(ctx, head, COLOR.orange, 3.6);
+}
 function drawPlayer() {
   if (over === 'lost') return;
   const k = BODY / 20 * player.born;
@@ -132,6 +167,7 @@ function drawPlayer() {
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
+  if (player.roll) { drawRoll(player.roll); ctx.restore(); return; }
   const stack = player.gun === 'shuriken', empty = !player.swing && (stack ? !player.ammo : player.toss);   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
   const g = player.grab, pull = g ? Math.min(1, g.t / 0.2) * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) : 0;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
   heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, turn: player.swing ? swingTurn(player.swing) : 0, hands: g ? 1 : 0, thrust: g ? pull : player.swing ? 8 : stack ? 7 * player.toss : player.gun === 'spear' ? -12 * player.draw : 5 * player.draw, count: player.ammo });

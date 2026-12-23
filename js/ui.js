@@ -218,7 +218,7 @@ const ACTS = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (e.detail) e.target.closest('button, [type=checkbox]')?.blur();   // 마우스로 누른 뒤의 스페이스는 단추가 아니라 방아쇠입니다
+  if (e.detail) e.target.closest('button, [type=checkbox]')?.blur();   // 마우스로 누른 뒤의 스페이스는 단추가 아니라 구르기입니다
   if (!b) return;
   sound.click();
   if (b.dataset.go) go(b.dataset.go);
