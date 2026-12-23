@@ -75,10 +75,9 @@
   <footer id="hud">
     <button class="gun" id="dropButton" tabindex="-1"><canvas id="slot" aria-hidden="true"></canvas><b id="gunName"></b></button>
     <div class="bars">
-      <span>탄약</span><div class="gauge ammo" id="ammoBar"><i></i><i></i><i></i></div><output id="ammo"></output>
-      <span>체력</span><div class="gauge" id="hpBar"><i></i><i></i><i></i></div><output id="hp"></output>
+      <span>탄약</span><div class="gauge ammo" id="ammoBar"><i></i><i></i></div><output id="ammo"></output>
+      <span>체력</span><div class="gauge" id="hpBar"><i></i><i></i></div><output id="hp"></output>
     </div>
-    <b id="combo" class="gone" aria-hidden="true"><span></span></b>
     <dl data-for="game">
       <div><dt>웨이브</dt><dd id="wave"></dd></div>
       <div><dt>시간</dt><dd id="time"></dd></div>
@@ -130,7 +129,7 @@
   </div>
 </section>
 
-<div id="shutter" class="on shut" aria-hidden="true"><i></i><i></i></div>
+<div id="shutter" class="on shut" aria-hidden="true"></div>
 
 <!-- 모듈이 아닌 일반 스크립트라서 파일을 더블클릭해 열어도 동작합니다. 순서대로 불러오며, 맨 위 선언을 서로 공유합니다. -->
 <script src="js/config.js"></script>

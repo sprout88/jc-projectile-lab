@@ -23,7 +23,7 @@ function frame(now) {
   if (!room.backdrop && !paused) for (let rest = real * RULES.pace * slow.k; rest > 1e-6; rest -= 1 / 60) update(Math.min(rest, 1 / 60));
   draw(real);
   drawIcons();
-  drawPlate(real);
+  drawPlate();
   hud();
 }
 

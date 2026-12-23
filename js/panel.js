@@ -5,20 +5,14 @@ const DESKS = {                               // 방마다 고치는 값
   enemies: { shelf: 'enemy', title: '적 설계', one: '이 적 기본값으로', all: '적 모두 기본값으로', tip: '바꾼 값은 바로 적용되고, 본 게임에도 쓰입니다.' },
   brief: { shelf: 'rule', title: '판 설계', one: '규칙 기본값으로', all: '무기와 적까지 전부', tip: '무기와 적은 각자의 연구실에서 고칩니다.' },
 };
-const desk = { room: '', shelf: '', id: '', old: '', slide: 1, t: 0 };   // 패널이 보여 주는 것. slide는 그림이 미끄러져 들어온 정도(0~1)
+const desk = { room: '', shelf: '', id: '', old: '', slide: 1 };   // 패널이 보여 주는 것. slide는 그림이 미끄러져 들어온 정도(0~1)
 const itemOf = (shelf, id) => shelf === 'rule' ? RULES : SHELVES[shelf].items[id];
 const changed = (shelf, id) => SHELVES[shelf].groups.some(g => g.knobs.some(({ key }) => itemOf(shelf, id)[key] !== BASE[shelf][id][key]));
 
-// 값이 바뀐 글자를 톡 튀게 합니다.
-const pop = (el, from = 1.45) => el.animate({ transform: [`scale(${from})`, 'none'] }, { duration: 340, easing: CURVE.backOut });
-function put(el, text, bounce = true) {
-  if (el.textContent === String(text)) return;
-  el.textContent = text;
-  if (bounce) pop(el);
-}
+const put = (el, text) => { if (el.textContent !== String(text)) el.textContent = text; };   // 달라졌을 때만 고쳐 씁니다
 
 /* ───────── 작은 그림들 ─────────
-   목록, 지시서, 패널, 상태 띠의 그림판입니다. 매 프레임 다시 그려서 살아 움직입니다. */
+   목록, 지시서, 패널, 상태 띠의 그림판입니다. 크기나 색이 바뀌면 바로 따라가도록 매 프레임 다시 그리지만, 그림은 가만히 있습니다. */
 let icons = [];
 function sketch(c, draw) {                    // 그림판을 또렷하게 맞추고, 가운데를 (0, 0)으로 놓고 그립니다
   const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
@@ -30,39 +24,18 @@ function sketch(c, draw) {                    // 그림판을 또렷하게 맞�
   g.setTransform(dpr, 0, 0, dpr, c.width / 2, c.height / 2);
   draw(g, w, h);
 }
-function addIcon(host, shelf, id, dark) {     // 마우스를 올리거나 고르면 튀어 오릅니다
-  const o = { canvas: host.querySelector('canvas'), host, shelf, id, dark, grow: 0, angle: 0 };
-  tween(o, { grow: 1 }, 0.6, Ease.backOut, { line: 'ui', delay: 0.25 + icons.length * 0.025 });
-  host.addEventListener('pointerenter', () => kickIcon(o));
-  icons.push(o);
-  return o;
-}
-function kickIcon(o) {
-  Object.assign(o, { grow: 0.6, angle: -0.5 });
-  tween(o, { grow: 1, angle: 0 }, 0.7, Ease.elasticOut, { line: 'ui' });
-}
+const addIcon = (host, shelf, id, dark) => icons.push({ canvas: host.querySelector('canvas'), host, shelf, id, dark });
 function drawIcons() {
-  for (const o of icons) sketch(o.canvas, (g, w, h) => {
-    const lit = o.host.ariaPressed === 'true', live = lit || o.host.matches(':hover');
-    withPen(o.dark && !lit ? { ink: DAY.white, paper: live ? '#444444' : DAY.black } : {}, () => {
-      const k = Math.max(0, o.grow);
-      if (o.shelf === 'weapon') {
-        g.scale(k * Math.min(w / 160, h / 64), k * Math.min(w / 160, h / 64));
-        g.rotate(o.angle);
-        gunSide(g, o.id);
-      } else {
-        const size = clamp(ENEMIES[o.id].radius / 22, 0.75, 1.5) * h * 0.37 / 20;
-        g.scale(k * size, k * size);
-        portrait(g, o.id, live ? desk.t : 0, o.angle);
-      }
+  for (const { canvas, host, shelf, id, dark } of icons) sketch(canvas, (g, w, h) => {
+    const colors = !dark || host.ariaPressed === 'true' ? {} : { ink: DAY.white, paper: host.matches(':hover') ? DAY.ink : COLOR.black };
+    withPen(colors, () => {
+      const k = shelf === 'weapon' ? Math.min(w / 160, h / 64) : clamp(ENEMIES[id].radius / 22, 0.75, 1.5) * h * 0.37 / 20;
+      g.scale(k, k);
+      shelf === 'weapon' ? gunSide(g, id) : portrait(g, id);
     });
   });
 }
-// 적의 초상: 이쪽저쪽을 둘러보며, 가끔 공격을 벼릅니다.
-function portrait(g, type, t, tilt = 0) {
-  const wind = clamp(Math.sin(t * 1.7) * 3 - 2, 0, 1);
-  foeArt(g, type, { angle: Math.sin(t * 0.9) * 0.35 + tilt, t, step: t * 5, wind, guard: (ENEMIES[type].guard ?? 0) * DEG });
-}
+const portrait = (g, type) => foeArt(g, type, { guard: (ENEMIES[type].guard ?? 0) * DEG });
 
 /* ───────── 왼쪽 목록 ───────── */
 function buildList(shelf) {
@@ -70,7 +43,6 @@ function buildList(shelf) {
   $('list').replaceChildren(...Object.entries(SHELVES[shelf].items).map(([id, item], i) => {
     const b = document.createElement('button');
     b.dataset.id = id;
-    b.style.setProperty('--i', i);
     b.innerHTML = `<kbd>${(i + 1) % 10}</kbd><canvas></canvas><span>${item.name}</span>`;
     b.addEventListener('click', () => pick(id));
     addIcon(b, shelf, id, true);
@@ -95,8 +67,6 @@ function pick(id) {
   }
   Object.assign(tally, { fired: 0, hit: 0, hurt: 0, log: [], lives: [] });
   showDesk(id);
-  const o = icons.find(o => o.id === id);
-  if (o) kickIcon(o);
 }
 
 /* ───────── 오른쪽 패널 ───────── */
@@ -145,7 +115,6 @@ function makeKnob(shelf, spec) {
     }
     if (item()[spec.key] === v) return;
     item()[spec.key] = v;
-    if (out) pop(out, 1.25);
     show();
     retuned(spec.key);
   }
@@ -194,11 +163,10 @@ function openDesk(name) {
 function showDesk(id = desk.id) {
   const fresh = id !== desk.id, item = itemOf(desk.shelf, id);
   if (fresh) {
-    Object.assign(desk, { old: desk.id, id, slide: 0 });
-    tween(desk, { slide: 1 }, 0.55, Ease.backOut, { line: 'ui' });
+    Object.assign(desk, { old: desk.id, id, slide: desk.id ? 0 : 1 });
+    tween(desk, { slide: 1 }, 0.3, Ease.expoOut, { line: 'ui' });
     $('itemName').textContent = item.name ?? '규칙';
     $('itemNote').textContent = item.note ?? '이번 판의 조건을 정합니다.';
-    for (const el of [$('itemName'), $('itemNote')]) el.animate({ transform: ['translateX(70px)', 'none'], opacity: [0, 1] }, { duration: 420, easing: CURVE.expoOut });
   }
   racks[desk.shelf].knobs.forEach(k => k.show());
   for (const group of racks[desk.shelf].el.children) group.hidden = [...group.children].slice(1).every(el => el.hidden);
@@ -220,7 +188,7 @@ function retuned(key) {
   facts.forEach(([name, value], i) => {
     const el = $('facts').children[i];
     el.querySelector('dt').textContent = name;
-    put(el.querySelector('b'), value, 1.2);
+    put(el.querySelector('b'), value);
   });
 }
 
@@ -248,12 +216,7 @@ const FACTS = {                               // 여러 슬라이더를 합친 �
 };
 
 // 검은 띠의 설명. 마우스가 올라간 슬라이더를 풀어 말합니다.
-function hintKnob(text = DESKS[desk.room].tip) {
-  const el = $('tip').firstElementChild;
-  if (el.textContent === text) return;
-  el.textContent = text;
-  el.animate({ transform: ['translateX(18px)', 'none'], opacity: [0, 1] }, { duration: 220, easing: CURVE.expoOut });
-}
+const hintKnob = (text = DESKS[desk.room].tip) => put($('tip').firstElementChild, text);
 $('knobs').addEventListener('pointerleave', () => hintKnob());
 
 /* ───────── 기본값으로 ───────── */
@@ -273,7 +236,6 @@ $('undoShelf').addEventListener('click', e => {
   const b = e.currentTarget, ask = () => { clearTimeout(sure); sure = 0; b.textContent = DESKS[desk.room].all; };
   if (!sure) {
     b.textContent = '정말 되돌릴까요?';
-    pop(b, 1.15);
     sure = setTimeout(ask, 3000);
     return;
   }
@@ -282,38 +244,20 @@ $('undoShelf').addEventListener('click', e => {
   restored();
 });
 
-// 흰 칸의 큰 그림. 고르면 앞의 것이 밀려 나가고 새것이 들어옵니다. 무기는 실제로 쏘는 대로 튕깁니다.
-function drawPlate(dt) {
-  desk.t += dt;
+// 흰 칸의 큰 그림. 고르면 앞의 것이 밀려 나가고 새것이 들어온 뒤, 가만히 있습니다.
+function drawPlate() {
   if (!DESKS[scene]) return;
-  sketch($('plate'), (g, w, h) => {
-    g.strokeStyle = '#ececec';
-    g.lineWidth = 1;
-    g.beginPath();
-    for (let x = -w / 2 + (desk.t * 8 % 22); x < w / 2; x += 22) { g.moveTo(x, -h / 2); g.lineTo(x, h / 2); }
-    for (let y = -h / 2 + 11; y < h / 2; y += 22) { g.moveTo(-w / 2, y); g.lineTo(w / 2, y); }
-    g.stroke();
+  sketch($('plate'), (g, w) => {
     const figure = (id, x) => {
       if (!id) return;
+      const k = desk.shelf === 'weapon' ? 1.22 : desk.shelf === 'enemy' ? Math.min(2.3, ENEMIES[id].radius / 20 * 1.6) : 1.9;   // 크기 슬라이더를 움직이면 적의 그림도 커집니다
       g.save();
       g.translate(w * (desk.shelf === 'weapon' ? 0.14 : 0.27) + x * w, -7);
-      if (desk.shelf === 'weapon') {
-        g.translate(-player.jolt.x * 1.4, 0);
-        g.rotate(Math.sin(desk.t * 1.6) * 0.025 - player.jolt.x * 0.006);
-        g.scale(1.22, 1.22);
-        gunSide(g, id);
-      } else if (desk.shelf === 'enemy') {
-        const k = Math.min(2.3, ENEMIES[id].radius / 20 * 1.6);   // 크기 슬라이더를 움직이면 그림도 커집니다
-        g.scale(k, k);
-        portrait(g, id, desk.t);
-      } else {
-        const beat = desk.t / 1.3, gun = WEAPON_IDS[Math.floor(beat) % WEAPON_IDS.length];
-        g.scale(1.9, 1.9);
-        heroArt(g, gun, { angle: Math.sin(desk.t * 0.8) * 0.3, out: Ease.backOut(Math.min(1, beat % 1 * 4)), spin: desk.t * 9 });
-      }
+      g.scale(k, k);
+      desk.shelf === 'weapon' ? gunSide(g, id) : desk.shelf === 'enemy' ? portrait(g, id) : heroArt(g, 'pistol');
       g.restore();
     };
-    if (desk.slide < 1 && desk.old) figure(desk.old, -desk.slide);
+    if (desk.slide < 1) figure(desk.old, -desk.slide);
     figure(desk.id, 1 - desk.slide);
   });
 }
