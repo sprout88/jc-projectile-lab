@@ -1,0 +1,249 @@
+/* 흑백이 기본이고, 색은 뜻이 있을 때만 씁니다: 노랑과 주황은 나와 고른 것, 빨강은 위험.
+   움직임의 곡선(--expo-out, --back-out, --elastic-out, --bounce-out …)은 js/tween.js가 만들어 넣습니다.
+   화면에 새로 나타나는 것은 @keyframes로, 상태가 바뀌는 것은 transition으로 움직입니다. */
+@property --p{syntax:'<percentage>';inherits:true;initial-value:0%}   /* 숫자로 등록해 두어야 슬라이더 막대가 끊기지 않고 미끄러집니다 */
+:root{color-scheme:dark;font-synthesis:none;
+  --ink:#2e2e2e;--black:#0b0b0b;--white:#fff;--grey:#8c8c8c;--dim:#5c5c5c;--soft:#c4c4c4;
+  --yellow:#ffc800;--orange:#ff8c00;--deep:#ff5a00;--red:#f01414;
+  --display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template:"top top top" auto "list center panel" minmax(0,1fr)/auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;background:var(--ink);color:var(--white);user-select:none;-webkit-user-select:none;font:17px/1.4 var(--body)}
+h1,h2,h3,p,dl,dd,menu,fieldset,legend{margin:0;padding:0;border:0;font-weight:400}
+menu{list-style:none}
+button{border:0;padding:0 14px;min-height:34px;font:inherit;color:inherit;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input{accent-color:var(--orange)}
+input[type=checkbox]{width:20px;height:20px;margin:0;cursor:pointer}
+label{cursor:pointer}
+canvas{display:block}
+[hidden]{display:none!important}
+.by-touch{display:none}
+@media (hover:none) and (pointer:coarse){.by-key{display:none}.by-touch{display:inline}}
+
+/* 방마다 감추는 것 */
+[data-scene=title] :is(#top,#list,#panel,#hud),[data-scene=game] :is(#top,#list,#panel),[data-scene=brief] :is(#list,#hud),:is([data-scene=weapons],[data-scene=enemies]) :is(#combo,#pauseButton),[data-for]{display:none}
+[data-scene=game] [data-for=game],[data-scene=weapons] [data-for=weapons],[data-scene=enemies] [data-for=enemies]{display:flex!important}
+
+/* 나타나는 움직임. from만 적어 두면 제자리까지 곡선을 따라 옵니다 */
+@keyframes from-top{from{transform:translateY(-110%)}}
+@keyframes from-bottom{from{transform:translateY(110%)}}
+@keyframes from-left{from{transform:translateX(-110%)}}
+@keyframes from-right{from{transform:translateX(110%)}}
+@keyframes from-far-right{from{transform:translateX(75vw)}}
+@keyframes rise{from{transform:translateY(34px);opacity:0}}
+@keyframes drop{from{transform:translateY(-2.4em) rotate(-16deg);opacity:0}30%{opacity:1}}
+@keyframes slam{from{transform:scale(4.5) rotate(24deg);opacity:0}40%{opacity:1}}
+@keyframes unfold{from{transform:scale(.2,.015)}38%{transform:scale(1,.015)}}
+@keyframes blink{from{opacity:1}to{opacity:.4}}
+
+/* ───────── 위쪽 띠: 방 고르기 ───────── */
+#top{grid-area:top;z-index:2;display:flex;align-items:stretch;gap:4px;height:46px;padding:0 10px;background:var(--black);border-bottom:4px solid var(--white);animation:from-top .5s .1s var(--back-out) backwards}
+#top button{position:relative;white-space:nowrap;transition:color .15s}
+#top button:hover{color:var(--orange)}
+#tabs{display:flex;margin:0 auto 0 12px}
+#tabs button{isolation:isolate;padding:0 24px;font-size:20px}
+#tabs button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--white);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--back-out)}
+#tabs button[aria-current=page]{color:var(--ink)}
+#tabs button[aria-current=page]::before{transform:none}
+
+/* ───────── 왼쪽: 무기나 적의 목록 ───────── */
+#list{grid-area:list;display:flex;flex-direction:column;width:188px;padding:8px 0;overflow:hidden auto;background:var(--black)}
+#list button{position:relative;isolation:isolate;flex:1 0 44px;max-height:62px;display:grid;grid-template-columns:20px 64px 1fr;align-items:center;gap:8px;padding:0 10px;font-size:18px;line-height:1.1;text-align:left;white-space:nowrap;transition:color .1s;animation:from-left .5s calc(.12s + var(--i)*35ms) var(--back-out) backwards}
+#list button::before{content:"";position:absolute;inset:2px 0;z-index:-1;background:#444;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--expo-out)}
+#list button:is(:hover,[aria-pressed=true])::before{transform:none}
+#list button[aria-pressed=true]{color:var(--ink)}
+#list button[aria-pressed=true]::before{background:var(--white)}
+#list button:focus-visible{outline-offset:-3px}
+#list kbd{display:grid;place-content:center;width:20px;height:20px;font:15px/1 var(--body);background:#3c3c3c;color:var(--white);transition:background .15s,transform .6s var(--elastic-out)}
+#list [aria-pressed=true] kbd{background:var(--orange);color:var(--ink);transform:scale(1.2) rotate(-6deg)}
+#list canvas{width:64px;height:36px}
+#list .changed::after{content:"";position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+
+/* ───────── 가운데: 도구, 싸움터, 상태 띠 ───────── */
+#center{grid-area:center;display:flex;flex-direction:column;min-height:0}
+#tools>div{flex-wrap:wrap;align-items:center;gap:2px 20px;min-height:44px;padding:3px 14px;background:var(--ink);animation:from-top .45s .15s var(--back-out) backwards}
+#tools label{display:flex;align-items:center;gap:7px;min-height:32px;white-space:nowrap}
+#tools .step{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#tools .step b{min-width:1.1em;font-weight:400;font-size:20px;line-height:1;text-align:center;color:var(--orange)}
+#whichGun b{min-width:4.8em!important}
+#tools .keys{margin-left:auto;font-size:15px;color:#a8a8a8;white-space:nowrap}
+:is(.step,.knob .rail) button,.foot button,.veil p button{min-height:0;background:var(--white);color:var(--ink);box-shadow:3px 3px 0 var(--grey);transition:transform .3s var(--back-out),box-shadow .3s var(--back-out),background .1s}
+:is(.step,.knob .rail) button{width:26px;height:22px;padding:0;font-size:11px;line-height:1;box-shadow:2px 2px 0 var(--grey);touch-action:none}
+:is(.step,.knob .rail) button:hover,.foot button:hover,.veil p button:hover{background:var(--orange)}
+:is(.step,.knob .rail) button:active,.foot button:active,.veil p button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--grey);transition-duration:.05s}
+
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--ink)}
+#arena{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+:is([data-scene=game],[data-scene=weapons],[data-scene=enemies]) #arena{cursor:none}
+
+#hud{z-index:1;display:flex;align-items:center;gap:22px;height:84px;padding:0 20px 0 14px;border-top:4px solid var(--white);background:var(--ink);animation:from-bottom .5s .2s var(--back-out) backwards}
+#hud .gun{flex:none;display:grid;justify-items:center;width:132px;padding:0;line-height:1;transition:transform .35s var(--back-out)}
+#hud .gun:hover{color:var(--orange);transform:scale(1.06)}
+#slot{width:124px;height:48px}
+#gunName{font:900 20px/1 var(--display);white-space:nowrap}
+.bars{flex:0 1 430px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px 10px;font-size:18px;line-height:1;white-space:nowrap}
+.bars output{min-width:3.4em;font-size:21px;font-variant-numeric:tabular-nums}
+.gauge{position:relative;height:22px;background:var(--dim)}
+.gauge i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--k,1))}
+.gauge i:nth-child(1){background:var(--red);transition:transform .7s .15s var(--cubic-out)}       /* 깎인 만큼 남았다가 뒤따라 줄어듭니다 */
+.gauge i:nth-child(2){background:var(--white);transition:transform .3s var(--back-out)}
+.gauge i:nth-child(3){transform:none;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--n,1) - 2px),var(--ink) calc(100%/var(--n,1) - 2px) calc(100%/var(--n,1)))}
+.gauge.ammo i:nth-child(1){background:var(--grey)}
+.gauge.ammo i:nth-child(2){background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.gauge.ammo.busy i:nth-child(2){background:var(--grey);transition:none}
+.gauge.low{animation:alarm .5s steps(2,jump-none) infinite}
+.gauge.low i:nth-child(2){background:var(--red)}
+@keyframes alarm{to{box-shadow:0 0 0 3px var(--red)}}
+#combo{flex:none;min-width:4.2em;font:900 31px/1 var(--display);color:var(--yellow);white-space:nowrap;transition:transform .3s var(--back-out)}
+#combo::after{content:"";display:block;height:5px;margin-top:5px;background:currentColor;transform-origin:left;transform:scaleX(var(--c,0))}
+#combo.gone{transform:scale(0);transition-timing-function:var(--back-in)}
+#hud dl{flex:none;align-items:baseline;gap:22px;margin-left:auto;white-space:nowrap}
+#hud dl div{display:flex;align-items:baseline;gap:8px}
+#hud dt{color:var(--orange)}
+#hud dd{font-size:25px;line-height:1;font-variant-numeric:tabular-nums}
+#hud .big dd{min-width:1.25em;font:900 48px/1 var(--display)}
+#hud dl:not([data-for=game]) div{flex-direction:column;align-items:flex-end;gap:4px}   /* 연구실은 자리가 좁아 이름을 값 위에 얹습니다 */
+#hud dl:not([data-for=game]) dt{font-size:15px;line-height:1}
+#hud dl:not([data-for=game]) dd{font-size:32px}
+#pauseButton{flex:none;width:44px;height:44px;padding:0;font-size:15px;background:var(--black);transition:transform .35s var(--back-out),background .1s}
+#pauseButton:hover{background:var(--orange);color:var(--ink);transform:scale(1.1)}
+
+/* ───────── 오른쪽: 설계 패널 ───────── */
+#panel{grid-area:panel;display:flex;flex-direction:column;width:356px;overflow:hidden;background:var(--ink);border-left:4px solid var(--black);animation:from-right .55s .1s var(--back-out) backwards}
+#panelTitle{padding:7px 0 5px;font:900 26px/1.1 var(--display);text-align:center}
+.plate{position:relative;flex:none;height:118px;overflow:hidden;color:var(--ink);background:var(--white)}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%}
+.plate h3{position:absolute;left:14px;top:9px;font:900 26px/1 var(--display);text-shadow:0 0 5px var(--white),0 0 5px var(--white)}
+.plate p{position:absolute;left:14px;right:14px;bottom:6px;font-size:15px;line-height:1.15;color:#555;text-shadow:0 0 4px var(--white),0 0 4px var(--white),0 0 4px var(--white)}
+#tip{display:grid;align-items:center;flex:none;min-height:46px;padding:3px 14px;overflow:hidden;font-size:15px;line-height:1.25;color:#c9f4ff;background:var(--black)}
+#facts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:7px 14px 5px;border-bottom:1px solid var(--dim)}
+#facts dt{font-size:14px;color:var(--soft);white-space:nowrap}
+#facts dd{font-size:22px;line-height:1.1;white-space:nowrap}
+#facts b{display:inline-block;font-weight:400}
+#knobs{flex:1;overflow:auto;padding:2px 10px 10px 14px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.rack legend{padding:9px 0 3px;font-size:15px;color:var(--orange)}
+.rack legend::before{content:"■ ";font-size:11px;vertical-align:1px}
+.knob{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;padding:3px 0 6px;font-size:16px;line-height:1.2}
+.knob .side{display:flex;align-items:center;gap:7px}
+.knob output{min-width:2.4em;text-align:right;font-size:18px}
+.knob .undo{min-height:0;width:20px;height:20px;padding:0;font-size:16px;line-height:1;color:var(--orange);transform:scale(0) rotate(-180deg);transition:transform .45s var(--back-out)}
+.knob.changed .undo{transform:none}
+.knob.changed output{color:var(--orange)}
+.knob .rail{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+/* 막대: 끝에 가까울수록 노랑에서 빨강으로 바뀝니다. 아래의 작은 세모가 기본값입니다 */
+.track{position:relative;flex:1;height:16px;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),var(--ink) calc(5% - 2px) 5%),linear-gradient(90deg,transparent var(--p),var(--dim) var(--p)),linear-gradient(90deg,var(--yellow) 0 40%,#ffa200 40% 65%,var(--deep) 65% 85%,var(--red) 85%);transition:--p .55s var(--back-out)}
+.track::before{content:"";position:absolute;left:var(--d);bottom:-6px;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom:5px solid var(--grey)}
+.track::after{content:"";position:absolute;left:var(--p);top:-3px;bottom:-3px;width:7px;margin-left:-3px;background:var(--white);outline:2px solid var(--ink)}
+.track::before,.track::after{pointer-events:none}   /* 손잡이를 잡아도 아래의 진짜 슬라이더가 받습니다 */
+.track:hover::after{background:var(--orange)}
+.track.drag{transition:none}
+.track input{position:absolute;left:0;top:-6px;width:100%;height:28px;margin:0;opacity:0;cursor:ew-resize}
+.track:has(:focus-visible){outline:3px solid var(--orange);outline-offset:3px}
+.foot{flex:none;display:flex;flex-wrap:wrap;gap:8px 12px;padding:8px 14px 11px;border-top:1px solid var(--dim)}
+.foot button,.veil p button{min-height:30px;padding:0 11px;font-size:15px;white-space:nowrap}
+.foot button:disabled{opacity:.3;pointer-events:none}
+
+/* ───────── 타이틀 ───────── */
+#title,#brief{position:absolute;inset:0;display:none}
+[data-scene=title] #title,[data-scene=brief] #brief{display:grid}
+#title{grid-template-rows:36% 1fr auto auto;overflow:hidden}
+.logo{display:grid;align-content:center;justify-items:start;padding:0 4vw;color:var(--black);background:linear-gradient(100deg,var(--white) 60%,#dcdcdc 84%,var(--white) 92%);animation:from-top .6s .15s var(--bounce-out) backwards}
+.logo h1{position:relative;font:900 clamp(40px,min(10.4vw,24vh),168px)/.92 var(--display);letter-spacing:-.01em;white-space:nowrap;transform:skewX(-12deg)}
+.logo h1 span span{display:inline-block;white-space:pre;text-shadow:.05em .05em 0 #d0d0d0;animation:drop .6s calc(.45s + var(--i)*45ms) var(--bounce-out) backwards}
+.logo em{position:absolute;z-index:1;right:-.5em;bottom:-.3em;font-style:normal;font-size:.66em;color:var(--red);text-shadow:.06em .06em 0 #c4c4c4;rotate:-8deg;animation:slam .5s 1.35s var(--back-out) backwards}
+.logo p{margin:.5em 0 0 .3em;font-size:clamp(13px,1.6vw,21px);letter-spacing:.5em;white-space:nowrap;animation:from-left .7s 1s var(--expo-out) backwards}
+#title menu{align-self:center;justify-self:end;width:min(620px,47vw);font:900 clamp(28px,min(4.4vw,8.4vh),58px)/1.22 var(--display)}
+#title li{animation:from-far-right .65s calc(.8s + var(--i,0)*.1s) var(--back-out) backwards}
+#title li:nth-child(2){--i:1;margin-left:1.1em}
+#title li:nth-child(3){--i:2;margin-left:2.2em}
+:is(#title,.box) menu button{position:relative;isolation:isolate;display:flex;align-items:center;gap:.5em;width:100%;padding:0 .5em;text-align:left;white-space:nowrap;transition:transform .45s var(--back-out),color .1s}
+:is(#title,.box) menu button::before{content:"";flex:none;width:.32em;height:.32em;background:currentColor;animation:blink 1s steps(2,jump-none) infinite}
+:is(#title,.box) li:nth-child(even) button::before{animation-delay:-.5s}
+:is(#title,.box) menu button::after{content:"";position:absolute;inset:.1em 0;z-index:-1;background:rgba(255,255,255,.2);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--expo-out)}
+:is(#title,.box) menu button:is(:hover,:focus-visible){transform:translateX(.35em);color:var(--orange);outline:0}
+:is(#title,.box) menu button:is(:hover,:focus-visible)::after{transform:none}
+#title .hint{justify-self:end;margin:0 3.4vw 12px;padding:0 .5em;text-align:right;font-size:19px;color:#c9f4ff;background:var(--black)}
+#title .keys{padding:7px 4vw;text-align:center;font-size:17px;color:var(--ink);background:var(--white);animation:from-bottom .5s .5s var(--back-out) backwards}
+
+/* ───────── 지시서: 본 게임 준비와 결과 ───────── */
+#brief{place-items:center;padding:12px;overflow:auto}
+.sheet{--c:26px;position:relative;word-break:keep-all;width:min(780px,100%);padding:20px 44px 14px;text-align:center;font-size:19px;line-height:1.4;color:var(--ink);clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));background:linear-gradient(var(--ink) 0 0) 0 50%/16px 34px no-repeat,linear-gradient(var(--ink) 0 0) 100% 50%/16px 34px no-repeat,repeating-linear-gradient(90deg,#e8e8e8 0 1px,transparent 1px 38px),repeating-linear-gradient(#e8e8e8 0 1px,transparent 1px 38px),var(--white);animation:unfold .55s .25s var(--expo-out) backwards}
+.sheet::before{content:"";position:absolute;left:0;right:0;top:-20px;height:16px;background:rgba(0,0,0,.09);animation:scan 5s linear infinite;pointer-events:none}
+@keyframes scan{to{transform:translateY(720px)}}
+.sheet>*{animation:rise .5s calc(.5s + var(--i,6)*60ms) var(--back-out) backwards}
+.sheet>:nth-child(1){--i:0}.sheet>:nth-child(2){--i:1}.sheet>:nth-child(3){--i:2}.sheet>:nth-child(4){--i:3}.sheet>:nth-child(5){--i:4}.sheet>:nth-child(6){--i:5}
+.sheet h2{font:900 clamp(34px,5vw,58px)/1.1 var(--display);color:var(--black);text-shadow:.05em .06em 0 #cfcfcf}
+.sheet em{font-style:normal;color:var(--red)}
+.sheet h3{margin:8px 0 1px;font-size:16px;color:#666}
+.sheet h3 small{font-size:14px;color:#8a8a8a}
+.sheet .row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.sheet .row button{display:grid;justify-items:center;align-content:start;flex:0 0 calc(10% - 2px);min-width:64px;padding:3px 0 4px;font-size:15px;line-height:1.1;white-space:nowrap;transition:transform .4s var(--back-out),background .1s,opacity .2s}
+#briefWeapons button{flex-basis:calc(20% - 2px);min-width:104px}
+.sheet .row button:hover{background:var(--yellow);transform:translateY(-3px) scale(1.06)}
+.sheet .row button.out{opacity:.25}
+.sheet .row canvas{width:60px;height:44px}
+#briefWeapons canvas{width:104px;height:38px}
+.sheet .row span{display:inline-block}
+.go{position:relative;margin-top:6px;padding:0 .4em 0 1.15em;font:900 46px/1.2 var(--display);color:var(--ink);transition:transform .6s var(--elastic-out),color .1s}
+.go::before{content:"";position:absolute;left:.3em;top:50%;margin-top:-.34em;border:.34em solid transparent;border-left:.56em solid currentColor;border-right:0;animation:blink 1s steps(2,jump-none) infinite}
+.go:is(:hover,:focus-visible){color:var(--deep);transform:scale(1.14);outline:0}
+.go:disabled{opacity:.25;pointer-events:none}
+
+/* ───────── 일시정지와 결과 ───────── */
+.veil{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(11,11,11,.74);animation:veil .25s}
+@keyframes veil{from{opacity:0}}
+.box{width:min(440px,100%);padding:18px 30px 22px;border:3px solid var(--white);background:linear-gradient(135deg,var(--grey) 11px,transparent 0) 5px 5px,linear-gradient(225deg,var(--grey) 11px,transparent 0) -5px 5px,linear-gradient(45deg,var(--grey) 11px,transparent 0) 5px -5px,linear-gradient(315deg,var(--grey) 11px,transparent 0) -5px -5px,var(--black);background-repeat:no-repeat;animation:unfold .45s var(--expo-out) backwards}
+.box h2{font:900 32px/1.2 var(--display);text-align:center}
+.box menu{margin:8px 0 16px;font-size:26px}
+.box li{animation:from-far-right .5s calc(.12s + var(--i,0)*50ms) var(--back-out) backwards}
+.box li:nth-child(2){--i:1}.box li:nth-child(3){--i:2}.box li:nth-child(4){--i:3}.box li:nth-child(5){--i:4}
+.box{overflow:hidden}
+.box menu button{min-height:42px}
+.veil p{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#record{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin:14px 0 4px;animation:none}
+#record div{animation:rise .5s calc(.6s + var(--i)*80ms) var(--back-out) backwards}
+#record dt{font-size:16px;color:#666}
+#record dd{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+#stamp{position:absolute;right:46px;top:30px;padding:4px 12px;border:5px solid var(--red);font:900 26px/1.1 var(--display);color:var(--red);rotate:12deg;animation:slam .35s 1.05s var(--expo-in) backwards}
+.lost #verdict{color:var(--red)}
+.sheet .small{margin-top:10px;padding-bottom:6px}
+
+/* ───────── 웨이브를 알리는 띠 ───────── */
+#banner{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.strip{position:absolute;left:0;right:0;top:8%;padding:9px 0 11px;text-align:center;background:var(--ink);border:solid var(--white);border-width:4px 0;animation:strip-in .35s var(--expo-out),strip-out .3s 1.6s var(--expo-in) forwards}
+@keyframes strip-in{from{transform:scaleY(0)}}
+@keyframes strip-out{to{transform:scaleY(0)}}
+.strip b{display:block;font:900 clamp(30px,5vw,58px)/1.05 var(--display)}
+.strip span{display:inline-block;white-space:pre;animation:drop .5s calc(.12s + var(--i)*40ms) var(--back-out) backwards,fly .25s calc(1.4s + var(--i)*18ms) var(--expo-in) forwards}
+@keyframes fly{to{transform:translateX(60vw) skewX(-40deg);opacity:0}}
+.strip small{display:block;font-size:21px;color:var(--orange);animation:from-left .5s .25s var(--expo-out) backwards}
+.strip.alarm{background:var(--red)}
+.strip.alarm small{color:var(--white)}
+
+/* ───────── 화면이 바뀔 때 닫혔다 열리는 문 ───────── */
+#shutter{position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none;visibility:hidden}
+#shutter.on{visibility:visible}
+#shutter.shut{pointer-events:auto}
+#shutter i{position:absolute;inset:0 -1px;background:var(--ink);transform:translateX(-101%);transition:transform .48s var(--expo-out)}
+#shutter i:last-child{transform:translateX(101%)}
+#shutter.shut i{transform:none;transition:transform .34s var(--expo-in)}
+#shutter i:first-child{clip-path:polygon(0 0,58.1% 0,42.1% 100%,0 100%)}
+#shutter i:last-child{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+#shutter i::after{content:"";position:absolute;inset:0;background:var(--white);clip-path:polygon(56.6% 0,57.4% 0,41.4% 100%,40.6% 100%)}
+#shutter i:last-child::after{background:var(--orange);clip-path:polygon(58.8% 0,59.6% 0,43.6% 100%,42.8% 100%)}
+
+/* ───────── 좁은 화면 ───────── */
+@media (min-width:1700px) and (min-height:1000px){#title :is(.keys,.hint),.sheet,.box{zoom:1.3}}
+@media (max-width:1270px){#tools .keys{display:none}}
+@media (max-width:1180px){.sheet{padding-inline:22px}.sheet .row button{min-width:60px}#list{width:92px}#list button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;flex-basis:56px;max-height:74px;padding:0 2px;font-size:15px}#list kbd{display:none}#panel{width:312px}#hud{gap:14px}#combo{min-width:0}#hud dl{gap:14px}#hud .gun{width:104px}#slot{width:100px}}
+@media (max-width:1000px){.sheet .row button,#briefWeapons button{flex-basis:calc(20% - 2px);min-width:56px}#briefWeapons canvas{width:84px;height:32px}#hud{gap:10px;padding:0 12px 0 8px}#hud .gun{width:78px}#slot{width:74px}#gunName{font-size:16px}.bars{gap:7px;font-size:16px}.bars output{font-size:17px}#hud dl,#hud dl:not([data-for=game]) div{gap:4px 10px}#hud dl:not([data-for=game]) dt{font-size:13px}#hud dl:not([data-for=game]) dd{font-size:26px}}
+@media (max-width:820px),(max-height:560px){#panelTitle,#facts,.plate p{display:none}.plate{height:46px}.plate canvas{left:auto;width:45%}#tip{min-height:30px}}
+@media (max-width:820px){body{grid-template:"top" auto "list" auto "center" minmax(300px,1fr) "panel" minmax(150px,38%)/minmax(0,1fr)}:is([data-scene=title],[data-scene=game]){grid-template:"center" minmax(0,1fr)/minmax(0,1fr)}#top button{padding:0 8px;font-size:15px}#top [data-act]{display:none}#tabs{margin-left:0}#tabs button{padding:0 14px;font-size:17px}#list{flex-direction:row;width:auto;padding:0 4px;overflow:auto hidden}#list button{flex:0 0 76px;height:58px}#panel{width:auto;border-left:0;border-top:4px solid var(--black)}#hud{height:auto;flex-wrap:wrap;padding:6px 10px;gap:4px 12px}#hud .gun{width:84px}#slot{width:80px;height:30px}.bars{flex:1 1 200px;font-size:15px}.gauge{height:15px}#hud .big dd{font-size:30px}#tools>div{gap:2px 14px;font-size:15px}.sheet{padding:16px 24px;font-size:17px}.sheet .row button{font-size:14px}.sheet .row canvas{width:46px;height:34px}#briefWeapons canvas{width:60px;height:26px}#title menu{width:74vw}#record{grid-template-columns:repeat(2,1fr)}#stamp{right:20px;top:14px;font-size:18px}}
+@media (max-height:700px){#hud{height:66px}#slot{height:36px}.gauge{height:16px}.sheet{padding-top:12px;font-size:17px;line-height:1.3}.sheet h2{font-size:36px}.sheet h3{margin-top:4px}.go{font-size:36px;margin-top:0}.sheet .row canvas{height:36px}#briefWeapons canvas{height:32px}}
+@media (min-width:1181px) and (max-height:700px){#list button{flex-basis:38px}}
+@media (max-height:560px){#start{position:sticky;bottom:6px;background:var(--white);box-shadow:0 0 0 3px var(--ink)}}   /* 아래까지 내리지 않아도 바로 시작할 수 있습니다 */
+
+/* 움직임을 줄여 달라고 한 사람에게는 곧바로 제자리에 놓습니다 */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
