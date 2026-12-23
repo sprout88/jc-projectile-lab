@@ -110,7 +110,7 @@ function hud() {
     });
   }
   put($('gunName'), w.name);
-  put($('ammoName'), w.kind === 'thrown' ? '개수' : '탄약');
+  put($('ammoName'), w.kind === 'thrown' || w.kind === 'swung' ? '개수' : '탄약');
 
   const endless = room.endless?.();
   $('ammoBar').classList.toggle('busy', !!busy);

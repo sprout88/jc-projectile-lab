@@ -1,13 +1,15 @@
 // 무기. 같은 종류끼리는 같은 부품(값)으로 만들어지고, 값의 조합이 곧 그 무기의 성격입니다. 무기 연구실의 슬라이더가 이 값들을 바로 바꿉니다
 
-/* 종류(kind)는 셋입니다.
+/* 종류(kind)는 넷입니다.
      thrown 손에 든 것을 던집니다. 맞으면 한 번에 쓰러지지만, 하나뿐이고(표창만 셋) 멀리 가지 못합니다. 빗나가면 바닥에 남습니다 (js/litter.js). 의자만 기절시킵니다
+     swung  손에 쥐고 휘두릅니다. 앞에 있는 적을 모두 때리고, 맞히면 부러집니다. 헛치면 부러지지 않습니다
      shot   활처럼 날아가는 것을 쏩니다
      gun    총. 날아가는 시간 없이 겨눈 곳에 즉시 맞습니다 (js/rays.js)
    look은 날아가는 모양입니다 (js/draw.js의 SHOTS).
    그 밖의 값은 아래 WEAPON_KNOBS에 하나씩 설명이 있습니다. 그 무기에 없는 값은 슬라이더도 나오지 않습니다. */
 const shot = values => ({ kind: 'shot', pool: true, stun: 0, kick: 0, pellets: 1, spreadTime: 0.3, pierce: 0, bounce: 0, homing: 0, blast: 0, returns: false, ...values });
 const thrown = values => ({ ...shot(values), kind: 'thrown' });
+const swung = values => ({ kind: 'swung', pool: true, ...values });
 const gun = values => ({ kind: 'gun', pool: true, stun: 0, pellets: 1, spreadTime: 0.3, pierce: 0, bounce: 0, blast: 0, ...values });
 const WEAPONS = {
   knife: thrown({
@@ -30,10 +32,9 @@ const WEAPONS = {
     damage: 100, ammo: 3, fireEvery: 0.2, bulletSpeed: 740, size: 7, range: 320, knock: 40,
     spreadStill: 2, spreadMove: 7, firePace: 0.9,
   }),
-  bat: thrown({
-    name: '몽둥이', note: '빙글빙글 돌며 넓게 쓸고 지나갑니다. 둘까지 쓰러뜨립니다.', look: 'bat',
-    damage: 100, ammo: 1, fireEvery: 0.6, bulletSpeed: 640, size: 17, range: 240, knock: 380, pierce: 1,
-    spreadStill: 0, spreadMove: 5, firePace: 0.7,
+  bat: swung({
+    name: '몽둥이', note: '크게 휘둘러 앞의 적을 모두 기절시키고 부러집니다.',
+    damage: 0, ammo: 1, fireEvery: 0.5, range: 70, arc: 130, knock: 380, stun: 2.5, firePace: 0.7,
   }),
   chair: thrown({
     name: '의자', note: '한 명에게 부딪혀 박살 납니다. 죽지는 않고 기절합니다.', look: 'chair',
@@ -74,7 +75,8 @@ const WEAPON_KNOBS = [
   { title: '날아가기', knobs: [
     { key: 'bulletSpeed', label: '탄속', min: 100, max: 3000, step: 10, tip: '초당 날아가는 거리입니다. 방의 짧은 변이 640입니다.' },
     { key: 'size', label: '탄 크기', min: 2, max: 24, step: 1, tip: '탄의 반지름입니다. 클수록 잘 맞습니다.' },
-    { key: 'range', label: '사거리', min: 80, max: 1600, step: 10, tip: '이만큼 날아가면 사라집니다. 바닥의 호가 그 거리입니다.' },
+    { key: 'range', label: '사거리', min: 40, max: 1600, step: 10, tip: '이만큼까지 닿습니다. 바닥의 호가 그 거리입니다.' },
+    { key: 'arc', label: '휘두르는 각도 (도)', min: 20, max: 360, step: 5, tip: '앞쪽으로 이 각도 안에 있는 적이 모두 맞습니다.' },
     { key: 'knock', label: '밀어내기', min: 0, max: 800, step: 10, tip: '맞은 적이 뒤로 밀리는 세기입니다. 큰 적은 덜 밀립니다.' },
   ] },
   { title: '조준', knobs: [

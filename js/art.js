@@ -110,6 +110,7 @@ function inHand(g, id, count = 1) {           // (0, 0)이 손입니다
   g.rotate(h.turn ?? 0);
   g.scale(h.k, h.k);
   g.translate(80 - h.x, 32 - h.y);
+  if (id === 'bat' && !count) { g.beginPath(); g.moveTo(-80, -32); g.lineTo(-8, -32); g.lineTo(2, -4); g.lineTo(-6, 2); g.lineTo(4, 32); g.lineTo(-80, 32); g.clip(); }   // 부러져 손잡이 쪽만 남음
   gunSide(g, id, 2.4 / h.k);
   g.restore();
 }

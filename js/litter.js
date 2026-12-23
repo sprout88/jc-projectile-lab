@@ -1,6 +1,6 @@
 // 빗나간 무기: 던진 것이 적의 몸에서 멈추지 않으면 바닥에 떨어져 남습니다. 흔적일 뿐, 다시 쓸 수는 없습니다
 
-const SPIN = { knife: 24, spear: 0, shuriken: 24, bat: 17, chair: 10 };   // 날아가며 도는 빠르기
+const SPIN = { knife: 24, spear: 0, shuriken: 24, chair: 10 };   // 날아가며 도는 빠르기
 let litter = [];
 
 // b가 있던 자리에서 angle 쪽으로 far만큼 미끄러지다 멈춥니다.

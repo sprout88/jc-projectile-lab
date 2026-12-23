@@ -5,7 +5,7 @@
 function drawAim() {
   const testing = room === ROOMS.weapons;
   if (!(testing || pointer.touch) || player.swap || over) return;
-  const half = Math.min(spread(), TAU / 2), r = BODY + (testing ? WEAPONS[player.gun].range : 130);
+  const w = WEAPONS[player.gun], half = w.arc ? w.arc * DEG / 2 : Math.min(spread(), TAU / 2), r = w.arc ? w.range : BODY + (testing ? w.range : 130);
   ctx.strokeStyle = COLOR.shade;
   ctx.lineWidth = 1.5;
   ctx.lineJoin = 'round';
@@ -117,8 +117,8 @@ function drawPlayer() {
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
-  const stack = player.gun === 'shuriken', empty = player.swap || (stack ? !player.ammo : player.toss);   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
-  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, thrust: stack ? 7 * player.toss : player.gun === 'spear' ? -12 * player.draw : 5 * player.draw, count: player.ammo });
+  const stack = player.gun === 'shuriken', empty = !player.swing && (player.swap || (stack ? !player.ammo : player.toss));   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
+  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, turn: player.swing ? swingTurn(player.swing) : 0, thrust: player.swing ? 8 : stack ? 7 * player.toss : player.gun === 'spear' ? -12 * player.draw : 5 * player.draw, count: player.ammo });
   ctx.restore();
   const ring = player.load ? 1 - player.load / 0.7 : player.draw;
   if (!ring) return;

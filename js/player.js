@@ -55,7 +55,7 @@ function aim() {
 // 지금의 탄퍼짐(라디안). 총알은 겨눈 방향에서 좌우로 이 각도 안의 아무 데로나 나갑니다.
 function spread() {
   const w = WEAPONS[player.gun];
-  return mix(w.spreadStill, w.spreadMove, player.loose) * DEG;
+  return w.arc ? 0 : mix(w.spreadStill, w.spreadMove, player.loose) * DEG;
 }
 
 // 조준이 흐트러지는 정도는 실제로 움직인 속도를 따라갑니다. 그래서 연사하느라 느려지면 덜 퍼지고, 벽에 막혀 서 있으면 모입니다.
@@ -75,6 +75,7 @@ function shootPlayer(dt) {
     player.ammo = WEAPONS[player.gun].ammo;
     sound.ready();
   }
+  if (player.swing) runSwing(dt);
   if (WEAPONS[player.gun].draw) drawBack(dt);
   else while (player.wait <= 0 && firing()) fire();
   player.wait = Math.max(0, player.wait);
@@ -95,12 +96,32 @@ function drawBack(dt) {
   if (pull >= DRAW_LEAST && !trigger.held && !over && !player.swap && !player.load) fire((pull - DRAW_LEAST) / (1 - DRAW_LEAST));
 }
 
+// 몽둥이: 뒤에서 앞으로 돌다가, 정면을 지나는 순간 앞에 있는 적을 모두 때리고 부러집니다. 헛치면 다시 휘두를 수 있습니다.
+const SWING = { hit: 0.07, across: 0.14, time: 0.32 };
+const swingTurn = t => t < SWING.across ? mix(-1.5, 1.3, t / SWING.across) : 1.3 * (1 - Ease.cubicOut(Math.min(1, (t - SWING.across) / (SWING.time - SWING.across))));
+function runSwing(dt) {
+  const before = player.swing, now = player.swing += dt, w = WEAPONS[player.gun];
+  if (now >= SWING.time) player.swing = 0;
+  if (before >= SWING.hit || now < SWING.hit || over || player.swap || player.load) return;
+  const reached = enemies.filter(e => {
+    const gap = dist(e, player), off = Math.abs(wrap(Math.atan2(e.y - player.y, e.x - player.x) - player.angle));
+    return e.born >= 1 && gap - e.def.radius < w.range && off < w.arc * DEG / 2 + Math.asin(Math.min(1, e.def.radius / gap)) && canSee(e, player);
+  });
+  if (!reached.length) return;
+  tally.hit++;
+  sound.thud(player.gun);
+  scatter(player.x + Math.cos(player.angle) * 50, player.y + Math.sin(player.angle) * 50, 14, { n: 9, color: COLOR.orange, angle: player.angle, wide: 1.2 });
+  for (const e of reached) wound(e, w.damage, Math.atan2(e.y - player.y, e.x - player.x), { knock: w.knock, stun: w.stun, by: player.gun });
+  if (!room.endless?.() && --player.ammo <= 0) room.dry();
+}
+
 // pull은 당긴 정도(0~1)입니다. 당기지 않는 무기는 언제나 1입니다.
 function fire(pull = 1) {
   const id = player.gun, w = WEAPONS[id], half = spread(), cos = Math.cos(player.angle), sin = Math.sin(player.angle);
   trigger.tap = false;
   player.wait += w.fireEvery;
   sound.shot(id);
+  if (w.kind === 'swung') { player.swing = 1e-6; tally.fired++; return; }
   if (w.kind === 'thrown') player.toss = 1;
   if (!room.endless?.()) player.ammo--;
   for (let i = 0; i < w.pellets; i++) {       // 여러 발은 부채꼴을 고르게 나눈 칸마다 하나씩 나갑니다
@@ -128,6 +149,7 @@ function equip(id) {
   player.load = 0;
   player.wait = 0;
   player.draw = 0;
+  player.swing = 0;
 }
 
 // to를 꺼냅니다. 꺼내는 동안에는 빈손입니다.
