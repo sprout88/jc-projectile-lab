@@ -2,7 +2,7 @@
 
 /* 종류(kind)는 넷입니다.
      thrown 손에 든 것을 던집니다. 맞으면 한 번에 쓰러지지만, 하나뿐이고(표창만 셋) 멀리 가지 못합니다. 빗나가면 바닥에 남습니다 (js/litter.js). 의자만 기절시킵니다
-     swung  손에 쥐고 휘두릅니다. 앞에 있는 적을 모두 때리고, 맞히면 부러집니다. 헛치면 부러지지 않습니다
+     swung  손에 쥐고 휘두릅니다. 앞에 있는 적을 모두 때립니다. 맞힌 횟수만 세어, 다 쓰면 부러집니다. 헛치면 줄지 않습니다
      shot   활처럼 날아가는 것을 쏩니다
      gun    총. 날아가는 시간 없이 겨눈 곳에 즉시 맞습니다 (js/rays.js)
    look은 날아가는 모양입니다 (js/draw.js의 SHOTS).
@@ -35,6 +35,10 @@ const WEAPONS = {
   bat: swung({
     name: '몽둥이', note: '크게 휘둘러 앞의 적을 모두 기절시키고 부러집니다.',
     damage: 0, ammo: 1, fireEvery: 0.5, range: 70, arc: 130, knock: 380, stun: 2.5, firePace: 0.7,
+  }),
+  katana: swung({
+    name: '일본도', note: '앞의 적을 모두 벱니다. 몇 번 베면 부러집니다.',
+    damage: 100, ammo: 4, fireEvery: 0.5, range: 80, arc: 110, knock: 90, stun: 0, firePace: 0.8,
   }),
   chair: thrown({
     name: '의자', note: '한 명에게 부딪혀 박살 납니다. 죽지는 않고 기절합니다.', look: 'chair',

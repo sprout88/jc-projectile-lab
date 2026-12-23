@@ -105,7 +105,7 @@ function hud() {
   });
   side($('slot'), id, { ink: DAY.white, paper: DAY.ink });
   put($('gunName'), w.name);
-  put($('ammoName'), w.kind === 'thrown' || w.kind === 'swung' ? '개수' : '탄약');
+  put($('ammoName'), w.kind === 'thrown' ? '개수' : w.kind === 'swung' ? '횟수' : '탄약');
 
   const endless = room.endless?.();
   $('ammoBar').classList.toggle('busy', !!busy);

@@ -65,6 +65,10 @@ const SIDE = {
     body: 'M8 26h5v3h45Q100 21 142 22q12 1 12 10t-12 10Q100 43 58 35H13v3H8z',
     slit: 'M20 29h2.500v6H20zM28 29h2.500v6h-2.500zM36 29h2.500v6h-2.500z',
   },
+  katana: {                                   // 길게 휜 날, 둥근 코등이, 끈을 감은 손잡이
+    body: 'M5 38Q22 36 38 32.500V39.500Q22 43 6 45zM38 26h4.500v20H38zM42.500 32Q100 29 146 13L158 8Q154 17 146 21.500Q100 38.500 42.500 39z',
+    slit: 'M9 41l3.500-2.500 3.500 1.500-3.500 2.500zM18 39.500l3.500-2.500 3.500 1.500-3.500 2.500zM27 37.500l3.500-2.500 3.500 1.500-3.500 2.500zM47 35.500Q100 32.500 147 17Q100 34.800 47 36.900z',
+  },
   chair: {
     body: 'M52 2h7v32h46v7h-4v21h-7V41H59v21h-7zM59 6h5v22h-5zM69 6h5v28h-5zM79 6h5v28h-5zM89 6h5v28h-5zM59 4h40v6H59zM94 4h6v30h-6z',
   },
@@ -93,7 +97,7 @@ const STAR = shapeOf('M0-11Q1.500-3 3-3 3-1.500 11 0 3 1.500 3 3 1.500 3 0 11-1.
 /* 손에 든 모습: 목록과 같은 옆모습을 눕혀서 작게 쥡니다. 위에서 봐도 무엇인지 알아볼 수 있습니다.
    k 크기, x·y 옆모습에서 손이 쥐는 자리, turn 눕힌 각도 */
 const HELD = {
-  knife: { k: 0.2, x: 40, y: 31 }, spear: { k: 0.42, x: 52, y: 32 }, bat: { k: 0.25, x: 26, y: 32 }, chair: { k: 0.42, x: 76, y: 4, turn: -TAU / 4 },
+  knife: { k: 0.2, x: 40, y: 31 }, spear: { k: 0.42, x: 52, y: 32 }, bat: { k: 0.25, x: 26, y: 32 }, katana: { k: 0.36, x: 26, y: 38 }, chair: { k: 0.42, x: 76, y: 4, turn: -TAU / 4 },
   bow: { k: 0.42, x: 74, y: 32 },
   pistol: { k: 0.27, x: 52, y: 24 }, revolver: { k: 0.29, x: 46, y: 26 }, machinegun: { k: 0.25, x: 66, y: 25 }, shotgun: { k: 0.25, x: 62, y: 23 }, sniper: { k: 0.3, x: 62, y: 28 },
 };
@@ -114,7 +118,7 @@ function inHand(g, id, count = 1) {           // (0, 0)이 손입니다
   g.rotate(h.turn ?? 0);
   g.scale(h.k, h.k);
   g.translate(80 - h.x, 32 - h.y);
-  if (id === 'bat' && !count) { g.beginPath(); g.moveTo(-80, -32); g.lineTo(-8, -32); g.lineTo(2, -4); g.lineTo(-6, 2); g.lineTo(4, 32); g.lineTo(-80, 32); g.clip(); }   // 부러져 손잡이 쪽만 남음
+  if ((id === 'bat' || id === 'katana') && !count) { g.beginPath(); g.moveTo(-80, -32); g.lineTo(-8, -32); g.lineTo(2, -4); g.lineTo(-6, 2); g.lineTo(4, 32); g.lineTo(-80, 32); g.clip(); }   // 부러져 손잡이 쪽만 남음
   gunSide(g, id, 2.4 / h.k);
   g.restore();
 }

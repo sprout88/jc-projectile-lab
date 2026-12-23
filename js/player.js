@@ -107,7 +107,7 @@ function drawBack(dt) {
   if (pull >= DRAW_LEAST && !trigger.held && !over && !player.load) fire((pull - DRAW_LEAST) / (1 - DRAW_LEAST));
 }
 
-// 몽둥이: 뒤에서 앞으로 돌다가, 정면을 지나는 순간 앞에 있는 적을 모두 때리고 부러집니다. 헛치면 다시 휘두를 수 있습니다.
+// 몽둥이와 일본도: 뒤에서 앞으로 돌다가, 정면을 지나는 순간 앞에 있는 적을 모두 때립니다. 맞힌 횟수를 다 쓰면 부러집니다.
 const SWING = { hit: 0.07, across: 0.14, time: 0.32 };
 const swingTurn = t => t < SWING.across ? mix(-1.5, 1.3, t / SWING.across) : 1.3 * (1 - Ease.cubicOut(Math.min(1, (t - SWING.across) / (SWING.time - SWING.across))));
 function runSwing(dt) {
@@ -124,9 +124,9 @@ function runSwing(dt) {
   if (!reached.length) return;
   tally.hit++;
   sound.thud(player.gun);
-  scatter(player.x + Math.cos(player.angle) * 50, player.y + Math.sin(player.angle) * 50, 14, { n: 9, color: COLOR.orange, angle: player.angle, wide: 1.2 });
-  for (const e of reached) wound(e, w.damage, Math.atan2(e.y - player.y, e.x - player.x), { knock: w.knock, stun: w.stun, by: player.gun });
   if (!room.endless?.()) player.ammo--;
+  if (player.ammo <= 0 || w.ammo === 1) scatter(player.x + Math.cos(player.angle) * 50, player.y + Math.sin(player.angle) * 50, 14, { n: 9, color: COLOR.orange, angle: player.angle, wide: 1.2 });
+  for (const e of reached) wound(e, w.damage, Math.atan2(e.y - player.y, e.x - player.x), { knock: w.knock, stun: w.stun, by: player.gun });
 }
 
 // pull은 당긴 정도(0~1)입니다. 당기지 않는 무기는 언제나 1입니다.

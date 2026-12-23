@@ -43,7 +43,7 @@ function buildList(shelf) {
   $('list').replaceChildren(...Object.entries(SHELVES[shelf].items).map(([id, item], i) => {
     const b = document.createElement('button');
     b.dataset.id = id;
-    b.innerHTML = `<kbd>${'1234567890-'[i] ?? ''}</kbd><canvas></canvas><span>${item.name}</span>`;
+    b.innerHTML = `<kbd>${'1234567890-='[i] ?? ''}</kbd><canvas></canvas><span>${item.name}</span>`;
     b.addEventListener('click', () => pick(id));
     addIcon(b, shelf, id, true);
     return b;
