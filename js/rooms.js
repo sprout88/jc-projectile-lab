@@ -14,7 +14,7 @@ const battle = {
   total: 0, left: 0, met: new Set(),          // 전체 수, 남은 수, 이미 소개한 종류
   fresh: true, plan: '', hp: 0,               // 아직 시작하지 않았는지, 이 판을 짠 조건, 이 판의 최대 체력
 };
-const planKey = () => [RULES.waves, ...Object.values(ENEMIES).map(d => d.count)].join();   // 이것이 달라지면 판을 새로 짜야 합니다
+const planKey = () => [RULES.waves, RULES.indoor, ...Object.values(ENEMIES).map(d => d.count)].join();   // 이것이 달라지면 판을 새로 짜야 합니다
 const headcount = () => Object.keys(ENEMIES).reduce((n, type) => n + ENEMIES[type].count, 0);
 
 // 적을 웨이브에 나눕니다. 종류마다 처음 나오는 때(from)부터 마지막까지 고르게 퍼뜨립니다.
@@ -133,6 +133,7 @@ const ROOMS = {
 
   game: {
     open() {
+      enterHouse();
       addCovers(RULES.cover);
       Object.assign(battle, { waves: planWaves(), at: -1, rest: 0, clear: false, standing: true, setting: false, met: new Set(), fresh: true, plan: planKey(), hp: RULES.hp });
       battle.total = battle.left = battle.waves.flat().length;

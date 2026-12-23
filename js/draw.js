@@ -250,6 +250,7 @@ function drawWorld(dt) {
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.fillStyle = COLOR.white;
   ctx.fillRect(0, 0, world.w, world.h);
+  drawHouse();
   drawAim();
   corpses.forEach(drawCorpse);
   for (const o of litter) drawTossed(o.id, o.x, o.y, o.angle, 1, o.alpha, COLOR.dead);
@@ -264,6 +265,7 @@ function drawWorld(dt) {
   drawPlayer();
   for (const b of bullets) b.thrown ? drawTossed(b.by, b.x, b.y, b.angle + b.age * SPIN[b.by], b.size / BASE.weapon[b.by].size) : SHOTS[b.look](b);
   bits.forEach(drawBit);
+  drawInnerWalls();
   drawWalls();
   drawReticle(dt);
   drawThumbs();

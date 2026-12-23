@@ -87,12 +87,13 @@ function drag(e, dt) {
   const gap = mix(dist(e, player), e.def.radius + BODY - 8, easeTo(dt, 24)), edge = WALL + e.def.radius;
   e.x = clamp(player.x + Math.cos(side) * gap, edge, world.w - edge);
   e.y = clamp(player.y + Math.sin(side) * gap, edge, world.h - edge);
+  keepOut(e, e.def.radius);
   e.angle += wrap(side - e.angle) * easeTo(dt, 14);
   e.vx = e.vy = e.kx = e.ky = 0;
 }
 
 /* ───────── 방에 놓인 무기 ─────────
-   본 게임의 바닥에 주황색으로 놓여 있고, 빈손으로 지나가면 집습니다. 회색으로 떨어진 것은 다 쓴 것이라 집을 수 없습니다. */
+   본 게임의 탁자와 바닥에 주황색으로 놓여 있고, 빈손으로 지나가면 집습니다. 회색으로 떨어진 것은 다 쓴 것이라 집을 수 없습니다. */
 let props = [];
 function layProp(id, x, y, more) {
   const o = { id, x, y, angle: random(-0.5, 0.5), size: 0, ...more };
@@ -100,9 +101,14 @@ function layProp(id, x, y, more) {
   tween(o, { size: 1 }, 0.35, Ease.cubicOut);
 }
 function layProps() {
+  const free = shuffle(tables.filter(t => Math.min(t.w, t.h) <= 50 && !props.some(o => offBox(o, t) < 1)));   // 탁자 위부터 놓고, 모자라면 바닥에 놓습니다
   for (let n = props.length; n < RULES.props; n++) {
-    let at;
-    for (let tries = 0; tries < 20; tries++) {
+    let at = null;
+    const t = free.pop();
+    if (t) {
+      const slide = random(-0.3, 0.3), wide = t.w > t.h;
+      at = { x: t.x + t.w * (0.5 + (wide ? slide : 0)), y: t.y + t.h * (0.5 + (wide ? 0 : slide)) };
+    } else for (let tries = 0; tries < 20; tries++) {
       at = freeSpot(18, 120);
       if (!props.some(o => dist(o, at) < 110)) break;
     }
@@ -111,7 +117,7 @@ function layProps() {
 }
 function pickUp() {
   for (const o of props) {
-    const near = dist(o, player) < BODY + 18;
+    const near = dist(o, player) < BODY + 30 && canSee(player, o);   // 탁자 너머로도 손이 닿습니다
     if (!near) o.mine = false;                // 방금 내려놓은 것은 한 걸음 떨어졌다 와야 다시 집습니다
     if (!near || o.mine || player.gun || player.grab || over || battle.standing) continue;
     props = props.filter(other => other !== o);

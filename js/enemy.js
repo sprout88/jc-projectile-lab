@@ -1,16 +1,16 @@
 // 적의 행동. 움직이는 법(MOVE)과 공격하는 법(ATTACK)을 적마다 하나씩 골라 씁니다(js/enemies.js의 move와 attack)
 
-/* s는 이번 걸음에 본 것: gap 플레이어까지의 거리, nx/ny 그 방향, off 몸을 더 돌려야 하는 각도, clear 가로막는 엄폐물이 없는지, blocked 아군이 사선을 막고 있는지
+/* s는 이번 걸음에 본 것: gap 플레이어까지의 거리, nx/ny 그 방향, off 몸을 더 돌려야 하는 각도, clear 가로막는 벽이 없는지, open 곧장 걸어갈 수 있는지, mx/my 걸어가야 할 방향, blocked 아군이 사선을 막고 있는지
    결과는 가고 싶은 방향이고, 길이 1이 제 속도입니다. */
 const MOVE = {
   still: () => [0, 0],
   chase(e, s) {                               // 살짝 갈지자로 다가옵니다
-    const sway = s.gap > 120 ? Math.sin(e.t * 1.7) * 0.4 : 0;
-    return [s.nx - s.ny * sway, s.ny + s.nx * sway];
+    const sway = s.open && s.gap > 120 ? Math.sin(e.t * 1.7) * 0.4 : 0;
+    return [s.mx - s.my * sway, s.my + s.mx * sway];
   },
   keep(e, s) {                                // 보이는 곳까지 나와 알맞은 거리를 두고, 그 안에서는 옆걸음을 칩니다
-    const want = s.gap > e.def.range || !s.clear ? 1 : s.gap < e.def.range * 0.6 ? -1 : 0, side = e.side * (want ? 0.25 : 0.5);
-    return [s.nx * want - s.ny * side, s.ny * want + s.nx * side];
+    const want = s.gap > e.def.range || !s.clear ? 1 : s.gap < e.def.range * 0.6 ? -1 : 0, side = e.side * (want ? (s.open ? 0.25 : 0) : 0.5), [x, y] = want > 0 ? [s.mx, s.my] : [s.nx, s.ny];
+    return [x * want - s.ny * side, y * want + s.nx * side];
   },
 };
 
@@ -49,7 +49,7 @@ const ATTACK = {
       return 0.05;
     }
     e.wait -= dt;
-    if (e.wait <= 0 && s.clear && s.gap < d.charge && Math.abs(s.off) < 0.3) { e.mode = 'coil'; e.wind = 0; }
+    if (e.wait <= 0 && s.open && s.gap < d.charge && Math.abs(s.off) < 0.3) { e.mode = 'coil'; e.wind = 0; }
     return s.gap < d.radius + BODY + 30 ? 0 : 1;
   },
 
@@ -69,8 +69,8 @@ const ATTACK = {
       return 0;
     }
     e.wait -= dt;
-    if (e.wait <= 0 && s.gap < reach && Math.abs(s.off) < 0.6) { e.mode = 'coil'; e.wind = 0; }
-    return s.gap < reach - 14 ? 0 : 1;
+    if (e.wait <= 0 && s.clear && s.gap < reach && Math.abs(s.off) < 0.6) { e.mode = 'coil'; e.wind = 0; }
+    return s.clear && s.gap < reach - 14 ? 0 : 1;
   },
 };
 const LOCK = 0.68;                            // 총을 겨누다가 방향을 굳히는 때(조준 시간의 비율)
@@ -103,7 +103,10 @@ function act(e, dt) {
     && enemies.some(o => o !== e && o.born >= 1 && dist(o, e) < gap && offLine(o, e, player) < o.def.radius + 4);
 
   const locked = e.mode === 'dash' || e.mode === 'tired' || (e.mode === 'coil' && e.wind > 0.55) || (e.mode === 'aim' && e.wind > LOCK);
-  if (!locked) e.angle += clamp(s.off, -d.turn * dt, d.turn * dt);
+  s.open = canWalk(e, player, d.radius - 1);
+  [s.mx, s.my] = s.open || d.move === 'still' ? [s.nx, s.ny] : wayToMe(e, dt);
+  const look = s.clear ? s.off : wrap(Math.atan2(s.my, s.mx) - e.angle);   // 내가 보이지 않으면 걷는 쪽을 봅니다
+  if (!locked) e.angle += clamp(look, -d.turn * dt, d.turn * dt);
 
   const pace = ATTACK[d.attack](e, dt, s);
   if (e.mode === 'dash') {
@@ -159,6 +162,7 @@ function moveEnemy(e, dt) {
     if (!over) pushOut(e, player, d.radius + BODY, 1);
     for (const o of covers) pushOut(e, o, d.radius + COVER_RADIUS, 1);
   }
+  if (!still && keepOut(e, d.radius) && e.mode === 'dash') rest(e);   // 벽이나 가구를 들이받으면 돌진이 끝납니다
   const edge = WALL + d.radius;
   e.x = clamp(e.x, edge, world.w - edge);
   e.y = clamp(e.y, edge, world.h - edge);

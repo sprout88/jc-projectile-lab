@@ -62,6 +62,7 @@ function movePlayer(dt) {
       player.x += (player.x - o.x) / gap * (need - gap);
       player.y += (player.y - o.y) / gap * (need - gap);
     }
+    keepOut(player, BODY);
     player.x = clamp(player.x, WALL + BODY, world.w - WALL - BODY);
     player.y = clamp(player.y, WALL + BODY, world.h - WALL - BODY);
   }
@@ -162,12 +163,13 @@ function fire(pull = 1) {
   if (w.kind === 'swung') { player.swing = 1e-6; tally.fired++; return; }
   if (w.kind === 'thrown') player.toss = 1;
   if (!room.endless?.()) player.ammo--;
+  const from = w.kind === 'gun' ? 0 : Math.max(0, Math.min(BODY + w.size * 0.5, sightLine(player.x, player.y, player.angle) - 2));   // 벽에 붙어 던져도 벽 너머에서 나오지 않습니다
   for (let i = 0; i < w.pellets; i++) {       // 여러 발은 부채꼴을 고르게 나눈 칸마다 하나씩 나갑니다
     const angle = player.angle + ((i + Math.random()) / w.pellets * 2 - 1) * half;
     if (w.kind === 'gun') {
       if (castRay({ ...w, by: id, x: player.x, y: player.y, angle, muzzle: BODY * 1.9, mine: true })) tally.hit++;
     } else launch({
-      x: player.x + cos * (BODY + w.size * 0.5), y: player.y + sin * (BODY + w.size * 0.5), angle,
+      x: player.x + cos * from, y: player.y + sin * from, angle,
       speed: w.bulletSpeed * mix(0.6, 1, pull) * (w.pellets > 1 ? random(0.88, 1.12) : 1),
       r: w.size, size: w.size, look: w.look, by: id, damage: w.damage, range: w.range * mix(0.4, 1, pull), knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown', breaks: w.breaks,
       pierce: w.pierce, bounce: w.bounce, homing: w.homing, blast: w.blast, returns: w.returns,

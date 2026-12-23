@@ -26,6 +26,7 @@ function clearRoom() {
   corpses = [];
   litter = [];
   props = [];
+  walls = []; tables = []; field = null;
   clock = 0;
   slow.k = 1;
   over = '';
@@ -41,11 +42,12 @@ function clearRoom() {
 function freeSpot(r, far, gap = 14) {
   const edge = WALL + r + 6;
   let spot;
-  for (let tries = 0; tries < 300; tries++) {
+  for (let tries = 0; tries < 390; tries++) {
     spot = { x: random(edge, world.w - edge), y: random(edge, world.h - edge) };
     if (dist(spot, player) < far * (1 - tries / 400)) continue;   // 자리가 없으면 조금씩 너그러워집니다
     if (enemies.some(e => dist(spot, e) < r + e.def.radius + gap)) continue;
     if (covers.some(o => dist(spot, o) < r + COVER_RADIUS + gap)) continue;
+    if (walls.some(b => offBox(spot, b) < r + 6) || tables.some(b => offBox(spot, b) < r + 6)) continue;
     break;
   }
   return spot;

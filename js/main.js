@@ -9,6 +9,7 @@ function resize() {
   if (kx === 1 && ky === 1 && world.scale === scale && world.dpr === dpr) return;
   Object.assign(world, { w: width / scale, h: height / scale, scale, dpr });
   for (const o of [player, ...enemies, ...covers, ...bullets, ...corpses, ...litter, ...props]) { o.x *= kx; o.y *= ky; }
+  if (plan && walls.length) buildHouse(plan);
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
 }

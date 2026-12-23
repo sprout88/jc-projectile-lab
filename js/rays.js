@@ -11,7 +11,12 @@ function toCircle(x, y, cos, sin, o, r) {
 function toWall(x, y, cos, sin) {             // 벽까지의 거리와, 그 벽이 보는 쪽
   const dx = cos > 0 ? (world.w - WALL - x) / cos : cos < 0 ? (WALL - x) / cos : Infinity;
   const dy = sin > 0 ? (world.h - WALL - y) / sin : sin < 0 ? (WALL - y) / sin : Infinity;
-  return dx < dy ? { d: Math.max(0, dx), nx: -Math.sign(cos), ny: 0 } : { d: Math.max(0, dy), nx: 0, ny: -Math.sign(sin) };
+  let best = dx < dy ? { d: Math.max(0, dx), nx: -Math.sign(cos), ny: 0 } : { d: Math.max(0, dy), nx: 0, ny: -Math.sign(sin) };
+  for (const b of walls) {
+    const hit = toBox(x, y, cos, sin, b);
+    if (hit && hit.d < best.d) best = hit;
+  }
+  return best;
 }
 
 // 이 각도로 벽이나 엄폐물에 막히기까지의 거리

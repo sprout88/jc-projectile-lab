@@ -91,6 +91,16 @@ function touch(b) {
     return;
   }
 
+  const wall = walls.find(w => offBox(b, w) < Math.min(b.r, 6));
+  if (wall && !b.back) {                      // 안쪽 벽: 가까운 면으로 나와 부딪힙니다
+    const px = clamp(b.x, wall.x, wall.x + wall.w), py = clamp(b.y, wall.y, wall.y + wall.h), hit = toBox(b.x - Math.cos(b.angle) * 40, b.y - Math.sin(b.angle) * 40, Math.cos(b.angle), Math.sin(b.angle), wall, Math.min(b.r, 6));
+    const [wx, wy] = hit ? [hit.nx, hit.ny] : [Math.sign(b.x - px), Math.sign(b.y - py)];
+    if (wx) b.x = (wx > 0 ? wall.x + wall.w : wall.x) + wx * (Math.min(b.r, 6) + 0.5);
+    if (wy) b.y = (wy > 0 ? wall.y + wall.h : wall.y) + wy * (Math.min(b.r, 6) + 0.5);
+    strike(b, wx, wy);
+    return;
+  }
+
   const cover = !b.back && covers.find(o => near(b, o, COVER_RADIUS + b.r));
   if (cover) {                                // 엄폐물은 막은 만큼 닳습니다
     const a = Math.atan2(b.y - cover.y, b.x - cover.x), far = COVER_RADIUS + b.r + 0.5;
