@@ -60,76 +60,42 @@ function gunSide(g, id, edge = 0) {
   g.restore();
 }
 
-/* ───────── 손에 쥔 모습 ─────────
-   위에서 본 총입니다. 몸의 반지름이 20인 칸에 그리고, 앞은 +x입니다. tip은 총구까지의 거리입니다. */
-const TOP = {
-  pistol: { tip: 30, body: 'M10-3.5h18v7H10z' },
-  machinegun: { tip: 36, body: 'M6-4h24v2h6v4h-6v2H22v8h-6V4H6z' },
-  shotgun: { tip: 38, body: 'M6-5.5h31v4.8H28v1.4h9v4.8H28V7H18V5.5H6z' },
-  sniper: { tip: 50, body: 'M4-2.5h7v-3h10v3h23v-1.5h6v8h-6V2.5H21v3H11v-3H4z' },
-  tesla: { tip: 36, body: 'M6-4h12v-3h3v3h3v-2l6-4h7v3h-5l-5 4v6l5 4h5v3h-7l-6-4V4h-3v3h-3V4H6z' },
+/* ───────── 위에서 본 모습 ─────────
+   아래 그림들은 모두 반지름 20인 칸에 그리고, 앞은 +x입니다. 그 원이 곧 맞는 범위입니다.
+   몸은 도형 하나, 총은 막대 하나입니다. 누구인지는 몸의 모양과 총의 길이로만 구별합니다. */
+const BODY_ART = disc(0, 0, 20);
+const DART = shapeOf('M23 0L-15 19-8 0-15-19z');
+const KITE = shapeOf('M20 0L0 17-20 0 0-17z');
+const bar = (long, half) => shapeOf(`M18 ${-half}H${long}V${half}H18z`);
+const RIFLE = bar(34, 4), LONG_GUN = bar(48, 2.5);
+const TOP = {                                 // 무기마다 길이와 굵기가 다릅니다
+  pistol: bar(31, 3.5), machinegun: bar(38, 4.5), shotgun: bar(36, 6.5), sniper: bar(50, 2.5),
+  tesla: shapeOf('M18-3H28V-8H38V-4H32V4H38V8H28V3H18z'),
 };
-for (const s of Object.values(TOP)) s.body = shapeOf(s.body);
-function gunTop(g, id, back) {                // back은 뒤로 밀린 거리
-  const s = TOP[id];
-  g.save();
-  g.translate(-back, 0);
-  paint(g, s.body);
-  g.restore();
-}
-
-/* ───────── 사람 ─────────
-   아래 그림들은 모두 반지름 20인 칸에 그립니다. 몸통이 그 원을 거의 채우고, 그 원이 곧 맞는 범위입니다. */
-const PART = {
-  shoulders: shapeOf('M-3-20C7-20 12-11 12 0S7 20-3 20-17 11-17 0-13-20-3-20z'),
-  arms: shapeOf('M-2-18L18-6.5 17-1-8-9zM-2 18L18 6.5 17 1-8 9z'),
-  head: disc(-2, 0, 9.5),
-  visor: shapeOf('M3.5-6.5Q8.5 0 3.5 6.5L.8 5Q4.3 0 .8-5z'),
-  rifle: shapeOf('M8-3h20v-1.5h5v9h-5V3H8z'),
-  horns: shapeOf('M9 0L5-8l7-9-13 2-13-5-1 11-5 9 5 9 1 11 13-5 13 2-7-9z'),
-  cloak: shapeOf('M16 0L4-12-19-19-11-6-14 0l3 6-8 13L4 12z'),
-  longGun: shapeOf('M4-2.2h9v-3h9v3h24v-1.8h7v8h-7V2.2H22v3h-9v-3H4z'),
-};
-
-// 조준과 발사: 쏘기 전에는 총을 뒤로 당겼다가(wind), 쏘는 순간 튕겨 나갑니다(jolt).
-const pulled = s => s.wind * 5 + s.jolt;
 
 /* s: angle 바라보는 각도, wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리
-   가만히 있을 때는 그림도 가만히 있습니다. 공격을 준비할 때만 총이나 주먹을 뒤로 당깁니다 */
+   가만히 있을 때는 그림도 가만히 있습니다. 쏘기 전에는 총을 뒤로 당겼다가, 쏘는 순간 튕겨 나갑니다. */
+const pulled = s => s.wind * 5 + s.jolt;
+function armed(g, s, body, gun) {
+  g.rotate(s.angle);
+  g.save(); g.translate(-pulled(s), 0); paint(g, gun); g.restore();
+  paint(g, body);
+}
 const FOE_ART = {
   gunner(g, s) {
-    g.rotate(s.angle);
-    paint(g, PART.shoulders);
-    paint(g, PART.arms);
-    g.save(); g.translate(-pulled(s), 0); paint(g, PART.rifle); g.restore();
-    paint(g, PART.head);
-    paint(g, PART.visor, pen.paper, 0);
+    armed(g, s, BODY_ART, RIFLE);
     glint(g, 34 - pulled(s), s.wind);
   },
-  rusher(g, s) {
+  rusher(g, s) {                              // 총이 없습니다. 덮치기 전에 몸을 뒤로 움츠립니다
     g.rotate(s.angle);
-    const cock = s.wind * 9 - s.jolt;
-    paint(g, PART.horns);
-    paint(g, disc(-4, 0, 8));
-    paint(g, disc(14 - cock, -12.5, 6.5));
-    paint(g, disc(14 - cock, 12.5, 6.5));
-    paint(g, PART.visor, pen.paper, 0);
+    g.translate(s.jolt - s.wind * 7, 0);
+    paint(g, DART);
   },
-  sniper(g, s) {
-    g.rotate(s.angle);
-    paint(g, PART.cloak);
-    g.save(); g.translate(-pulled(s), 0); paint(g, PART.longGun); g.restore();
-    paint(g, disc(-1, 0, 7.5));
-    g.save(); g.translate(0.5, 0); g.scale(0.8, 0.8); paint(g, PART.visor, pen.paper, 0); g.restore();
-  },
-  dummy(g, s) {                               // 무기 연구실의 표적
-    paint(g, disc(0, 0, 20));
-    for (const [r, width] of [[14.5, 2.4], [8.5, 2.4]]) {
-      g.lineWidth = width;
-      g.strokeStyle = pen.paper;
-      g.stroke(disc(0, 0, r));
-    }
-    paint(g, disc(0, 0, 3), pen.paper, 0);
+  sniper: (g, s) => armed(g, s, KITE, LONG_GUN),
+  dummy(g) {                                  // 무기 연구실의 표적
+    paint(g, BODY_ART);
+    paint(g, disc(0, 0, 11), pen.paper, 0);
+    paint(g, disc(0, 0, 5), pen.ink, 0);
   },
 };
 
@@ -145,13 +111,11 @@ function foeArt(g, type, s) {
   g.restore();
 }
 
-// 플레이어: 먹색 적들 사이에서 바로 찾을 수 있게 몸 전체가 주황색 한 가지입니다.
+// 플레이어: 주황색 원 하나와 손에 든 총. 먹색 적들 사이에서 바로 찾을 수 있습니다.
 function heroArt(g, id, { angle = 0, back = 0 } = {}) {
   g.save();
   g.rotate(angle);
-  paint(g, PART.shoulders, pen.hot);
-  paint(g, PART.arms, pen.hot);
-  if (id) gunTop(g, id, back);
-  paint(g, PART.head, pen.hot);
+  if (id) { g.save(); g.translate(-back, 0); paint(g, TOP[id]); g.restore(); }
+  paint(g, BODY_ART, pen.hot);
   g.restore();
 }
