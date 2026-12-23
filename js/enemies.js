@@ -8,29 +8,29 @@
 const ENEMIES = {
   rusher: {
     name: '주먹', note: '멀리서 곧장 달려와 붙잡고 매달립니다. 때리면 떨어집니다.', move: 'chase', attack: 'charge', from: 0,
-    count: 6, hp: 30, speed: 125, radius: 23, turn: 5, stagger: 0.5, fireEvery: 0.8, charge: 360, dash: 430, rest: 0.9, hold: 3,
+    count: 10, hp: 10, speed: 125, radius: 23, turn: 5, stagger: 0.5, fireEvery: 0.8, charge: 360, dash: 430, rest: 0.9, hold: 3,
   },
   stabber: {
     name: '칼잡이', note: '식칼을 내밀고 돌진합니다. 찔리면 피가 나 느려집니다.', move: 'chase', attack: 'charge', from: 0.2,
-    count: 5, hp: 20, speed: 165, radius: 20, turn: 5, stagger: 0.4, damage: 1, fireEvery: 0.8, charge: 230, dash: 540, rest: 0.7, bleed: 3,
+    count: 7, hp: 10, speed: 165, radius: 20, turn: 5, stagger: 0.4, damage: 1, fireEvery: 0.8, charge: 230, dash: 540, rest: 0.7, bleed: 3,
   },
   batter: {
-    name: '몽둥이', note: '다가와서 크게 휘두릅니다. 맞으면 멀리 밀려납니다.', move: 'chase', attack: 'swing', from: 0.2,
-    count: 4, hp: 40, speed: 130, radius: 23, turn: 4, stagger: 0.4, damage: 1, fireEvery: 0.5, reach: 46, rest: 0.8,
+    name: '몽둥이', note: '덩치가 커서 약한 무기는 두 번 버팁니다. 맞으면 멀리 밀려납니다.', move: 'chase', attack: 'swing', from: 0.2,
+    count: 5, hp: 20, speed: 130, radius: 23, turn: 4, stagger: 0.4, damage: 1, fireEvery: 0.5, reach: 46, rest: 0.8,
   },
   gunner: {
     name: '총잡이', note: '붉은 선이 굵어지면 곧 쏩니다. 옆으로 움직이세요.', move: 'keep', attack: 'shoot', from: 0,
-    count: 5, hp: 20, speed: 110, radius: 22, turn: 3.2, stagger: 0.45,
+    count: 8, hp: 10, speed: 110, radius: 22, turn: 3.2, stagger: 0.45,
     damage: 1, range: 260, fireEvery: 1.4, aim: 0.65, pellets: 1, fan: 0, far: 1000,
   },
   scatter: {
     name: '산탄', note: '가까이 와서 넓게 쏩니다. 붉은 부채꼴에서 벗어나세요.', move: 'keep', attack: 'shoot', from: 0.6,
-    count: 2, hp: 40, speed: 95, radius: 24, turn: 2.8, stagger: 0.5,
+    count: 3, hp: 20, speed: 95, radius: 24, turn: 2.8, stagger: 0.5,
     damage: 2, range: 170, fireEvery: 1.8, aim: 0.8, pellets: 6, fan: 40, far: 330,
   },
   sniper: {
     name: '저격', note: '멀리서 오래 겨눕니다. 한 발이 아픕니다.', move: 'keep', attack: 'shoot', from: 0.4,
-    count: 2, hp: 15, speed: 95, radius: 20, turn: 2.4, stagger: 0.6,
+    count: 3, hp: 10, speed: 95, radius: 20, turn: 2.4, stagger: 0.6,
     damage: 2, range: 470, fireEvery: 1.8, aim: 1.3, pellets: 1, fan: 0, far: 1600,
   },
 };
@@ -41,7 +41,7 @@ const ENEMY_KNOBS = [
     { key: 'count', label: '본 게임에 나오는 수', min: 0, max: 20, step: 1, tip: '한 판에 나오는 전체 수입니다. 웨이브마다 나누어 나옵니다.' },
   ] },
   { title: '몸', knobs: [
-    { key: 'hp', label: '체력', min: 5, max: 200, step: 5, tip: '권총 한 발이 20, 식칼 한 번이 10을 깎습니다.' },
+    { key: 'hp', label: '체력', min: 5, max: 200, step: 5, tip: '식칼 한 번이 10, 권총 한 발이 20을 깎습니다.' },
     { key: 'speed', label: '이동 속도', min: 0, max: 600, step: 5, tip: '플레이어는 280으로 걷습니다.' },
     { key: 'radius', label: '크기', min: 12, max: 60, step: 1, tip: '몸의 반지름입니다. 크면 맞히기 쉽고, 덜 밀립니다.' },
     { key: 'turn', label: '회전 속도', min: 0.5, max: 10, step: 0.1, tip: '초당 몸을 돌리는 각도입니다. 낮으면 옆으로 돌아가기 쉽습니다.' },

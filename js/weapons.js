@@ -11,48 +11,48 @@ const gun = values => ({ kind: 'gun', pool: true, stun: 0, pellets: 1, spreadTim
 const WEAPONS = {
   knife: melee({
     name: '식칼', note: '짧고 빠릅니다. 바짝 붙어야 합니다.',
-    damage: 10, ammo: 12, fireEvery: 0.3, reach: 32, arc: 100, knock: 60, firePace: 0.9,
+    damage: 10, ammo: 5, fireEvery: 0.3, reach: 32, arc: 100, knock: 60, firePace: 0.9,
   }),
   spear: melee({
     name: '창', note: '멀리서 곧게 찌릅니다. 늘어선 적을 함께 꿰뚫습니다.',
-    damage: 14, ammo: 10, fireEvery: 0.5, reach: 80, arc: 16, knock: 160, firePace: 0.6,
+    damage: 14, ammo: 4, fireEvery: 0.5, reach: 80, arc: 16, knock: 160, firePace: 0.6,
   }),
   bow: shot({
     name: '활', note: '조용하고 묵직합니다. 날아가는 시간을 재고 쏘세요.', look: 'arrow',
-    damage: 16, ammo: 8, fireEvery: 0.7, bulletSpeed: 900, size: 5, range: 900, knock: 130,
+    damage: 16, ammo: 4, fireEvery: 0.7, bulletSpeed: 900, size: 5, range: 900, knock: 130,
     spreadStill: 0, spreadMove: 6, firePace: 0.6,
   }),
   shuriken: shot({
-    name: '표창', note: '빠르게 뿌립니다. 하나하나는 약합니다.', look: 'star',
-    damage: 7, ammo: 15, fireEvery: 0.17, bulletSpeed: 740, size: 7, range: 480, knock: 40,
+    name: '표창', note: '빠르게 뿌립니다. 두 개는 맞혀야 쓰러집니다.', look: 'star',
+    damage: 5, ammo: 8, fireEvery: 0.17, bulletSpeed: 740, size: 7, range: 480, knock: 40,
     spreadStill: 2, spreadMove: 7, firePace: 0.9,
   }),
   bat: melee({
     name: '몽둥이', note: '크게 휘둘러 여럿을 밀어냅니다.',
-    damage: 12, ammo: 9, fireEvery: 0.55, reach: 46, arc: 120, knock: 320, firePace: 0.7,
+    damage: 12, ammo: 4, fireEvery: 0.55, reach: 46, arc: 120, knock: 320, firePace: 0.7,
   }),
   chair: melee({
     name: '의자', note: '죽이지는 못하지만, 맞으면 기절합니다.',
-    damage: 0, ammo: 4, fireEvery: 0.7, reach: 40, arc: 130, knock: 380, stun: 2, firePace: 0.6,
+    damage: 0, ammo: 2, fireEvery: 0.7, reach: 40, arc: 130, knock: 380, stun: 2, firePace: 0.6,
   }),
   pistol: gun({
     name: '권총', note: '한 발에 한 명. 곧고 정확합니다.',
-    damage: 20, ammo: 9, fireEvery: 0.28, range: 900, knock: 120,
+    damage: 20, ammo: 5, fireEvery: 0.28, range: 900, knock: 120,
     spreadStill: 0.5, spreadMove: 6, firePace: 0.75, kick: 30,
   }),
   machinegun: gun({
     name: '기관총', note: '쏟아붓습니다. 멈춰 서서 쏘면 모입니다.',
-    damage: 10, ammo: 36, fireEvery: 0.075, range: 850, knock: 60,
+    damage: 10, ammo: 15, fireEvery: 0.075, range: 850, knock: 60,
     spreadStill: 2.5, spreadMove: 13, firePace: 0.5, kick: 14,
   }),
   shotgun: gun({
     name: '산탄총', note: '가까우면 무엇이든 쓰러집니다.',
-    damage: 8, ammo: 4, fireEvery: 0.7, pellets: 9, range: 360, knock: 80,
+    damage: 10, ammo: 2, fireEvery: 0.7, pellets: 9, range: 360, knock: 80,
     spreadStill: 12, spreadMove: 17, firePace: 0.6, kick: 200,
   }),
   sniper: gun({
     name: '저격총', note: '줄지어 선 적을 한 번에 꿰뚫습니다.',
-    damage: 100, ammo: 4, fireEvery: 0.9, range: 1600, knock: 340, pierce: 6,
+    damage: 100, ammo: 2, fireEvery: 0.9, range: 1600, knock: 340, pierce: 6,
     spreadStill: 0, spreadMove: 10, spreadTime: 0.45, firePace: 0.3, kick: 220,
   }),
 };
@@ -60,7 +60,7 @@ const WEAPON_IDS = Object.keys(WEAPONS);
 
 const WEAPON_KNOBS = [
   { title: '기본', knobs: [
-    { key: 'damage', label: '위력', min: 0, max: 100, step: 1, tip: '한 번 맞을 때 깎이는 체력입니다. 총잡이의 체력이 20입니다.' },
+    { key: 'damage', label: '위력', min: 0, max: 100, step: 1, tip: '한 번 맞을 때 깎이는 체력입니다. 적은 대부분 체력이 10이라, 10이면 한 번에 쓰러집니다.' },
     { key: 'ammo', label: '탄약, 내구도', min: 1, max: 200, step: 1, tip: '다 쓰면 본 게임에서는 다른 무기로 바뀝니다. 휘두르는 무기는 맞혔을 때만 닳습니다.' },
     { key: 'fireEvery', label: '공격 간격 (초)', min: 0.03, max: 1.5, step: 0.005, tip: '한 번 공격한 뒤 다음 공격까지 기다리는 시간입니다.' },
     { key: 'pellets', label: '한 번에 나가는 수', min: 1, max: 16, step: 1, tip: '방아쇠 한 번에 탄이 이만큼 나갑니다. 탄약은 하나만 줄어듭니다.' },
