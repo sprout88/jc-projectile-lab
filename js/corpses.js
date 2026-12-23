@@ -37,24 +37,12 @@ const FALLS = {
     arms: [[[5, -17], [-5, -6]], [[13, 16], [24, 18]]], legs: [[[-19, -11], [-24, -21]], [[-22, 5], [-33, 8]]],
     head: [18, -3], slide: 30, spin: 0.35, holes: [[-2, -1, 2.2]],
   },
-  machinegun: {                               // 벌집이 되어 비틀림
-    arms: [[[14, -14], [8, -24]], [[-2, 16], [-12, 12]]], legs: [[[-19, -12], [-30, -8]], [[-17, 10], [-20, 21]]],
-    head: [17, 5], slide: 48, spin: -0.7, holes: [[5, -3, 1.9], [0, 3, 1.9], [-5, -2, 1.9], [-9, 2, 1.9], [2, -5, 1.6]],
-  },
-  shotgun: {                                  // 큰대자로 멀리 날아감
-    arms: [[[14, -16], [23, -24]], [[14, 16], [23, 24]]], legs: [[[-19, -12], [-29, -19]], [[-19, 12], [-29, 19]]],
-    head: [19, 0], slide: 130, spin: 0.3, holes: [[4, -4, 1.7], [5, 3, 1.7], [0, 0, 2.4], [-4, 4, 1.7], [-3, -5, 1.7], [1, 6, 1.5], [-8, 0, 1.7]],
-  },
-  sniper: {                                   // 두 팔이 머리 위로 끌려간 채 길게 미끄러짐
-    arms: [[[17, -13], [30, -11]], [[17, 13], [29, 14]]], legs: [[[-22, -4], [-34, -3]], [[-22, 4], [-33, 7]]],
-    head: [19, 1], slide: 170, spin: 0, holes: [[2, 0, 3]],
-  },
 };
 let corpses = [];
 
 function layCorpse(e, angle, by, stopped) {
   const me = e.type === 'player';
-  const fall = FALLS[by] ?? FALLS.shotgun, r = e.def.radius;
+  const fall = FALLS[by] ?? FALLS.pistol, r = e.def.radius;
   const far = Math.max(0, Math.min(fall.slide * random(0.8, 1.2), sightLine(e.x, e.y, angle) - r));   // 벽이나 엄폐물 앞에서 멈춥니다
   const c = {
     x: e.x, y: e.y, k: r / 20, fall, by, angle: angle + random(-0.2, 0.2), side: Math.random() < 0.5 ? -1 : 1, open: 0, alpha: 1,

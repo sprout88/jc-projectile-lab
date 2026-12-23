@@ -23,16 +23,6 @@ const ENEMIES = {
     count: 8, hp: 10, speed: 110, radius: 22, turn: 3.2, stagger: 0.45,
     damage: 1, range: 260, fireEvery: 1.4, aim: 0.65, pellets: 1, fan: 0, far: 1000,
   },
-  scatter: {
-    name: '산탄', note: '넓게 쏩니다. 가까이서 맞을수록 여러 발이 박힙니다.', move: 'keep', attack: 'shoot', from: 0.6,
-    count: 3, hp: 20, speed: 95, radius: 24, turn: 2.8, stagger: 0.5,
-    damage: 1, range: 170, fireEvery: 1.8, aim: 0.8, pellets: 6, fan: 40, far: 330,
-  },
-  sniper: {
-    name: '저격', note: '멀리서 오래 겨눕니다. 한 발이 아픕니다.', move: 'keep', attack: 'shoot', from: 0.4,
-    count: 3, hp: 10, speed: 95, radius: 20, turn: 2.4, stagger: 0.6,
-    damage: 2, range: 470, fireEvery: 1.8, aim: 1.3, pellets: 1, fan: 0, far: 1600,
-  },
 };
 const DUMMY = { name: '표적', move: 'still', attack: 'none', hp: 100, speed: 0, radius: 22, turn: 0, stagger: 0 };   // 무기 연구실의 표적
 

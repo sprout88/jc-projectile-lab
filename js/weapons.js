@@ -55,21 +55,6 @@ const WEAPONS = {
     damage: 20, ammo: 5, fireEvery: 0.55, range: 900, knock: 120,
     spreadStill: 0.5, spreadMove: 6, firePace: 0.75, kick: 40,
   }),
-  machinegun: gun({
-    name: '기관총', note: '쏟아붓습니다. 멈춰 서서 쏘면 모입니다.',
-    damage: 10, ammo: 15, fireEvery: 0.075, range: 850, knock: 60,
-    spreadStill: 2.5, spreadMove: 13, firePace: 0.5, kick: 14,
-  }),
-  shotgun: gun({
-    name: '산탄총', note: '가까우면 무엇이든 쓰러집니다.',
-    damage: 10, ammo: 2, fireEvery: 0.7, pellets: 9, range: 360, knock: 80,
-    spreadStill: 12, spreadMove: 17, firePace: 0.6, kick: 200,
-  }),
-  sniper: gun({
-    name: '저격총', note: '줄지어 선 적을 한 번에 꿰뚫습니다.',
-    damage: 100, ammo: 2, fireEvery: 0.9, range: 1600, knock: 340, pierce: 6,
-    spreadStill: 0, spreadMove: 10, spreadTime: 0.45, firePace: 0.3, kick: 220,
-  }),
 };
 const WEAPON_IDS = Object.keys(WEAPONS);
 const BARE = { kind: 'bare', name: '빈손', ammo: 0, range: 0, spreadStill: 0, spreadMove: 0, spreadTime: 0.3, firePace: 1 };   // player.gun이 ''일 때

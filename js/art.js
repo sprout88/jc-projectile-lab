@@ -33,18 +33,6 @@ const SIDE = {
     body: 'M56 12H148V22H140Q138 28 131 28H90V36H86Q86 49 74 49Q65 49 62 41Q56 45 53 54L50 62H26Q27 48 38 36Q44 29 44 23L36 13L40 8L50 14zM134 12L143 7.500H146V12zM65 8.500H83q3 0 3 3V33q0 3-3 3H65q-3 0-3-3V11.500q0-3 3-3z',
     slit: 'M66 13h15v2.500H66zM66 20.500h15v2.500H66zM66 28h15v2.500H66zM60 12h1.800v23H60zM86.200 10h1.800v25h-1.800zM92 21.500h44v1.400H92zM67 39h15q0 6.500-7.500 6.500T67 39zM36 48a2.500 2.500 0 1 0 .1 0z',
   },
-  machinegun: {
-    body: 'M46 20h56v3h26v3h18v-2h8v9h-8v-2h-18v3h-26v6H94l3 18-13 4q-7-11-7-22h-9l-5 16H51l4-16h-9l-10 2-14 11h-9V25l5-4h28zM64 14h26v3h-4v3H68v-3h-4zM100 16h4v5h-4z',
-    slit: 'M104 27.5h4v3h-4zM111 27.5h4v3h-4zM118 27.5h4v3h-4zM52 25h26v2H52z',
-  },
-  shotgun: {
-    body: 'M46 20h108v6H72v3h76v6H72v4H58l-4 3-12-1-22 8-6 8H4V34l30-10zM96 27h32v11H96zM150 17h3v3h-3zM48 40h16q0 9-8 9t-8-9z',
-    slit: 'M101 29h2v7h-2zM107 29h2v7h-2zM113 29h2v7h-2zM119 29h2v7h-2zM51.5 41h9q0 5-4.5 5t-4.5-5z',
-  },
-  sniper: {
-    body: 'M36 24h58v2h50v-3h12v9h-12v-3H94v5H74v8H62v-8H54l-4 14H40l3-14h-7l-14 4-4 11H8V29zM52 11h28v-2h11v12H80v-2h-4v5h-5v-5H61v5h-5v-5h-4v2H42V9h10zM104 29h3l-9 26h-4zM107 29h3l9 26h-4z',
-    slit: 'M147 24.5h2v6h-2zM151 24.5h2v6h-2zM18 33l14-3-10 6z',
-  },
   knife: {
     body: 'M20 25h38v13H20q-6-6.500 0-13zM60 20h62q24 3 32 22H60z',
     slit: 'M27 30h4v3h-4zM38 30h4v3h-4zM49 30h4v3h-4z',
@@ -89,9 +77,8 @@ function gunSide(g, id, edge = 0) {
 /* ───────── 위에서 본 비상구 사람 ─────────
    비상구 표지의 달리는 사람을 위에서 본 모습입니다. 둥근 머리, 굵고 끝이 둥근 팔다리가 전부입니다.
    반지름 20인 칸에 그리고, 앞은 +x입니다. 그 원이 곧 맞는 범위입니다.
-   모두 현실의 사람이라, 누구인지는 손에 든 것으로 구별합니다. 저격만 챙 있는 모자를 썼습니다. */
+   모두 현실의 사람이라, 누구인지는 손에 든 것으로 구별합니다. */
 const HEAD = disc(2, 0, 7.5);
-const CAP = shapeOf('M4-7.400Q16-6 16 0 16 6 4 7.400z');   // 모자의 챙
 const STAR = shapeOf('M0-11Q1.500-3 3-3 3-1.500 11 0 3 1.500 3 3 1.500 3 0 11-1.500 3-3 3-3 1.500-11 0-3-1.500-3-3-1.500-3z');
 
 /* 손에 든 모습: 목록과 같은 옆모습을 눕혀서 작게 쥡니다. 위에서 봐도 무엇인지 알아볼 수 있습니다.
@@ -99,7 +86,7 @@ const STAR = shapeOf('M0-11Q1.500-3 3-3 3-1.500 11 0 3 1.500 3 3 1.500 3 0 11-1.
 const HELD = {
   knife: { k: 0.2, x: 40, y: 31 }, spear: { k: 0.42, x: 52, y: 32 }, bat: { k: 0.25, x: 26, y: 32 }, katana: { k: 0.36, x: 26, y: 32 }, chair: { k: 0.42, x: 76, y: 4, turn: -TAU / 4 },
   bow: { k: 0.42, x: 74, y: 32 },
-  pistol: { k: 0.27, x: 52, y: 24 }, revolver: { k: 0.29, x: 46, y: 26 }, machinegun: { k: 0.25, x: 66, y: 25 }, shotgun: { k: 0.25, x: 62, y: 23 }, sniper: { k: 0.3, x: 62, y: 28 },
+  pistol: { k: 0.27, x: 52, y: 24 }, revolver: { k: 0.29, x: 46, y: 26 },
 };
 function inHand(g, id, count = 1) {           // (0, 0)이 손입니다
   if (id === 'shuriken') {                    // 남은 만큼 앞으로 나란히 겹쳐 쥡니다
@@ -130,7 +117,7 @@ function inHand(g, id, count = 1) {           // (0, 0)이 손입니다
 const POSE = { angle: 0, way: 0, step: TAU / 4, gait: 1, wind: 0, jolt: 0, turn: 0, thrust: 0, hands: 0, toss: 0, count: 1 };
 const pulled = s => s.wind * 5 + s.jolt;      // 쏘기 전에는 총을 뒤로 당겼다가, 쏘는 순간 튕겨 나갑니다
 
-function person(g, s, { fill = pen.ink, hat, tool }) {
+function person(g, s, { fill = pen.ink, tool }) {
   const swing = Math.sin(s.step) * s.gait, back = pulled(s), limbs = new Path2D();
   const line = (...points) => points.forEach(([x, y], i) => i ? limbs.lineTo(x, y) : limbs.moveTo(x, y));
   const arm = (side, w) => line([0, side * 10], [w * 8, side * 15], [w * 17 + (1 - Math.abs(w)) * 4, side * (15 - 4 * Math.abs(w))]);
@@ -154,11 +141,10 @@ function person(g, s, { fill = pen.ink, hat, tool }) {
     g.stroke(shoulders);
   }
   if (tool) { g.save(); g.translate(...hand); g.rotate(s.turn); inHand(g, tool, s.count); g.restore(); }
-  if (hat) { paint(g, HEAD, fill, 3.6); paint(g, hat, fill); }
-  paint(g, HEAD, fill, hat ? 0 : 3.6);        // 표지판처럼 머리가 몸에서 떨어져 보입니다
+  paint(g, HEAD, fill, 3.6);        // 표지판처럼 머리가 몸에서 떨어져 보입니다
 }
 
-const FOE_TOOLS = { stabber: 'knife', batter: 'bat', gunner: 'pistol', scatter: 'shotgun', sniper: 'sniper' };   // 적이 손에 든 것. 주먹은 맨손입니다
+const FOE_TOOLS = { stabber: 'knife', batter: 'bat', gunner: 'pistol' };   // 적이 손에 든 것. 주먹은 맨손입니다
 const FOE_ART = {
   dummy(g) {                                  // 무기 연구실의 표적
     paint(g, disc(0, 0, 20));
@@ -169,7 +155,7 @@ const FOE_ART = {
 
 function foeArt(g, type, s) {
   g.save();
-  if (FOE_ART[type]) FOE_ART[type](g); else person(g, { ...POSE, ...s }, { tool: FOE_TOOLS[type], hat: type === 'sniper' && CAP });
+  if (FOE_ART[type]) FOE_ART[type](g); else person(g, { ...POSE, ...s }, { tool: FOE_TOOLS[type] });
   g.restore();
 }
 

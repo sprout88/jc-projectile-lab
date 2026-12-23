@@ -95,9 +95,6 @@ function latch(pitch, volume, delay = 0) {
 const VOICES = {                              // 무기마다 다른 발사음
   pistol() { air(0.03, 5000, 0.5); air(0.17, 1500, 0.7, { to: 300 }); thump(120, 0.12, 0.5); },
   revolver() { air(0.03, 4600, 0.5); air(0.2, 1350, 0.72, { to: 270 }); thump(110, 0.13, 0.52); latch(620, 0.18, 0.3); },   // 끝에 공이치기가 다시 젖혀지는 소리
-  machinegun() { air(0.02, 4000, 0.3); air(0.09, 1300, 0.45, { to: 350 }); thump(105, 0.07, 0.3); },
-  shotgun() { air(0.04, 4500, 0.6); air(0.42, 1100, 1, { to: 160 }); thump(85, 0.25, 0.8); latch(700, 0.25, 0.3); },
-  sniper() { air(0.04, 8000, 0.8); air(0.7, 1800, 0.8, { to: 140 }); thump(95, 0.22, 0.6); latch(850, 0.2, 0.42); },
   knife() { air(0.1, 2600, 0.3, { to: 1500, kind: 'bandpass', rise: 0.02 }); },
   spear() { air(0.16, 1500, 0.4, { to: 900, kind: 'bandpass', rise: 0.03 }); },
   bat() { air(0.2, 700, 0.6, { to: 1100, kind: 'bandpass', rise: 0.06 }); },
