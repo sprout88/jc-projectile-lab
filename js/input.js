@@ -47,8 +47,8 @@ addEventListener('keydown', e => {
   else if (code === 'Enter' && !control) {
     if (!$('result').hidden && !$('result').inert) go('game');
   } else if (inLab && (code === 'KeyQ' || code === 'KeyE')) nextGun(code === 'KeyE' ? 1 : -1);
-  else if (inLab && /^Digit\d$/.test(code)) {
-    const b = $('list').children[(+code[5] + 9) % 10];
+  else if (inLab && /^(Digit\d|Minus)$/.test(code)) {   // 열한 번째는 0 옆의 - 입니다
+    const b = $('list').children[code === 'Minus' ? 10 : (+code[5] + 9) % 10];
     if (b) pick(b.dataset.id);
   }
 });
