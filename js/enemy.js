@@ -161,7 +161,11 @@ function moveEnemy(e, dt) {
   const still = d.move === 'still';
   if (e.stun > 0) {                           // 경직: 움직이지도 쏘지도 못하고, 발사 대기도 멈춥니다
     e.vx = e.vy = 0;
-    if ((e.stun -= dt) <= 0 && RULES.staggerReset) e.wait = d.fireEvery;
+    if ((e.stun -= dt) <= 0) {
+      if (e.daze) e.angle = e.dazeAngle;      // 누웠던 쪽을 보며 일어납니다
+      e.daze = 0;
+      if (RULES.staggerReset) e.wait = d.fireEvery;
+    }
   } else if (!over && !room.frozen?.()) act(e, dt);
   else e.vx = e.vy = 0;
   if (e.mode === 'hold') {

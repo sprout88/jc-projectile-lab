@@ -94,8 +94,10 @@ function drawEnemy(e) {
   ctx.save();
   ctx.translate(e.x, e.y);
   ctx.scale(k, k);
-  withPen(!born ? { ink: COLOR.shade, danger: COLOR.shade } : e.hurt > 0 || e.stun > 0 ? { ink: COLOR.grey } : {},
+  if (e.daze && e.stun > 0 && e.type !== 'dummy') drawDazed(e);
+  else withPen(!born ? { ink: COLOR.shade, danger: COLOR.shade } : e.hurt > 0 || e.stun > 0 ? { ink: COLOR.grey } : {},
     () => foeArt(ctx, e.type, { angle: e.angle, way: e.way, step: e.step, gait: e.gait, wind: e.wind, jolt: e.jolt.x, ...foePose(e) }));
+  if (e.daze && e.stun > 0 && e.type === 'dummy') dizzy(0, 0, 27);
   ctx.restore();
   if (born && e.hp < e.full) gauge(e.x, e.y - d.radius - 12, d.radius * 2, 4, e.shown / e.full);
 }

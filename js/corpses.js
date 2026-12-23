@@ -62,12 +62,29 @@ function layCorpse(e, angle, by, stopped) {
   }
 }
 
-function drawCorpse(c) {
-  const { fall } = c, limbs = new Path2D(), body = new Path2D('M-10 0H8'), head = disc(...fall.head, 7.5), grow = mix(0.55, 1, c.open);   // 서 있던 몸이 넘어가며 길어집니다
+// 누운 몸 하나. open은 서 있던 몸이 넘어가며 길어진 정도(0~1)입니다.
+function sprawl(fall, open) {
+  const limbs = new Path2D(), body = new Path2D('M-10 0H8'), grow = mix(0.55, 1, open);
   for (const [from, pair] of [[[7, 6], fall.arms], [[-10, 4], fall.legs]]) pair.forEach((points, i) => {
     limbs.moveTo(from[0], from[1] * (i ? 1 : -1));
     for (const [x, y] of points) limbs.lineTo(x, y);
   });
+  ctx.save();
+  ctx.scale(grow, grow);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const [edge, color] of [[2.4, pen.paper], [0, pen.ink]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 6 + edge;
+    ctx.stroke(limbs);
+    ctx.lineWidth = 15 + edge;
+    ctx.stroke(body);
+  }
+  paint(ctx, disc(...fall.head, 7.5), pen.ink, 3.4);
+  for (const [x, y, r] of fall.holes ?? []) paint(ctx, disc(x, y, r), pen.paper, 0);
+  ctx.restore();
+}
+
+function drawCorpse(c) {
   ctx.save();
   ctx.globalAlpha = c.alpha;
   ctx.translate(c.x, c.y);
@@ -81,19 +98,7 @@ function drawCorpse(c) {
       inHand(ctx, c.tool);
       ctx.restore();
     }
-    ctx.save();
-    ctx.scale(grow, grow);
-    ctx.lineCap = ctx.lineJoin = 'round';
-    for (const [edge, color] of [[2.4, pen.paper], [0, pen.ink]]) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 6 + edge;
-      ctx.stroke(limbs);
-      ctx.lineWidth = 15 + edge;
-      ctx.stroke(body);
-    }
-    paint(ctx, head, pen.ink, 3.4);
-    for (const [x, y, r] of fall.holes ?? []) paint(ctx, disc(x, y, r), pen.paper, 0);
-    ctx.restore();
+    sprawl(c.fall, c.open);
   });
   if (c.stuck) withPen({ ink: COLOR.grey, hot: COLOR.grey }, () => {   // 박힌 무기는 조금 더 진하게
     ctx.translate(c.stuck.x, c.stuck.y);
@@ -103,4 +108,28 @@ function drawCorpse(c) {
     else { ctx.translate({ knife: -22, spear: -40 }[c.by] ?? 0, 0); inHand(ctx, c.by); }
   });
   ctx.restore();
+}
+
+/* ───────── 기절 ─────────
+   의자에 맞은 적은 빙글빙글 돌며 쓰러져 누워 있다가(머리 둘레로 점이 돕니다), 기절이 풀릴 때쯤 몸을 추스르고 일어납니다. */
+const DAZED = { arms: [[[9, -17], [0, -24]], [[14, 15], [22, 21]]], legs: [[[-21, -8], [-30, -14]], [[-19, 9], [-30, 7]]], head: [18, 0] };
+function drawDazed(e) {                       // 적의 자리를 (0, 0)으로, 반지름 20인 칸에 그립니다
+  const past = e.daze - e.stun, down = Math.min(0.7, e.daze * 0.4), up = Math.min(0.5, e.daze * 0.3);
+  const fell = clamp(past / down, 0, 1), rise = clamp(1 - e.stun / up, 0, 1);
+  ctx.rotate(e.dazeAngle + e.side * TAU * 2 * (Ease.cubicOut(fell) - 1));   // 두 바퀴를 돌며 점점 느려집니다
+  withPen({ ink: COLOR.grey }, () => {
+    if (rise < 0.6) sprawl(DAZED, Ease.cubicOut(fell) * (1 - rise / 0.6));   // 몸을 웅크렸다가
+    else {                                    // 일어섭니다
+      const k = mix(0.75, 1, (rise - 0.6) / 0.4);
+      ctx.scale(k, k);
+      foeArt(ctx, e.type, { gait: 0 });
+    }
+  });
+  if (rise < 0.6) dizzy(DAZED.head[0] * mix(0.55, 1, 1 - rise / 0.6), 0, 13);
+}
+function dizzy(x, y, r) {
+  for (let i = 0; i < 3; i++) {
+    const a = clock * 6 + i * TAU / 3;
+    paint(ctx, disc(x + Math.cos(a) * r, y + Math.sin(a) * r, 2.3), pen.ink, 2);
+  }
 }

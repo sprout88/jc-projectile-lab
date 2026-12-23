@@ -63,7 +63,7 @@ function addEnemy(type, spot, { def = ENEMIES[type], born = 0 } = {}) {
     hp: def.hp, full: def.hp, shown: def.hp,   // shown은 체력 막대가 뒤따라 줄어드는 값
     born, since: clock,                       // born이 1이 되어야 움직이고, 맞습니다
     wait: (def.fireEvery ?? 1) * random(0.5, 1), wind: 0, mode: '', clock: 0,
-    stun: 0, poise: 0, hurt: 0, side: Math.random() < 0.5 ? -1 : 1,
+    stun: 0, daze: 0, dazeAngle: 0, poise: 0, hurt: 0, side: Math.random() < 0.5 ? -1 : 1,
     way: 0, step: random(0, TAU), gait: 0,
     jolt: spring(), t: random(0, 9),
   };
@@ -89,6 +89,7 @@ function wound(e, damage, angle, { knock = 0, mine = true, stun = 0, by = '', st
   const flinch = e.poise >= e.full / 3 && e.def.stagger;
   if (!flinch && !stun) return;
   if (flinch) e.poise = 0;
+  if (stun > e.stun) Object.assign(e, { daze: stun, dazeAngle: angle });
   e.stun = Math.max(e.stun, stun, flinch ? e.def.stagger : 0);
   if (e.mode === 'hold') letGo(e);
   e.mode = '';
