@@ -44,7 +44,7 @@ function steerBullet(b, dt) {
 function finish(b) {
   if (b.returns) { b.back = true; b.hit.clear(); return; }
   if (b.blast) { burstBullet(b); return; }
-  if (b.thrown) dropWeapon(b);
+  if (b.thrown) land(b);
   b.dead = true;
 }
 
@@ -72,7 +72,7 @@ function strike(b, nx, ny) {
   if (b.blast) { burstBullet(b); return; }
   if (b.thrown) {                             // 부딪힌 면에서 조금 튕겨 떨어집니다
     sound.thud(b.look);
-    dropWeapon(b, Math.atan2(ny, nx) + random(-0.7, 0.7), 34);
+    land(b, Math.atan2(ny, nx) + random(-0.7, 0.7), 34);
   }
   b.dead = true;
 }
@@ -117,11 +117,11 @@ function touch(b) {
     if (b.blast) { burstBullet(b); return; }
     score(b);
     if (b.thrown) sound.thud(b.look);
-    wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun, by: b.by, stopped: !b.pierce && !b.back });
+    wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun, by: b.mark ?? b.by, stopped: !b.pierce && !b.back && !b.hurled });
     if (b.pierce > 0) { b.pierce--; continue; }
     if (b.back) continue;
     if (b.breaks) scatter(b.x, b.y, 20, { n: 12, color: COLOR.orange, angle: b.angle });   // 박살 나서 바닥에 남지 않습니다
-    else if (b.thrown && !e.dead) dropWeapon(b, b.angle + Math.PI, 26);   // 쓰러뜨렸으면 시체에 박혀 있습니다
+    else if (b.hurled || (b.thrown && !e.dead)) dropWeapon(b, b.angle + Math.PI, 26);   // 던지는 무기로 쓰러뜨렸으면 시체에 박혀 있고, 그 밖에는 다 쓴 것으로 떨어집니다
     b.dead = true;
     return;
   }

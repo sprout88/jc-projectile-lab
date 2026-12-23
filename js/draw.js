@@ -263,7 +263,7 @@ function drawWorld(dt) {
   enemies.forEach(drawEnemy);
   drawInReach();
   drawPlayer();
-  for (const b of bullets) b.thrown ? drawTossed(b.by, b.x, b.y, b.angle + b.age * SPIN[b.by], b.size / BASE.weapon[b.by].size) : SHOTS[b.look](b);
+  for (const b of bullets) b.thrown ? drawTossed(b.by, b.x, b.y, b.angle + b.age * SPIN[b.by], b.hurled ? 1.25 : b.size / BASE.weapon[b.by].size) : SHOTS[b.look](b);
   bits.forEach(drawBit);
   drawInnerWalls();
   drawWalls();
