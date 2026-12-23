@@ -170,11 +170,11 @@ function drawPlayer() {
   if (player.roll) { drawRoll(player.roll); ctx.restore(); return; }
   const stack = player.gun === 'shuriken', empty = !player.swing && (stack ? !player.ammo : player.toss);   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
   const g = player.grab, pull = g ? Math.min(1, g.t / 0.2) * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) : 0;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
-  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, turn: player.swing ? swingTurn(player.swing) : 0, hands: g ? 1 : 0, thrust: g ? pull : player.swing ? 8 : stack ? 7 * player.toss : player.gun === 'spear' ? -12 * player.draw : 5 * player.draw, count: player.ammo });
+  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, turn: player.swing ? swingTurn(player.swing) : 0, hands: g ? 1 : 0, thrust: g ? pull : player.swing ? 8 : stack ? 7 * player.toss : 5 * player.draw, count: player.ammo });
   ctx.restore();
   const ring = player.load ? 1 - player.load / 0.7 : player.draw;
   if (!ring) return;
-  ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우거나, 활과 창을 당기는 동안: 차오르는 고리
+  ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우거나, 활을 당기는 동안: 차오르는 고리
   ctx.lineWidth = 3;
   ctx.lineCap = 'butt';
   ctx.beginPath();

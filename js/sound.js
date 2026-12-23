@@ -131,7 +131,7 @@ const sound = {
   hurt() { air(0.14, 500, 0.8, { to: 200 }); thump(90, 0.22, 0.7); },
   fall() { thump(75, 0.4, 0.45); air(0.9, 500, 0.4, { to: 90 }); thump(60, 0.35, 0.3, 0.28); },
   dash() { air(0.24, 500, 0.6, { to: 850, kind: 'bandpass', rise: 0.07 }); },
-  drawn() { knock(WOOD, 260, 0.05, 0.16); },                                            // 활이나 창을 끝까지 당김
+  drawn() { knock(WOOD, 260, 0.05, 0.16); },                                            // 활을 끝까지 당김
   aim() { latch(900, 0.6); },
   grab() { air(0.07, 900, 0.3); latch(480, 0.4, 0.05); },
   reload() { latch(520, 0.35); air(0.1, 1500, 0.16, { kind: 'bandpass', rise: 0.03, delay: 0.05 }); },

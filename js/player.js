@@ -117,7 +117,7 @@ function shootPlayer(dt) {
   player.wait = Math.max(0, player.wait);
 }
 
-// 활과 창: 누르고 있는 동안 당기고, 떼면 나갑니다. 톡 누르기만 하면 그냥 거둡니다.
+// 활: 누르고 있는 동안 당기고, 떼면 나갑니다. 톡 누르기만 하면 그냥 거둡니다.
 const DRAW_LEAST = 0.35;                      // 이만큼은 당겨야 나갑니다
 function drawBack(dt) {
   trigger.tap = false;
@@ -183,16 +183,13 @@ function fire(pull = 1) {
 }
 
 /* F: 손에 든 것을 통째로 던집니다. 맞은 적은 쓰러지고 무기는 거기서 끝나며, 빗나가면 떨어진 자리에서 남은 탄약째 다시 주울 수 있습니다.
-   원래 던지는 무기는 클릭과 똑같이 던집니다. 창은 F를 누르고 있는 동안 힘을 모읍니다. */
+   원래 던지는 무기는 클릭과 똑같이 던집니다. */
 const HURL = { speed: 800, range: 300, size: 9, damage: 100, knock: 160 };
 function hurl() {
   const id = player.gun, w = armed();
   if (!id || over || player.grab || player.swing || player.roll || player.load || player.born < 1 || player.wait > 0 || player.ammo <= 0) return;
   if (scene === 'game') begin();
-  if (w.kind === 'thrown') {
-    if (w.draw) trigger.held = trigger.key = true; else fire();
-    return;
-  }
+  if (w.kind === 'thrown') { fire(); return; }
   const from = Math.max(0, Math.min(BODY + 4, sightLine(player.x, player.y, player.angle) - 2));
   launch({
     ...HURL, r: HURL.size, x: player.x + Math.cos(player.angle) * from, y: player.y + Math.sin(player.angle) * from, angle: player.angle,
@@ -205,9 +202,6 @@ function hurl() {
   player.draw = 0;
   player.toss = 1;
   player.wait = 0.3;
-}
-function letGo() {                            // F를 뗐습니다: 모으던 창이 나갑니다
-  if (trigger.key) trigger.held = trigger.key = false;
 }
 
 /* ───────── 무기 쥐기 ───────── */

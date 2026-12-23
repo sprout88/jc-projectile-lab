@@ -1,7 +1,7 @@
 // 입력: 키보드와 마우스, 그리고 터치. 여기서 적어 둔 상태를 게임이 읽어 갑니다
 
 const held = new Set();                       // 누르고 있는 이동 키 (e.code)
-const trigger = { held: false, tap: false, key: false };  // tap은 한 걸음보다 짧게 눌렀다 떼도 한 발은 나가게 하고, key는 마우스가 아니라 F로 누르고 있다는 뜻입니다
+const trigger = { held: false, tap: false };  // tap은 한 걸음보다 짧게 눌렀다 떼도 한 발은 나가게 합니다
 const pointer = { x: 0, y: 0, seen: false, inside: false, touch: false };   // 마우스의 위치 (게임 단위)
 const stick = { on: false, x: 0, y: 0, aim: null };   // 터치: 걷는 방향(길이 1까지)과 겨누는 각도
 const thumbs = { walk: null, aim: null };     // 터치: 왼쪽 절반에 댄 손가락은 걷기, 오른쪽 절반은 조준과 발사
@@ -9,7 +9,7 @@ const thumbs = { walk: null, aim: null };     // 터치: 왼쪽 절반에 댄 �
 function release() {
   held.clear();
   player.draw = 0;                            // 당기던 것은 쏘지 않고 거둡니다
-  trigger.held = trigger.tap = trigger.key = false;
+  trigger.held = trigger.tap = false;
   Object.assign(stick, { on: false, x: 0, y: 0, aim: null });
   thumbs.walk = thumbs.aim = null;
 }
@@ -56,7 +56,6 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => {
   if (e.key === 'Meta') held.clear();         // 맥에서는 Cmd를 누른 동안 뗀 키의 소식이 오지 않습니다
   held.delete(e.code);
-  if (e.code === 'KeyF') letGo();
 });
 
 // R: 본 게임에서는 무기를 내려놓고 빈손이 됩니다. 연구실에서는 탄약을 채웁니다.
@@ -68,7 +67,6 @@ function dropGun() {
 $('dropButton').addEventListener('pointerdown', () => { if (fighting()) dropGun(); });   // 걷는 엄지를 떼지 않고도 눌리도록 click을 기다리지 않습니다
 
 $('throwButton').addEventListener('pointerdown', () => { if (fighting()) hurl(); });
-for (const type of ['pointerup', 'pointercancel']) $('throwButton').addEventListener(type, letGo);
 
 /* ───────── 마우스 ───────── */
 function spot(e) {

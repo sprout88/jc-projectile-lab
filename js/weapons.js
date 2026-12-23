@@ -18,8 +18,8 @@ const WEAPONS = {
     spreadStill: 0, spreadMove: 4, firePace: 0.9,
   }),
   spear: thrown({
-    name: '창', note: '꾹 눌러 힘을 모았다가, 떼면 던집니다.', look: 'spear',
-    damage: 100, ammo: 1, fireEvery: 0.3, bulletSpeed: 1150, size: 7, range: 340, knock: 220, draw: 0.5,
+    name: '창', note: '던지는 무기 가운데 가장 빠르고 멀리 갑니다.', look: 'spear',
+    damage: 100, ammo: 1, fireEvery: 0.3, bulletSpeed: 1150, size: 7, range: 340, knock: 220,
     spreadStill: 0, spreadMove: 5, firePace: 0.7,
   }),
   bow: shot({
