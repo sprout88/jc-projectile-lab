@@ -110,7 +110,7 @@ function hud() {
   const endless = room.endless?.();
   $('ammoBar').classList.toggle('busy', !!busy);
   $('ammoBar').classList.toggle('low', id && !busy && !endless && player.ammo <= w.ammo * 0.25);
-  vary($('ammoBar'), '--k', busy || player.ammo / (w.ammo || 1));
+  vary($('ammoBar'), '--k', busy || Math.min(1, player.ammo / (w.ammo || 1)));
   vary($('ammoBar'), '--n', w.ammo > 40 ? Math.ceil(w.ammo / 5) : w.ammo || 1);
   put($('ammo'), !id ? '–' : player.load ? '장전' : endless ? '무한' : `${player.ammo}/${w.ammo}`);
   $('hpBar').classList.toggle('low', player.hp <= Math.max(1, RULES.hp * 0.25));

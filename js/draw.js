@@ -78,6 +78,10 @@ function drawCover(o) {
 
 // 지금 하는 일에 맞는 손의 자세: turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도
 function foePose(e) {
+  if (e.mode === 'held') {                    // 버둥거림: 빠르기가 다른 두 흔들림을 겹쳐, 몸을 비틀고 발을 구르고 무기를 휘젓습니다
+    const jerk = Math.sin(e.t * 15) * 0.6 + Math.sin(e.t * 23 + 1) * 0.4;
+    return { angle: e.angle + jerk * 0.24, way: e.angle + Math.sin(e.t * 7) * 0.7, step: e.t * 19, gait: 0.75, turn: Math.sin(e.t * 12 + 2) * 0.55, wind: 0 };
+  }
   if (e.def.attack === 'swing') {
     const past = e.def.rest - e.clock;        // 뒤로 뺐던 몽둥이가 순식간에 반대쪽까지 돌고, 천천히 돌아옵니다
     return { turn: e.mode === 'coil' ? -1.5 * e.wind : e.mode === 'tired' ? (past < 0.1 ? mix(-1.5, 1.3, past / 0.1) : 1.3 * e.clock / e.def.rest) : 0, wind: 0 };
