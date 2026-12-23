@@ -111,7 +111,7 @@ function fire(pull = 1) {
     } else launch({
       x: player.x + cos * (BODY + w.size * 0.5), y: player.y + sin * (BODY + w.size * 0.5), angle,
       speed: w.bulletSpeed * mix(0.6, 1, pull) * (w.pellets > 1 ? random(0.88, 1.12) : 1),
-      r: w.size, size: w.size, look: w.look, by: id, damage: w.damage, range: w.range * mix(0.4, 1, pull), knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown',
+      r: w.size, size: w.size, look: w.look, by: id, damage: w.damage, range: w.range * mix(0.4, 1, pull), knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown', breaks: w.breaks,
       pierce: w.pierce, bounce: w.bounce, homing: w.homing, blast: w.blast, returns: w.returns,
     });
   }

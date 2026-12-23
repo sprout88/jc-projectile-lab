@@ -36,8 +36,8 @@ const WEAPONS = {
     spreadStill: 0, spreadMove: 5, firePace: 0.7,
   }),
   chair: thrown({
-    name: '의자', note: '죽이지는 못하지만, 부딪힌 적이 모두 기절합니다.', look: 'chair',
-    damage: 0, ammo: 1, fireEvery: 0.7, bulletSpeed: 560, size: 24, range: 210, knock: 400, stun: 2.5, pierce: 3,
+    name: '의자', note: '한 명에게 부딪혀 박살 납니다. 죽지는 않고 기절합니다.', look: 'chair',
+    damage: 0, ammo: 1, fireEvery: 0.7, bulletSpeed: 560, size: 24, range: 210, knock: 400, stun: 2.5, breaks: true,
     spreadStill: 0, spreadMove: 4, firePace: 0.6,
   }),
   pistol: gun({
