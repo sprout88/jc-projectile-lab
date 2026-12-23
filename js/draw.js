@@ -30,18 +30,18 @@ function drawTell(e) {
   const d = e.def, cos = Math.cos(e.angle), sin = Math.sin(e.angle), p = Ease.cubicOut(clamp(e.wind, 0, 1));
   ctx.fillStyle = ctx.strokeStyle = COLOR.red;
   ctx.globalAlpha = 0.16;
-  if (d.attack === 'shoot') {                 // 겨누는 선. 굵어지면 곧 쏩니다. 여러 발이면 부채꼴입니다
-    const lock = e.wind > LOCK, tip = d.radius * 1.9;
+  if (d.attack === 'shoot') {                 // 겨누는 선. 끊김 없이 점점 진해지고, 다 진해지는 순간 쏩니다. 여러 발이면 부채꼴입니다
+    const k = clamp(e.wind, 0, 1) ** 1.6, tip = d.radius * 1.9;
     if (d.pellets > 1) {
-      ctx.globalAlpha = lock ? 0.4 : 0.14;
+      ctx.globalAlpha = mix(0.05, 0.45, k);
       ctx.beginPath();
       ctx.moveTo(e.x, e.y);
       ctx.arc(e.x, e.y, d.far, e.angle - d.fan * DEG / 2, e.angle + d.fan * DEG / 2);
       ctx.fill();
     } else {
       const far = Math.max(tip, Math.min(d.far, sightLine(e.x, e.y, e.angle)));
-      ctx.globalAlpha = lock ? 1 : 0.45;
-      ctx.lineWidth = lock ? 2.6 : 1;
+      ctx.globalAlpha = mix(0.12, 1, k);
+      ctx.lineWidth = mix(1, 2.6, k);
       ctx.beginPath();
       ctx.moveTo(e.x + cos * tip, e.y + sin * tip);
       ctx.lineTo(e.x + cos * far, e.y + sin * far);

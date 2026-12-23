@@ -75,7 +75,6 @@ const ATTACK = {
     return s.clear && s.gap < reach - 14 ? 0 : 1;
   },
 };
-const LOCK = 0.68;                            // 겨누는 선이 굵어져 곧 쏜다고 알리는 때(조준 시간의 비율)
 
 function rest(e) { Object.assign(e, { mode: 'tired', clock: e.def.rest, wind: 0 }); }
 function resting(e, dt) {
