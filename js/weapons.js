@@ -42,12 +42,12 @@ const WEAPONS = {
     spreadStill: 0, spreadMove: 4, firePace: 0.6,
   }),
   pistol: gun({
-    name: '권총', note: '가볍고 빠릅니다. 한 발에 한 명입니다.',
+    name: '자동권총', note: '가볍고 빠릅니다. 한 발에 한 명입니다.',
     damage: 20, ammo: 5, fireEvery: 0.28, range: 900, knock: 120,
     spreadStill: 0.5, spreadMove: 6, firePace: 0.75, kick: 30,
   }),
   revolver: gun({
-    name: '리볼버', note: '권총과 같지만, 연달아 쏘기는 느립니다.',
+    name: '리볼버', note: '자동권총과 같지만, 연달아 쏘기는 느립니다.',
     damage: 20, ammo: 5, fireEvery: 0.55, range: 900, knock: 120,
     spreadStill: 0.5, spreadMove: 6, firePace: 0.75, kick: 40,
   }),

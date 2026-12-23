@@ -41,7 +41,7 @@ const ENEMY_KNOBS = [
     { key: 'count', label: '본 게임에 나오는 수', min: 0, max: 20, step: 1, tip: '한 판에 나오는 전체 수입니다. 웨이브마다 나누어 나옵니다.' },
   ] },
   { title: '몸', knobs: [
-    { key: 'hp', label: '체력', min: 5, max: 200, step: 5, tip: '식칼 한 번이 10, 권총 한 발이 20을 깎습니다.' },
+    { key: 'hp', label: '체력', min: 5, max: 200, step: 5, tip: '식칼은 100, 자동권총 한 발은 20을 깎습니다.' },
     { key: 'speed', label: '이동 속도', min: 0, max: 600, step: 5, tip: '플레이어는 280으로 걷습니다.' },
     { key: 'radius', label: '크기', min: 12, max: 60, step: 1, tip: '몸의 반지름입니다. 크면 맞히기 쉽고, 덜 밀립니다.' },
     { key: 'turn', label: '회전 속도', min: 0.5, max: 10, step: 0.1, tip: '초당 몸을 돌리는 각도입니다. 낮으면 옆으로 돌아가기 쉽습니다.' },
