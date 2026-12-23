@@ -37,7 +37,7 @@ function movePlayer(dt) {
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   player.bleed = Math.max(0, player.bleed - dt);
   if (player.bleed && (player.drip = (player.drip ?? 0) - dt) <= 0) { player.drip = 0.18; dripAt(player.x, player.y); }
-  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? 0.5 : 1);
+  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? player.grab.beats ? 0.15 : 0.5 : 1);
   player.winded = Math.max(0, player.winded - dt);
   if (player.roll) {
     const pace = RULES.roll / ROLL.time * (1.5 - player.roll) * (player.bleed ? RULES.bleeding : 1);   // 처음에 빠르고 끝에서 느려집니다
@@ -73,6 +73,7 @@ function movePlayer(dt) {
 /* ───────── 조준 ───────── */
 // 플레이어가 움직이면 마우스가 가만히 있어도 조준 방향이 달라지므로, 걸을 때마다 다시 부릅니다.
 function aim() {
+  if (player.grab?.beats) return;             // 제압 동작이 몸의 방향을 정합니다
   if (stick.aim !== null) { player.angle = stick.aim; return; }
   if (!pointer.seen) return;
   const dx = pointer.x - player.x, dy = pointer.y - player.y;
@@ -97,6 +98,7 @@ const firing = () => (trigger.held || trigger.tap) && !over && !player.load && !
 
 function shootPlayer(dt) {
   player.wait -= dt;
+  for (const key in player.act) player.act[key] *= Math.exp(-12 * dt);
   if (player.grab) runClinch(dt);
   else if (trigger.tap && !player.roll) {
     const e = clinchTarget();
@@ -186,6 +188,7 @@ function fire(pull = 1) {
    원래 던지는 무기는 클릭과 똑같이 던집니다. */
 const HURL = { speed: 800, range: 300, size: 9, damage: 100, knock: 160 };
 function hurl() {
+  if (player.grab) { shove(); return; }
   const id = player.gun, w = armed();
   if (!id || over || player.grab || player.swing || player.roll || player.load || player.born < 1 || player.wait > 0 || player.ammo <= 0) return;
   if (scene === 'game') begin();

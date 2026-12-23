@@ -20,6 +20,7 @@ function frame(now) {
   requestAnimationFrame(frame);               // 먼저 예약해 두면, 이번 장면에서 무슨 일이 생겨도 다음 장면이 이어집니다
   const real = clamp((now - before) / 1000, 0, 0.05);
   before = now;
+  moveCamera(real);
   runTweens('ui', real);
   if (!paused && !frozenByPanel()) for (let rest = real * RULES.pace * slow.k; rest > 1e-6; rest -= 1 / 60) update(Math.min(rest, 1 / 60));
   draw(real);

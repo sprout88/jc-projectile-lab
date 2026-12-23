@@ -103,7 +103,9 @@ const VOICES = {                              // 무기마다 다른 발사음
   bow() { thump(150, 0.09, 0.4); knock(WOOD, 190, 0.07, 0.2); air(0.2, 2200, 0.25, { to: 1200, kind: 'bandpass', rise: 0.02 }); },
   shuriken() { air(0.13, 3000, 0.35, { to: 2200, kind: 'bandpass', q: 2, rise: 0.02 }); },
 };
-const THUDS = {                               // 던진 무기가 부딪히는 소리
+const THUDS = {                               // 던진 무기가 부딪히는 소리, 그리고 주먹(fist)과 메다꽂는 소리(slam)
+  fist() { thump(105, 0.09, 0.6); air(0.04, 900, 0.35, { to: 400 }); },
+  slam() { thump(65, 0.22, 0.95); knock(WOOD, 130, 0.09, 0.35); air(0.14, 500, 0.45, { to: 160 }); },
   knife() { air(0.05, 1800, 0.4, { to: 700 }); thump(110, 0.06, 0.3); },
   spear() { air(0.06, 1300, 0.5, { to: 500 }); thump(100, 0.09, 0.4); },
   bat() { knock(WOOD, 170, 0.1, 0.5); thump(90, 0.14, 0.7); },

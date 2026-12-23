@@ -60,9 +60,9 @@ function toBox(x, y, cos, sin, b, grow = 0) {
 const offBox = (p, b) => Math.hypot(p.x - clamp(p.x, b.x, b.x + b.w), p.y - clamp(p.y, b.y, b.y + b.h));   // 네모까지의 거리. 안에 있으면 0입니다
 
 // 반지름 r인 o를 벽과 가구 밖으로 밀어냅니다. 부딪혔는지 돌려줍니다.
-function keepOut(o, r) {
+function keepOut(o, r, boxes = [...tables, ...walls]) {
   let bumped = false;
-  for (const b of [...tables, ...walls]) {
+  for (const b of boxes) {
     const px = clamp(o.x, b.x, b.x + b.w), py = clamp(o.y, b.y, b.y + b.h), dx = o.x - px, dy = o.y - py, gap = Math.hypot(dx, dy);
     if (gap >= r) continue;
     bumped = true;

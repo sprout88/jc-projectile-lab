@@ -9,7 +9,7 @@ const MOVE = {
     return [s.mx - s.my * sway, s.my + s.mx * sway];
   },
   keep(e, s) {                                // 보이는 곳까지 나와 알맞은 거리를 두고, 그 안에서는 옆걸음을 칩니다. 문틈으로 겨우 보일 때는 옆걸음에 놓치지 않게 서 있습니다
-    const want = s.gap > e.def.range || !s.clear ? 1 : s.gap < e.def.range * 0.6 ? -1 : 0, side = s.open ? e.side * (want ? 0.25 : 0.5) : 0, [x, y] = want > 0 ? [s.mx, s.my] : [s.nx, s.ny];
+    const want = s.gap > e.def.range || !s.clear || !onScreen(e) ? 1 : s.gap < e.def.range * 0.6 ? -1 : 0, side = s.open ? e.side * (want ? 0.25 : 0.5) : 0, [x, y] = want > 0 ? [s.mx, s.my] : [s.nx, s.ny];
     return [x * want - s.ny * side, y * want + s.nx * side];
   },
 };
@@ -29,7 +29,7 @@ const ATTACK = {
       return 0;
     }
     e.wait -= dt;
-    if (e.wait <= 0 && s.clear && !s.blocked && s.gap < Math.min(e.def.far, e.def.range * 1.6) && Math.abs(s.off) < 0.4) { e.mode = 'aim'; e.wind = 0; sound.aim(); }
+    if (e.wait <= 0 && s.clear && !s.blocked && onScreen(e) && s.gap < Math.min(e.def.far, e.def.range * 1.6) && Math.abs(s.off) < 0.4) { e.mode = 'aim'; e.wind = 0; sound.aim(); }
     return 1;
   },
 
@@ -51,7 +51,7 @@ const ATTACK = {
       return 0.05;
     }
     e.wait -= dt;
-    if (e.wait <= 0 && s.open && s.gap < d.charge && Math.abs(s.off) < 0.3) { e.mode = 'coil'; e.wind = 0; }
+    if (e.wait <= 0 && s.open && onScreen(e) && s.gap < d.charge && Math.abs(s.off) < 0.3) { e.mode = 'coil'; e.wind = 0; }
     return s.gap < d.radius + BODY + 30 ? 0 : 1;
   },
 
@@ -163,8 +163,10 @@ function moveEnemy(e, dt) {
     if (!over) pushOut(e, player, d.radius + BODY, 1);
     for (const o of covers) pushOut(e, o, d.radius + COVER_RADIUS, 1);
   }
-  if (!still && keepOut(e, d.radius) && e.mode === 'dash') rest(e);   // 벽이나 가구를 들이받으면 돌진이 끝납니다
+  const bumped = !still && keepOut(e, d.radius);
+  if (bumped && e.mode === 'dash') rest(e);   // 벽이나 가구를 들이받으면 돌진이 끝납니다
   const edge = WALL + d.radius;
+  if (e.flung) tumbleInto(e, bumped || e.x < edge || e.y < edge || e.x > world.w - edge || e.y > world.h - edge);
   e.x = clamp(e.x, edge, world.w - edge);
   e.y = clamp(e.y, edge, world.h - edge);
 }

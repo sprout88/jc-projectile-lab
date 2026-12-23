@@ -42,6 +42,7 @@ function enter(name) {
   resize();
   clearRoom();
   room.open();
+  moveCamera(0, true);
   if (DESKS[name]) {
     if (DESKS[name].shelf !== 'rule') buildList(DESKS[name].shelf);
     openDesk(name);

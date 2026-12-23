@@ -43,13 +43,13 @@ let corpses = [];
 function layCorpse(e, angle, by, stopped) {
   const me = e.type === 'player';
   const fall = FALLS[by] ?? FALLS.pistol, r = e.def.radius;
-  const far = Math.max(0, Math.min(fall.slide * random(0.8, 1.2), sightLine(e.x, e.y, angle) - r));   // 벽이나 엄폐물 앞에서 멈춥니다
+  const far = e.down ? 0 : Math.max(0, Math.min(fall.slide * random(0.8, 1.2), sightLine(e.x, e.y, angle) - r));   // 벽이나 엄폐물 앞에서 멈춥니다
   const c = {
-    x: e.x, y: e.y, k: r / 20, fall, by, angle: angle + random(-0.2, 0.2), side: Math.random() < 0.5 ? -1 : 1, open: 0, alpha: 1,
+    x: e.x, y: e.y, k: r / 20, fall, by, angle: e.down ? e.angle : angle + random(-0.2, 0.2), side: e.down || Math.random() < 0.5 ? 1 : -1, open: e.down ? 1 : 0, alpha: 1,
     me, stuck: stopped && fall.stuck, tool: me ? player.gun : e.robbed ? '' : FOE_TOOLS[e.type], toolAt: [random(-14, 10), random(26, 34) * (Math.random() < 0.5 ? -1 : 1), random(0, TAU)],
   };
   corpses.push(c);
-  tween(c, { x: e.x + Math.cos(angle) * far, y: e.y + Math.sin(angle) * far, angle: c.angle + fall.spin * c.side }, 0.25 + far / 400, Ease.expoOut);
+  tween(c, { x: e.x + Math.cos(angle) * far, y: e.y + Math.sin(angle) * far, angle: c.angle + (e.down ? 0 : fall.spin * c.side) }, 0.25 + far / 400, Ease.expoOut);
   tween(c, { open: 1 }, 0.22, Ease.cubicOut);
   const limit = room === ROOMS.game ? 80 : 12;   // 연구실에서는 끝없이 쌓이지 않게, 오래된 것부터 치웁니다
   const old = corpses.filter(o => !o.leaving);

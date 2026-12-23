@@ -78,6 +78,7 @@ function drawCover(o) {
 
 // 지금 하는 일에 맞는 손의 자세: turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도
 function foePose(e) {
+  if (e.mode === 'held' && player.grab?.beats) return { gait: 0, turn: 0.9, wind: 0, bend: player.grab.foe.bend, hands: 0.3 };   // 제압당하는 중
   if (e.mode === 'held') {                    // 버둥거림: 빠르기가 다른 두 흔들림을 겹쳐, 몸을 비틀고 발을 구르고 무기를 휘젓습니다
     const jerk = Math.sin(e.t * 15) * 0.6 + Math.sin(e.t * 23 + 1) * 0.4;
     return { angle: e.angle + jerk * 0.24, way: e.angle + Math.sin(e.t * 7) * 0.7, step: e.t * 19, gait: 0.75, turn: Math.sin(e.t * 12 + 2) * 0.55, wind: 0 };
@@ -100,7 +101,11 @@ function drawEnemy(e) {
   ctx.save();
   ctx.translate(e.x, e.y);
   ctx.scale(k, k);
-  if (e.daze && e.stun > 0 && e.type !== 'dummy') drawDazed(e);
+  const g = player.grab, low = g?.e === e && g.beats ? g.foe.low : 0;
+  if (low > 0.3) {                            // 메다꽂혀 누웠습니다. 끝나면 이 모습 그대로 시체가 됩니다
+    ctx.rotate(e.angle);
+    withPen(e.hurt > 0 ? { ink: COLOR.grey } : {}, () => sprawl({ ...FALLS[g.kind === 'bare' ? FOE_TOOLS[e.type] ?? 'bat' : player.gun] ?? FALLS.pistol, holes: [] }, low));
+  } else if (e.daze && e.stun > 0 && e.type !== 'dummy') drawDazed(e);
   else withPen(!born ? { ink: COLOR.shade, danger: COLOR.shade } : e.hurt > 0 || e.stun > 0 ? { ink: COLOR.grey } : {},
     () => foeArt(ctx, e.type, { angle: e.angle, way: e.way, step: e.step, gait: e.gait, wind: e.wind, jolt: e.jolt.x, ...foePose(e) }));
   if (e.daze && e.stun > 0 && e.type === 'dummy') dizzy(0, 0, 27);
@@ -169,8 +174,8 @@ function drawPlayer() {
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
   if (player.roll) { drawRoll(player.roll); ctx.restore(); return; }
   const stack = player.gun === 'shuriken', empty = !player.swing && (stack ? !player.ammo : player.toss);   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
-  const g = player.grab, pull = g ? Math.min(1, g.t / 0.2) * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) : 0;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
-  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, turn: player.swing ? swingTurn(player.swing) : 0, hands: g ? 1 : 0, thrust: g ? pull : player.swing ? 8 : stack ? 7 * player.toss : 5 * player.draw, count: player.ammo });
+  const g = player.grab, hold = g ? Math.min(1, g.t / GRIP) : 0, act = g?.beats ? g.me : g ? { ...MY_POSE, hands: hold, thrust: hold * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) } : player.act;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
+  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, ...act, turn: player.swing ? swingTurn(player.swing) : act.turn, thrust: g ? act.thrust : act.thrust + (player.swing ? 8 : stack ? 7 * player.toss : 5 * player.draw), count: player.ammo });
   ctx.restore();
   const ring = player.load ? 1 - player.load / 0.7 : player.draw;
   if (!ring) return;
@@ -204,8 +209,8 @@ const SHOTS = {                               // 무기의 look마다 다른 모
 let aimGap = 20;
 function drawReticle(dt) {
   if (!pointer.inside || pointer.touch || over || paused) return;
-  const { x, y } = pointer, load = player.load ? 0 : player.ammo / (armed().ammo || 1);
-  aimGap = mix(aimGap, clamp(dist(pointer, player) * Math.tan(Math.min(1.2, spread())), 8, 64), easeTo(dt, 20));
+  const { x, y } = pointer.at, load = player.load ? 0 : player.ammo / (armed().ammo || 1);
+  aimGap = mix(aimGap, clamp(dist(pointer, player) * Math.tan(Math.min(1.2, spread())) * cam.k, 8, 64), easeTo(dt, 20));
   ctx.strokeStyle = ctx.fillStyle = load && load <= 0.25 ? COLOR.red : COLOR.orange;
   ctx.lineWidth = 2.4;
   ctx.lineCap = 'butt';
@@ -250,6 +255,9 @@ function drawWorld(dt) {
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.fillStyle = COLOR.white;
   ctx.fillRect(0, 0, world.w, world.h);
+  ctx.translate(world.w / 2, world.h / 2);    // 여기부터는 카메라가 보는 방입니다
+  ctx.scale(cam.k, cam.k);
+  ctx.translate(-cam.x, -cam.y);
   drawHouse();
   drawAim();
   corpses.forEach(drawCorpse);
@@ -267,6 +275,7 @@ function drawWorld(dt) {
   bits.forEach(drawBit);
   drawInnerWalls();
   drawWalls();
+  ctx.setTransform(k, 0, 0, k, 0, 0);         // 조준원과 손가락 자리는 화면에 붙어 있습니다
   drawReticle(dt);
   drawThumbs();
 }

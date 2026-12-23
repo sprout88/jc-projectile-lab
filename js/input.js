@@ -2,7 +2,7 @@
 
 const held = new Set();                       // 누르고 있는 이동 키 (e.code)
 const trigger = { held: false, tap: false };  // tap은 한 걸음보다 짧게 눌렀다 떼도 한 발은 나가게 합니다
-const pointer = { x: 0, y: 0, seen: false, inside: false, touch: false };   // 마우스의 위치 (게임 단위)
+const pointer = { x: 0, y: 0, at: { x: 0, y: 0 }, seen: false, inside: false, touch: false };   // 마우스가 가리키는 방 안의 자리와, 화면에서의 자리(at)
 const stick = { on: false, x: 0, y: 0, aim: null };   // 터치: 걷는 방향(길이 1까지)과 겨누는 각도
 const thumbs = { walk: null, aim: null };     // 터치: 왼쪽 절반에 댄 손가락은 걷기, 오른쪽 절반은 조준과 발사
 
@@ -79,13 +79,15 @@ canvas.addEventListener('pointerdown', e => {
   if (!fighting()) return;
   if (e.pointerType === 'touch') { touchDown(e); return; }
   if (e.button) return;
-  Object.assign(pointer, spot(e), { seen: true, inside: true, touch: false });
+  Object.assign(pointer, { at: spot(e), seen: true, inside: true, touch: false });
+  point();
   trigger.held = trigger.tap = true;
   canvas.setPointerCapture(e.pointerId);      // 누른 채 밖으로 나가도 계속 겨눕니다
 });
 $('stage').addEventListener('pointermove', e => {
   if (e.pointerType === 'touch') { touchMove(e); return; }
-  Object.assign(pointer, spot(e), { seen: true, inside: e.target === canvas, touch: false });
+  Object.assign(pointer, { at: spot(e), seen: true, inside: e.target === canvas, touch: false });
+  point();
 });
 $('stage').addEventListener('pointerleave', () => { pointer.inside = false; });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
@@ -99,7 +101,8 @@ function touchDown(e) {
   if (thumbs[side]) return;
   thumbs[side] = { id: e.pointerId, x0: at.x, y0: at.y, x: at.x, y: at.y, at: performance.now() };
   if (side === 'aim') {                       // 톡 치면 그 자리로 한 발
-    stick.aim = Math.atan2(at.y - player.y, at.x - player.x);
+    const to = toRoom(at);
+    stick.aim = Math.atan2(to.y - player.y, to.x - player.x);
     trigger.held = trigger.tap = true;
   }
 }
