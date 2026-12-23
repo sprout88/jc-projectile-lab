@@ -94,16 +94,20 @@ const stamp = (t, digits = 0) => `${Math.floor(t / 60)}:${(digits ? (t % 60).toF
 let dps = 0;                                  // 연구실에서 마지막으로 잰 초당 피해
 
 function hud() {
-  const w = WEAPONS[player.gun], s = player.swap;
+  const s = player.swap, id = s ? s.to : player.gun, w = WEAPONS[id];   // 꺼내는 동안에는 곧 쥘 무기를 보여 줍니다
   const busy = s ? s.t / s.time : player.load ? 1 - player.load / 0.7 : 0;
 
-  sketch($('slot'), (g, width, height) => {   // 무기가 바뀌는 동안에는 비워 둡니다. 룰렛은 플레이어의 머리 위에서만 돕니다
-    if (s) return;
+  const side = (box, which, colors) => sketch(box, (g, width, height) => {
     const k = Math.min(width / 160, height / 64);
     g.scale(k, k);
-    withPen({ ink: DAY.white, paper: DAY.ink }, () => gunSide(g, player.gun));
+    withPen(colors, () => gunSide(g, which));
   });
-  put($('gunName'), s ? '교체' : w.name);
+  side($('slot'), id, { ink: DAY.white, paper: DAY.ink });
+  if (scene === 'game') {                     // 다음 무기는 작고 흐리게
+    side($('nextSlot'), battle.next, { ink: DAY.grey, hot: DAY.grey, paper: DAY.ink });
+    put($('nextName'), WEAPONS[battle.next].name);
+  }
+  put($('gunName'), w.name);
   put($('ammoName'), w.kind === 'thrown' ? '개수' : '탄약');
 
   const endless = room.endless?.();

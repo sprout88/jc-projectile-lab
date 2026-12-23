@@ -36,7 +36,6 @@ function dye(k) {                             // 흑백만 DAY와 NIGHT 사이�
     COLOR[key] = `rgb(${from.map((v, i) => Math.round(mix(v, to[i], k)))})`;
   }
 }
-const DISPLAY = '"Black Han Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';   // 캔버스에 쓰는 굵은 글자
 
 /* ───────── 단위 ─────────
    길이는 모두 게임 단위입니다. 화면 크기와 상관없이 짧은 변이 항상 640입니다.

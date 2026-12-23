@@ -60,7 +60,7 @@ addEventListener('keyup', e => {
 // R: 본 게임에서는 지금 무기를 버리고 다음 무기를 뽑습니다. 연구실에서는 탄약을 채웁니다.
 function dropGun() {
   if (over || player.swap || player.load) return;
-  if (scene === 'game') startSwap(nextWeapon());
+  if (scene === 'game') nextWeapon();
   else if (player.ammo < WEAPONS[player.gun].ammo) refill();
 }
 $('dropButton').addEventListener('pointerdown', () => { if (fighting()) dropGun(); });   // 걷는 엄지를 떼지 않고도 눌리도록 click을 기다리지 않습니다

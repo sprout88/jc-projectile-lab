@@ -12,6 +12,7 @@ const battle = {
   rest: 0, clear: false,                      // 쉬는 시간, 웨이브를 다 비웠는지
   drip: 0, rush: 0,                           // 다음 적까지 남은 시간, 한꺼번에 나올 수
   total: 0, left: 0, met: new Set(),          // 전체 수, 남은 수, 이미 소개한 종류
+  next: 'knife',                              // 다음에 쥘 무기
   fresh: true, plan: '', hp: 0,               // 아직 시작하지 않았는지, 이 판을 짠 조건, 이 판의 최대 체력
 };
 const planKey = () => [RULES.waves, ...Object.values(ENEMIES).map(d => d.count)].join();   // 이것이 달라지면 판을 새로 짜야 합니다
@@ -27,14 +28,20 @@ function planWaves() {
   return waves.filter(w => w.length).map(w => shuffle(w));
 }
 
-// 다음 무기. 주머니에서 하나씩 뽑아, 한 바퀴 돌기 전에는 같은 무기가 다시 나오지 않습니다.
+// 무기 뽑기. 주머니에서 하나씩 뽑아, 한 바퀴 돌기 전에는 같은 무기가 다시 나오지 않습니다.
 let bag = [];
-function nextWeapon() {
+function pullWeapon(held) {
   const chosen = WEAPON_IDS.filter(id => WEAPONS[id].pool), pool = chosen.length ? chosen : WEAPON_IDS;
   bag = bag.filter(id => pool.includes(id));
-  if (!bag.length || (bag.length === 1 && bag[0] === player.gun)) bag = shuffle(pool);
-  if (bag.at(-1) === player.gun) bag.unshift(bag.pop());   // 방금 쓴 무기는 뒤로 미룹니다
+  if (!bag.length || (bag.length === 1 && bag[0] === held)) bag = shuffle(pool);
+  if (bag.at(-1) === held) bag.unshift(bag.pop());   // 방금 쓴 무기는 뒤로 미룹니다
   return bag.pop();
+}
+// 미리 뽑아 둔 무기를 꺼내고, 그다음 것을 새로 뽑아 화면 아래에 보여 줍니다.
+function nextWeapon() {
+  const now = battle.next;
+  battle.next = pullWeapon(now);
+  startSwap(now);
 }
 
 function nextWave() {
@@ -130,7 +137,8 @@ const ROOMS = {
       Object.assign(battle, { waves: planWaves(), at: -1, queue: [], rest: 0, clear: false, met: new Set(), fresh: true, plan: planKey(), hp: RULES.hp });
       battle.total = battle.left = battle.waves.flat().length;
       bag = [];
-      startSwap(nextWeapon());          // 첫 무기도 룰렛이 정합니다
+      battle.next = pullWeapon();
+      nextWeapon();
     },
     tick(dt) {
       if (over || !battle.total) return;
@@ -154,7 +162,7 @@ const ROOMS = {
       player.hp = Math.min(RULES.hp, player.hp + 1);   // 웨이브를 넘기면 한 칸 회복합니다
       sound.clear();
     },
-    dry() { startSwap(nextWeapon()); },
+    dry: nextWeapon,
     killed() { if (--battle.left <= 0 && !over) win(); },
     fell() { after(1.2, showResult, 'ui'); },
     tuned(key) {                              // 대부분은 싸우는 도중에도 바로 적용되고, 적의 수나 웨이브 수가 바뀌면 판을 새로 짭니다
@@ -162,6 +170,7 @@ const ROOMS = {
         if (over !== 'lost') player.hp = clamp(player.hp + RULES.hp - battle.hp, 1, RULES.hp);
         battle.hp = RULES.hp;
       }
+      if (key === 'pool' && !WEAPONS[battle.next].pool) battle.next = pullWeapon(player.swap?.to ?? player.gun);   // 방금 끈 무기가 다음 차례였으면 다시 뽑습니다
       if (key === 'coverHp') for (const o of covers) { o.hp *= RULES.coverHp / o.full; o.full = RULES.coverHp; }
       if (key === 'cover') { covers.length = Math.min(covers.length, RULES.cover); addCovers(RULES.cover - covers.length, 1); }
       clearTimeout(battle.timer);

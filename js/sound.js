@@ -130,7 +130,6 @@ const sound = {
   dash() { air(0.24, 500, 0.6, { to: 850, kind: 'bandpass', rise: 0.07 }); },
   drawn() { knock(WOOD, 260, 0.05, 0.16); },                                            // 활이나 창을 끝까지 당김
   aim() { latch(900, 0.6); },
-  tick(i) { latch(560, 0.45 + i * 0.015); },                                             // 룰렛이 한 칸 넘어감. 갈수록 또렷해집니다
   grab() { air(0.07, 900, 0.3); latch(480, 0.4, 0.05); },
   reload() { latch(520, 0.35); air(0.1, 1500, 0.16, { kind: 'bandpass', rise: 0.03, delay: 0.05 }); },
   ready() { latch(640, 0.35); latch(430, 0.5, 0.07); },

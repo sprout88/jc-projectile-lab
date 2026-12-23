@@ -130,33 +130,6 @@ function drawPlayer() {
   ctx.stroke();
 }
 
-// 룰렛: 머리 위의 상자에서 무기들이 돌다가 하나에 멈추고, 이름을 보여 준 뒤 접힙니다. 무기가 바뀔 때의 효과는 이것 하나입니다
-function drawReel() {
-  const s = player.swap, open = s ? Ease.expoOut(Math.min(1, s.t / 0.2)) : 1 - Ease.expoIn(clamp((player.got - 0.8) / 0.2, 0, 1));
-  if (open <= 0.01 || over === 'lost') return;
-  const w = 104, h = 58;
-  ctx.save();
-  ctx.translate(clamp(player.x, WALL + w / 2 + 6, world.w - WALL - w / 2 - 6), player.y < 116 ? player.y + 70 : player.y - 70);
-  ctx.scale(1, open);
-  ctx.beginPath();
-  ctx.rect(-w / 2, -h / 2, w, h);
-  ctx.fillStyle = COLOR.ink;
-  ctx.fill();
-  ctx.clip();
-  const at = s ? reelAt(s) : 0;
-  withPen({ ink: COLOR.white, paper: COLOR.ink }, () => (s ? s.reel : [player.gun]).forEach((id, i) => {
-    const y = (i - at) * h;
-    if (Math.abs(y) >= h) return;
-    ctx.save();
-    ctx.translate(0, y - 8);
-    ctx.scale(0.52, 0.52);
-    gunSide(ctx, id);
-    ctx.restore();
-    letters(WEAPONS[id].name, 0, y + 19, 14, COLOR.white);
-  }));
-  ctx.restore();
-}
-
 /* ───────── 날아가는 것 ─────────
    모두 주황 한 가지 색입니다. 손에서 나오며 제 크기로 늘어나고, 사거리 끝에서 줄어들어 사라집니다. */
 const left = b => b.back ? 1e4 : Math.max(0, b.range - b.gone);   // 사거리 끝까지 남은 거리. 손으로 돌아오는 것은 끝이 없습니다
@@ -238,7 +211,6 @@ function drawWorld(dt) {
   for (const b of bullets) b.thrown ? drawTossed(b.by, b.x, b.y, b.angle + b.age * SPIN[b.by], b.size / BASE.weapon[b.by].size) : SHOTS[b.look](b);
   bits.forEach(drawBit);
   drawWalls();
-  drawReel();
   drawReticle(dt);
   drawThumbs();
 }

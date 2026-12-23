@@ -60,13 +60,3 @@ function drawTrace(t) {
   ctx.stroke();
 }
 const drawDrip = d => paint(ctx, disc(d.x, d.y, d.r * Math.min(1, (d.life - d.age) * 2)), COLOR.red, 0);
-
-// 굵은 글꼴을 받지 못했으면(인터넷이 없을 때) 기본 글꼴을 가장 굵게 씁니다
-const hasDisplay = () => document.fonts.size > 0;
-function letters(text, x, y, size, fill, align = 'center') {
-  ctx.font = `${hasDisplay() ? '' : '900 '}${size}px ${DISPLAY}`;
-  ctx.textAlign = align;
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = fill;
-  ctx.fillText(text, x, y);
-}

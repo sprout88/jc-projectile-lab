@@ -65,6 +65,9 @@ canvas{display:block}
 #hud .gun{flex:none;display:grid;justify-items:center;width:132px;padding:0;line-height:1}
 #hud .gun:hover{color:var(--orange)}
 #slot{width:124px;height:48px}
+#hud .next{flex:none;flex-direction:column;align-items:center;width:72px;margin-left:-10px;font-size:15px;line-height:1;color:#a8a8a8;white-space:nowrap}
+#hud .next small{font-size:13px}
+#nextSlot{width:68px;height:30px}
 #gunName{font:900 20px/1 var(--display);white-space:nowrap}
 .bars{flex:0 1 430px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px 10px;font-size:18px;line-height:1;white-space:nowrap}
 .bars output{min-width:3.4em;font-size:21px;font-variant-numeric:tabular-nums}
@@ -161,7 +164,7 @@ canvas{display:block}
 @media (min-width:1700px) and (min-height:1000px){.sheet,.box{zoom:1.3}}
 @media (max-width:1270px){#tools .keys{display:none}}
 @media (max-width:1180px){.sheet{padding-inline:22px}#list{width:92px}#list button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;flex-basis:56px;max-height:74px;padding:0 2px;font-size:15px}#list kbd{display:none}#panel{width:312px}#hud{gap:14px}#hud dl{gap:14px}#hud .gun{width:104px}#slot{width:100px}}
-@media (max-width:1000px){#hud{gap:10px;padding:0 12px 0 8px}#hud .gun{width:78px}#slot{width:74px}#gunName{font-size:16px}.bars{gap:7px;font-size:16px}.bars output{font-size:17px}#hud dl{gap:4px 10px}#hud dl dt{font-size:13px}#hud dl dd{font-size:26px}}
+@media (max-width:1000px){#hud{gap:10px;padding:0 12px 0 8px}#hud .gun{width:78px}#slot{width:74px}#gunName{font-size:16px}#hud .next{width:58px;margin-left:-4px}#nextSlot{width:56px;height:26px}.bars{gap:7px;font-size:16px}.bars output{font-size:17px}#hud dl{gap:4px 10px}#hud dl dt{font-size:13px}#hud dl dd{font-size:26px}}
 @media (max-width:820px),(max-height:560px){#panelTitle,#facts,.plate p{display:none}.plate{height:46px}.plate canvas{left:auto;width:45%}#tip{min-height:30px}}
 @media (max-width:820px){body{grid-template:"top" auto "list" auto "center" minmax(300px,1fr) "panel" minmax(150px,38%)/minmax(0,1fr)}#top button{padding:0 8px;font-size:15px}#top [data-act]{display:none}#tabs button{padding:0 14px;font-size:17px}#list{flex-direction:row;width:auto;padding:0 4px;overflow:auto hidden}#list button{flex:0 0 76px;height:58px}#panel{width:auto}#hud{height:auto;flex-wrap:wrap;padding:6px 10px;gap:4px 12px}#hud .gun{width:84px}#slot{width:80px;height:30px}.bars{flex:1 1 200px;font-size:15px}.gauge{height:13px}#hud .big dd{font-size:30px}#tools>div{gap:2px 14px;font-size:15px}.sheet{padding:16px 24px;font-size:17px}#record{grid-template-columns:repeat(2,1fr)}#stamp{right:20px;top:14px;font-size:18px}}
 @media (max-height:700px){#hud{height:64px}#slot{height:36px}.gauge{height:14px}.sheet{padding-top:12px;font-size:17px;line-height:1.3}.sheet h2{font-size:36px}.go{font-size:36px;margin-top:0}}

@@ -16,7 +16,6 @@ function steer() {
 function movePlayer(dt) {
   settle(player.jolt, dt);
   player.mercy = Math.max(0, player.mercy - dt);
-  player.got += dt;
   player.toss = Math.max(0, player.toss - dt * 5);
   if (over === 'lost') return;
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
@@ -131,24 +130,19 @@ function equip(id) {
   player.draw = 0;
 }
 
-// 룰렛을 돌려 to에서 멈춥니다. 도는 동안에는 쏠 수 없습니다.
+// to를 꺼냅니다. 꺼내는 동안에는 빈손입니다.
 function startSwap(to) {
-  const others = shuffle(WEAPON_IDS.filter(id => id !== to && id !== player.gun));
   player.ammo = 0;
   player.draw = 0;
-  player.swap = { t: 0, time: Math.max(0.05, RULES.swap), to, reel: [player.gun, ...others.slice(0, 3), to], tick: 0 };
+  player.swap = { t: 0, time: Math.max(0.05, RULES.swap), to };
 }
-const reelAt = s => Ease.cubicOut(clamp(s.t / s.time, 0, 1)) * (s.reel.length - 1);   // 처음에 빠르고 끝에서 느려집니다
 
 function runSwap(dt) {
   const s = player.swap;
   s.t += dt;
-  const at = Math.round(reelAt(s));
-  if (at !== s.tick) { s.tick = at; sound.tick(at); }
   if (s.t < s.time) return;
   player.swap = null;
   equip(s.to);
-  player.got = 0;
   tally.guns++;
   sound.grab();
 }
