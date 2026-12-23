@@ -76,7 +76,7 @@ const RULE_KNOBS = [
   { title: '규칙', knobs: [
     { key: 'swap', label: '무기 바뀌는 시간 (초)', min: 0, max: 3, step: 0.1, tip: '탄약이 떨어진 뒤 다음 무기를 쥐기까지 걸리는 시간입니다.' },
     { key: 'pace', label: '재생 속도', min: 0.25, max: 2, step: 0.05, tip: '게임 전체의 빠르기입니다. 낮추면 슬로 모션입니다.' },
-    { key: 'friendly', label: '서로의 총알에 맞음', tip: '적의 총알과 폭발이 다른 적도 다치게 합니다.' },
+    { key: 'friendly', label: '서로의 총알에 맞음', tip: '적의 총알이 다른 적도 다치게 합니다.' },
     { key: 'staggerReset', label: '경직 뒤 발사 대기 초기화', tip: '맞아서 멈췄던 적이 발사 준비를 처음부터 다시 합니다.' },
   ] },
 ];

@@ -41,31 +41,6 @@ const SIDE = {
     body: 'M36 24h58v2h50v-3h12v9h-12v-3H94v5H74v8H62v-8H54l-4 14H40l3-14h-7l-14 4-4 11H8V29zM52 11h28v-2h11v12H80v-2h-4v5h-5v-5H61v5h-5v-5h-4v2H42V9h10zM104 29h3l-9 26h-4zM107 29h3l9 26h-4z',
     slit: 'M147 24.5h2v6h-2zM151 24.5h2v6h-2zM18 33l14-3-10 6z',
   },
-  rocket: {
-    body: 'M20 21h98v-3h8v21h-8v-3H98v11h-9V36H72l-3 17H59l3-17H50v5H30v-5H20L6 43V14zM64 9h16v12H64z',
-    slit: 'M68 12h8v5h-8zM30 25h22v2H30z',
-    hot: 'M128 19h9q14 4 16 9.5-2 5.5-16 9.5h-9z',
-  },
-  seeker: {
-    body: 'M44 10h66v37H70l-3 11H56l2-11H44v-8H28v3H10V22h18v3h16zM50 2h2.4v8H50zM44.5 0h13v3h-13z',
-    slit: 'M52 18.5h52v2H52zM52 27.5h52v2H52zM52 36.5h52v2H52z',
-    hot: 'M112 13l12 4.5-12 4.5zM112 24l12 4.5-12 4.5zM112 35l12 4.5-12 4.5z',
-  },
-  bouncer: {
-    body: 'M38 24Q64 6 90 22h6v-6h5v6h5v-4h5v4h5v-2h5v16h-5v-2h-5v4h-5v-4h-5v6h-5v-6h-6q-10 7-22 9l-6 17H52l5-17q-11-1-19-7L22 45V13z',
-    slit: 'M52 27q12-9 26-3l-2 2.5q-12-5-22 3z',
-    hot: 'M121 28a10 10 0 1 0 20 0 10 10 0 1 0-20 0z',
-  },
-  flamer: {
-    body: 'M40 13h78l20-3v18l-20-3H98v10h-9V25H70l-3 13H57l2-13H40zM16 31h48a10 10 0 0 1 0 20H16a10 10 0 0 1 0-20zM36 13h6v18h-6z',
-    slit: 'M16 36h44v2.6H16zM46 17.5h60v2H46z',
-    hot: 'M141 19q5-9 15-10-4 5-1 8 4 3-2 7-7 3-12-5z',
-  },
-  disc: {
-    body: 'M80 4l5 5 7-4 3 6 8-1 1 7 8 2-1 7 7 4-4 6 5 6-6 4 2 8-7 1-1 8-7-1-4 7-6-3-6 5-5-5-7 4-3-6-8 1-1-7-8-2 1-7-7-4 4-6-5-6 6-4-2-8 7-1 1-8 7 1 4-7 6 3z',
-    slit: 'M80 22a11 11 0 1 0 .1 0zM62 33a18 18 0 0 1 12-17l1 3a15 15 0 0 0-10 14zM98 33a18 18 0 0 1-12 17l-1-3a15 15 0 0 0 10-14z',
-    hot: 'M80 28a5 5 0 1 0 .1 0z',
-  },
   tesla: {
     body: 'M38 21h44v-7h6v7h5v-9h6v9h5v-7h6v7h6v2h12l12-13h16v5h-13L128 28.5 143 42h13v5h-16l-12-13h-12v2h-6v7h-6v-7h-5v9h-6v-9h-5v7h-6v-7H66l-4 18H51l3-18H38l-10 3-10 8h-8V24z',
     slit: 'M46 25.5h28v2H46z',
@@ -92,33 +67,14 @@ const TOP = {
   machinegun: { tip: 36, body: 'M6-4h24v2h6v4h-6v2H22v8h-6V4H6z' },
   shotgun: { tip: 38, body: 'M6-5.5h31v4.8H28v1.4h9v4.8H28V7H18V5.5H6z' },
   sniper: { tip: 50, body: 'M4-2.5h7v-3h10v3h23v-1.5h6v8h-6V2.5H21v3H11v-3H4z' },
-  rocket: { tip: 40, body: 'M-4-8h38v16H-4z', hot: 'M35-6q8 2 9 6-1 4-9 6z' },
-  seeker: { tip: 32, body: 'M6-11h22v22H6z', hot: 'M28-9l7 2.5-7 2.5zM28-2.5l7 2.5-7 2.5zM28 4l7 2.5-7 2.5z' },
-  bouncer: { tip: 36, body: 'M6-5h12v-2h3v2h3v10h-3v2h-3V5H6z', hot: 'M24 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0z' },
-  flamer: { tip: 36, body: 'M4-4h22l8-3V7l-8-3H4z' },
-  disc: { tip: 26, body: '' },
   tesla: { tip: 36, body: 'M6-4h12v-3h3v3h3v-2l6-4h7v3h-5l-5 4v6l5 4h5v3h-7l-6-4V4h-3v3h-3V4H6z' },
 };
-for (const s of Object.values(TOP)) for (const part of ['body', 'hot']) if (s[part]) s[part] = shapeOf(s[part]);
-const SAW = shapeOf(Array.from({ length: 20 }, (_, i) => {   // 원반의 톱니
-  const a = i * TAU / 20, r = i % 2 ? 10 : 13;
-  return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
-}).join('') + 'z');
-
-function saw(g, spin = 0) {
-  g.save();
-  g.rotate(spin);
-  paint(g, SAW, pen.hot);
-  paint(g, disc(0, 0, 4), pen.paper, 0);
-  g.restore();
-}
-
+for (const s of Object.values(TOP)) s.body = shapeOf(s.body);
 function gunTop(g, id, back) {                // back은 뒤로 밀린 거리
   const s = TOP[id];
   g.save();
   g.translate(-back, 0);
-  if (id === 'disc') { g.translate(22, 0); saw(g); } else paint(g, s.body);
-  if (s.hot) paint(g, s.hot, pen.hot, 0);
+  paint(g, s.body);
   g.restore();
 }
 
@@ -131,29 +87,14 @@ const PART = {
   visor: shapeOf('M3.5-6.5Q8.5 0 3.5 6.5L.8 5Q4.3 0 .8-5z'),
   rifle: shapeOf('M8-3h20v-1.5h5v9h-5V3H8z'),
   horns: shapeOf('M9 0L5-8l7-9-13 2-13-5-1 11-5 9 5 9 1 11 13-5 13 2-7-9z'),
-  wing: shapeOf('M22 0L4-9-13-21-10-7-15 0l5 7-3 14L4 9z'),
-  stub: shapeOf('M12-2.5h15v5H12z'),
-  plate: shapeOf('M-8-20H8L20-8V8L8 20H-8L-20 8V-8z'),
-  bolts: shapeOf('M-14-3h3v6h-3zM11-3h3v6h-3zM-3-14h6v3h-6zM-3 11h6v3h-6z'),
-  cannon: shapeOf('M4-5h20v-2h7V7h-7V5H4z'),
-  tripod: shapeOf('M0-6L15-20l6 6L8 0l13 14-6 6L0 6l-15 14-6-6L-8 0l-13-14 6-6z'),
-  pod: shapeOf('M-11-11.5H12v23H-11z'),
-  podSlits: shapeOf('M-7-7.5H9v2.4H-7zM-7 5H9v2.4H-7z'),
-  cap: shapeOf('M-24-6h8V6h-8z'),
   cloak: shapeOf('M16 0L4-12-19-19-11-6-14 0l3 6-8 13L4 12z'),
   longGun: shapeOf('M4-2.2h9v-3h9v3h24v-1.8h7v8h-7V2.2H22v3h-9v-3H4z'),
-  hull: shapeOf('M-17-11h27l8 6V5l-8 6h-27z'),
-  barrels: shapeOf('M4-2.6h23v5.2H4zM4-7.5h15v3H4zM4 4.5h15v3H4z'),
-  star: shapeOf(Array.from({ length: 10 }, (_, i) => {
-    const a = i * TAU / 10, r = i % 2 ? 2.3 : 5.6;
-    return `${i ? 'L' : 'M'}${(Math.cos(a) * r - 3).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
-  }).join('') + 'z'),
 };
 
 // 조준과 발사: 쏘기 전에는 총을 뒤로 당겼다가(wind), 쏘는 순간 튕겨 나갑니다(jolt).
 const pulled = s => s.wind * 5 + s.jolt;
 
-/* s: angle 바라보는 각도, wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리, guard 방패 너비(라디안)
+/* s: angle 바라보는 각도, wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리
    가만히 있을 때는 그림도 가만히 있습니다. 공격을 준비할 때만 총이나 주먹을 뒤로 당깁니다 */
 const FOE_ART = {
   gunner(g, s) {
@@ -174,94 +115,12 @@ const FOE_ART = {
     paint(g, disc(14 - cock, 12.5, 6.5));
     paint(g, PART.visor, pen.paper, 0);
   },
-  flanker(g, s) {
-    g.rotate(s.angle);
-    g.save(); g.translate(-pulled(s), 0); paint(g, PART.stub); g.restore();
-    paint(g, PART.wing);
-    paint(g, disc(-1, 0, 6.5));
-    g.save(); g.scale(0.75, 0.75); paint(g, PART.visor, pen.paper, 0); g.restore();
-    glint(g, 28 - pulled(s), s.wind);
-  },
-  sentry(g, s) {
-    paint(g, PART.plate);
-    paint(g, PART.bolts, pen.paper, 0);
-    g.rotate(s.angle);
-    g.save(); g.translate(-pulled(s), 0); paint(g, PART.cannon); g.restore();
-    paint(g, disc(0, 0, 10));
-    paint(g, disc(0, 0, 3.5), pen.paper, 0);
-    glint(g, 32 - pulled(s), s.wind);
-  },
-  homer(g, s) {
-    paint(g, PART.tripod);
-    g.rotate(s.angle);
-    g.translate(-pulled(s) * 0.6, 0);
-    const out = 13 + s.wind * 5;              // 쏘기 직전에 미사일 머리가 밀려 나옵니다
-    for (const y of [-6.3, 6.3]) paint(g, shapeOf(`M${out - 6} ${y - 4}h6l7 4-7 4h-6z`), pen.danger, 1.5);
-    paint(g, PART.pod);
-    paint(g, PART.podSlits, pen.paper, 0);
-  },
-  shield(g, s) {
-    g.rotate(s.angle);
-    paint(g, PART.shoulders);
-    paint(g, PART.arms);
-    paint(g, PART.head);
-    paint(g, PART.visor, pen.paper, 0);
-    if (!s.guard) return;
-    g.save();
-    g.translate(-s.wind * 6 - s.jolt, 0);     // 방패를 당겼다가 내지릅니다
-    g.beginPath();
-    g.arc(0, 0, 25, -s.guard / 2, s.guard / 2);
-    for (const [width, fill] of [[10.5, pen.paper], [7.5, pen.ink]]) {
-      g.lineWidth = width;
-      g.strokeStyle = fill;
-      g.stroke();
-    }
-    g.restore();
-  },
-  bomber(g, s) {
-    g.rotate(s.angle);
-    paint(g, PART.cap);
-    paint(g, disc(0, 0, 19));
-    paint(g, disc(0, 0, 7), pen.danger, 0);
-  },
-  splitter(g, s) {
-    g.rotate(s.angle);
-    const lobes = [0, 1, 2].map(i => [Math.cos(i * TAU / 3) * 9, Math.sin(i * TAU / 3) * 9]);
-    for (const [x, y] of lobes) paint(g, disc(x, y, 11), pen.ink, 5);
-    for (const [x, y] of lobes) paint(g, disc(x, y, 11), pen.ink, 0);
-    paint(g, disc(0, 0, 9), pen.ink, 0);
-    for (const [x, y] of lobes) {
-      paint(g, disc(x, y, 4), pen.paper, 0);
-      paint(g, disc(x, y, 1.8), s.wind > 0.05 ? pen.danger : pen.ink, 0);
-    }
-  },
-  mini(g, s) {
-    g.rotate(s.angle);
-    paint(g, disc(0, 0, 19), pen.ink, 5);
-    paint(g, disc(5, 0, 8.5), pen.paper, 0);
-    paint(g, disc(7, 0, 4), s.wind > 0.05 ? pen.danger : pen.ink, 0);
-  },
   sniper(g, s) {
     g.rotate(s.angle);
     paint(g, PART.cloak);
     g.save(); g.translate(-pulled(s), 0); paint(g, PART.longGun); g.restore();
     paint(g, disc(-1, 0, 7.5));
     g.save(); g.translate(0.5, 0); g.scale(0.8, 0.8); paint(g, PART.visor, pen.paper, 0); g.restore();
-  },
-  boss(g, s) {
-    g.rotate(s.angle);
-    for (const y of [-14.5, 14.5]) {          // 무한궤도
-      paint(g, shapeOf(`M-17 ${y - 5}h31q4 5 0 10h-31q-4-5 0-10z`), pen.ink, 1.4);
-      g.strokeStyle = pen.paper;
-      g.lineWidth = 1;
-      g.beginPath();
-      for (let x = -15; x < 14; x += 4) { g.moveTo(x, y - 3); g.lineTo(x, y + 3); }
-      g.stroke();
-    }
-    paint(g, PART.hull, pen.ink, 1.4);
-    g.save(); g.translate(-pulled(s) * 0.7, 0); paint(g, PART.barrels, pen.ink, 1.4); g.restore();
-    paint(g, disc(-3, 0, 9.5), pen.ink, 1.4);
-    paint(g, PART.star, pen.paper, 0);
   },
   dummy(g, s) {                               // 무기 연구실의 표적
     paint(g, disc(0, 0, 20));
@@ -282,7 +141,7 @@ function glint(g, x, wind) {
 
 function foeArt(g, type, s) {
   g.save();
-  FOE_ART[type](g, { angle: 0, wind: 0, jolt: 0, guard: 0, ...s });
+  FOE_ART[type](g, { angle: 0, wind: 0, jolt: 0, ...s });
   g.restore();
 }
 
@@ -290,7 +149,6 @@ function foeArt(g, type, s) {
 function heroArt(g, id, { angle = 0, back = 0 } = {}) {
   g.save();
   g.rotate(angle);
-  if (id === 'flamer') for (const y of [-7, 7]) paint(g, disc(-15, y, 7));   // 등에 멘 연료통
   paint(g, PART.shoulders, pen.hot);
   paint(g, PART.arms, pen.hot);
   if (id) gunTop(g, id, back);

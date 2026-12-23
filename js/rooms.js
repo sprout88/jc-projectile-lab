@@ -14,8 +14,7 @@ const battle = {
   drip: 0, rush: 0,                           // 다음 적까지 남은 시간, 한꺼번에 나올 수
   total: 0, left: 0, met: new Set(),          // 전체 수, 남은 수, 이미 소개한 종류
 };
-const worth = type => 1 + (ENEMIES[type].split ?? 0);   // 쓰러뜨려야 하는 수. 분열은 갈라져 나올 것까지 셉니다
-const headcount = () => Object.keys(ENEMIES).reduce((n, type) => n + ENEMIES[type].count * worth(type), 0);
+const headcount = () => Object.keys(ENEMIES).reduce((n, type) => n + ENEMIES[type].count, 0);
 
 // 적을 웨이브에 나눕니다. 종류마다 처음 나오는 때(from)부터 마지막까지 고르게 퍼뜨립니다.
 function planWaves() {
@@ -24,7 +23,7 @@ function planWaves() {
     const first = Math.min(n - 1, Math.floor(d.from * n));
     for (let i = 0; i < d.count; i++) waves[first + Math.floor(i * (n - first) / d.count)].push(type);
   }
-  return waves.filter(w => w.length).map(w => shuffle(w).sort((a, b) => !!ENEMIES[b].boss - !!ENEMIES[a].boss));
+  return waves.filter(w => w.length).map(w => shuffle(w));
 }
 
 // 다음 무기. 주머니에서 하나씩 뽑아, 한 바퀴 돌기 전에는 같은 무기가 다시 나오지 않습니다.
@@ -44,10 +43,10 @@ function nextWave() {
   battle.rest = 1.5;                          // 알림이 지나간 다음에 적이 나옵니다
   battle.drip = 0;
   battle.rush = 3 + battle.at;                // 처음 몇은 한꺼번에, 나머지는 하나씩 나옵니다
-  const fresh = [...new Set(battle.queue)].filter(type => !battle.met.has(type)), boss = battle.queue.some(type => ENEMIES[type].boss);
+  const fresh = [...new Set(battle.queue)].filter(type => !battle.met.has(type));
   fresh.forEach(type => battle.met.add(type));
-  sound.wave(boss);
-  banner(boss ? '대장 등장' : `웨이브 ${battle.at + 1}`, fresh.length ? fresh.map(type => ENEMIES[type].name).join(' · ') + ' 등장' : `적 ${battle.queue.length}명`, boss ? 'alarm' : '');
+  sound.wave();
+  banner(`웨이브 ${battle.at + 1}`, fresh.length ? fresh.map(type => ENEMIES[type].name).join(' · ') + ' 등장' : `적 ${battle.queue.length}명`);
 }
 
 function win() {
@@ -83,7 +82,7 @@ const ROOMS = {
     open() {
       addCovers();
       Object.assign(battle, { waves: planWaves(), at: -1, met: new Set() });
-      battle.total = battle.left = battle.waves.flat().reduce((n, type) => n + worth(type), 0);
+      battle.total = battle.left = battle.waves.flat().length;
       bag = [];
       startSwap(nextWeapon());          // 첫 무기도 룰렛이 정합니다
       nextWave();
@@ -136,8 +135,8 @@ const ROOMS = {
       callEnemies();
     },
     dry: refill,
-    killed(e) {
-      if (!e.def.mini) after(0.9, () => {
+    killed() {
+      after(0.9, () => {
         if (enemies.filter(o => o.type === lab.enemy).length < lab.n && enemies.length < 30) addEnemy(lab.enemy, freeSpot(ENEMIES[lab.enemy].radius, 220), { born: 0.4 });
       });
     },

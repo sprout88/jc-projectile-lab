@@ -58,7 +58,7 @@ function addEnemy(type, spot, { def = ENEMIES[type], born = 0 } = {}) {
     angle: Math.atan2(player.y - spot.y, player.x - spot.x),
     hp: def.hp, full: def.hp, shown: def.hp,   // shown은 체력 막대가 뒤따라 줄어드는 값
     born, since: clock,                       // born이 1이 되어야 움직이고, 맞습니다
-    wait: (def.fireEvery ?? 1) * random(0.5, 1), wind: 0, mode: '', clock: 0, volleys: 0,
+    wait: (def.fireEvery ?? 1) * random(0.5, 1), wind: 0, mode: '', clock: 0,
     stun: 0, poise: 0, hurt: 0, side: Math.random() < 0.5 ? -1 : 1,
     jolt: spring(), t: random(0, 9),
   };
@@ -78,50 +78,41 @@ function wound(e, damage, angle, { knock = 0, mine = true } = {}) {
     e.ky += Math.sin(angle) * knock / weight;
   }
   if (mine) tally.log.push({ t: clock, damage });
-  if (e.hp <= 0) { kill(e, angle, mine); return; }
+  if (e.hp <= 0) { kill(e); return; }
   sound.wound();
   e.poise += damage;
   if (e.poise < e.full / 3 || !e.def.stagger) return;
   e.poise = 0;
   e.stun = e.def.stagger;
-  if (e.mode !== 'lit') { e.mode = ''; e.wind = 0; }   // 불붙은 폭탄은 꺼지지 않습니다
+  e.mode = '';
+  e.wind = 0;
 }
 
-function kill(e, angle, mine = true) {
+function kill(e) {
   if (e.dead) return;
   e.dead = true;
   enemies = enemies.filter(other => other !== e);
-  const r = e.def.radius, big = !!e.def.boss;
-  sound.kill(big);
-  if (!e.def.blast && !e.def.split) scatter(e.x, e.y, r, { n: big ? 24 : 10 });   // 터지거나 갈라지는 적은 그것이 곧 효과입니다
+  sound.kill();
+  scatter(e.x, e.y, e.def.radius);
   tally.kills++;
   tally.lives.push(clock - e.since);
-  if (e.def.blast) after(0.05, () => explode(e.x, e.y, { r: e.def.blast, damage: 40, hurt: e.def.damage, mine }));
-  for (let i = 0; i < (e.def.split ?? 0); i++) {
-    const a = angle + (i + 0.5) / e.def.split * TAU, far = r * 0.7;
-    const part = addEnemy('mini', { x: e.x + Math.cos(a) * far, y: e.y + Math.sin(a) * far }, { def: miniOf(e.def), born: 1 });
-    part.kx = Math.cos(a) * 420;
-    part.ky = Math.sin(a) * 420;
-    part.wait = 0.6;
-  }
   room.killed?.(e);
 }
 
-// 폭발. 가운데는 온전히, 가장자리는 절반만 아픕니다. hurt가 있으면 플레이어도 다칩니다.
-function explode(x, y, { r, damage, hurt = 0, knock = 420, mine = false }) {
+// 폭발. 가운데는 온전히, 가장자리는 절반만 아픕니다.
+function explode(x, y, { r, damage, knock }) {
   let hurtAny = false;
   sound.boom(r);
-  blastAt(x, y, r, hurt ? COLOR.red : COLOR.orange);
+  blastAt(x, y, r, COLOR.orange);
   for (const e of [...enemies]) {
     const gap = dist(e, { x, y }) - e.def.radius;
-    if (gap > r || (!mine && !RULES.friendly)) continue;
+    if (gap > r) continue;
     const near = 1 - clamp(gap / r, 0, 1);
     hurtAny = true;
-    wound(e, Math.round(damage * mix(0.5, 1, near)), Math.atan2(e.y - y, e.x - x), { knock: knock * mix(0.4, 1, near), mine });
+    wound(e, Math.round(damage * mix(0.5, 1, near)), Math.atan2(e.y - y, e.x - x), { knock: knock * mix(0.4, 1, near) });
   }
   for (const o of [...covers]) if (dist(o, { x, y }) - COVER_RADIUS < r) hitCover(o, damage);
   for (const b of bullets) if (!b.mine && b.homing && dist(b, { x, y }) < r) b.dead = true;
-  if (hurt && dist(player, { x, y }) - BODY < r) hurtPlayer(Math.atan2(player.y - y, player.x - x), hurt, 520);
   return hurtAny;
 }
 

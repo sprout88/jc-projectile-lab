@@ -39,12 +39,6 @@ function sightLine(x, y, angle) {
 function drawTell(e) {
   if (e.born < 1 || e.wind <= 0) return;
   const d = e.def, cos = Math.cos(e.angle), sin = Math.sin(e.angle), p = Ease.cubicOut(clamp(e.wind, 0, 1));
-  const wedge = (r, half) => {
-    ctx.beginPath();
-    ctx.moveTo(e.x, e.y);
-    ctx.arc(e.x, e.y, r, e.angle - half, e.angle + half);
-    ctx.fill();
-  };
   ctx.fillStyle = ctx.strokeStyle = COLOR.red;
   ctx.globalAlpha = 0.16;
   if (d.attack === 'snipe') {                 // 겨누는 선. 굵어지면 방향이 굳은 것입니다
@@ -64,13 +58,7 @@ function drawTell(e) {
     ctx.lineTo(e.x + cos * long + sin * half, e.y + sin * long - cos * half);
     ctx.lineTo(e.x + sin * half, e.y - cos * half);
     ctx.fill();
-  } else if (d.attack === 'fuse') {           // 터질 범위. 안쪽이 바깥 테에 다 차면 터집니다
-    paint(ctx, disc(e.x, e.y, d.blast * clamp(e.wind, 0, 1)), COLOR.red, 0);
-    ctx.globalAlpha = 1;
-    ctx.lineWidth = 1.5;
-    ctx.stroke(disc(e.x, e.y, d.blast));
-  } else if (d.attack === 'bash') wedge((d.radius * 1.4 + 50) * p, 0.9);
-  else if (d.attack === 'barrage') wedge(d.radius + 90 * p, e.volleys % 3 === 2 ? TAU / 2 : d.fan * DEG / 2);   // 부채꼴이면 부채꼴을, 사방이면 원을
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -94,9 +82,9 @@ function drawEnemy(e) {
   ctx.translate(e.x, e.y);
   ctx.scale(k, k);
   withPen(!born ? { ink: COLOR.shade, danger: COLOR.shade } : e.hurt > 0 || e.stun > 0 ? { ink: COLOR.grey } : {},
-    () => foeArt(ctx, e.type, { angle: e.angle, wind: e.wind, jolt: e.jolt.x, guard: (d.guard ?? 0) * DEG }));
+    () => foeArt(ctx, e.type, { angle: e.angle, wind: e.wind, jolt: e.jolt.x }));
   ctx.restore();
-  if (born && e.hp < e.full && !d.boss) gauge(e.x, e.y - d.radius - 12, d.radius * 2, 4, e.shown / e.full);
+  if (born && e.hp < e.full) gauge(e.x, e.y - d.radius - 12, d.radius * 2, 4, e.shown / e.full);
 }
 
 function gauge(x, y, w, h, now) {
@@ -104,15 +92,6 @@ function gauge(x, y, w, h, now) {
   ctx.fillRect(x - w / 2, y - h / 2, w, h);
   ctx.fillStyle = COLOR.ink;
   ctx.fillRect(x - w / 2, y - h / 2, w * clamp(now, 0, 1), h);
-}
-
-function drawBoss() {                         // 대장의 체력은 화면 위에 길게
-  const bosses = enemies.filter(e => e.def.boss && e.born >= 1);
-  if (!bosses.length || room !== ROOMS.game) return;
-  const sum = key => bosses.reduce((n, e) => n + e[key], 0), w = Math.min(460, world.w * 0.5);
-  const open = Ease.expoOut(clamp((clock - bosses[0].since - BIRTH) / 0.5, 0, 1));
-  letters('대장', world.w / 2 - w / 2 - 8, WALL + 18, 17, COLOR.ink, 'right');
-  gauge(world.w / 2, WALL + 17, w * open, 8, sum('shown') / sum('full'));
 }
 
 /* ───────── 플레이어 ───────── */
@@ -183,23 +162,12 @@ function figure(b, size, shape, fill) {       // size일 때 제 크기인 그�
   paint(ctx, shape, fill, 0);
   ctx.restore();
 }
-const SHELL = { rocket: shapeOf('M-13-5H4q9 1 13 5-4 4-13 5h-17zM-17-10l9 5V5l-9 5z'), dart: shapeOf('M-9-6L10 0-9 6-5 0z'), ball: disc(0, 0, 1) };
+const SHELL = { dart: shapeOf('M-9-6L10 0-9 6-5 0z'), ball: disc(0, 0, 1) };
 
 const SHOTS = {                               // 무기의 look마다 다른 탄의 모양
   slug: b => rod(b, 14 + b.speed * 0.02),
   pellet: b => rod(b, 12),
   rail: b => rod(b, 300),
-  rocket: b => figure(b, 8, SHELL.rocket, COLOR.orange),
-  seeker: b => figure(b, 5, SHELL.dart, COLOR.orange),
-  ball: b => figure(b, 1, SHELL.ball, COLOR.orange),
-  flame: b => paint(ctx, disc(b.x, b.y, b.r * Math.min(1, left(b) / b.range * 4)), COLOR.orange, 0),   // 같은 색으로 이어져 한 덩이의 불길로 보입니다
-  disc(b) {
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    ctx.scale(b.r / 12, b.r / 12);
-    saw(ctx, b.age * 26);
-    ctx.restore();
-  },
   bolt(b) {
     b.bends ??= [random(-8, 8), random(-8, 8), random(-8, 8)];
     const long = Math.min(b.gone, 46);
@@ -278,7 +246,6 @@ function drawWorld(dt) {
   bits.forEach(drawBit);
   drawWalls();
   drawReel();
-  drawBoss();
   drawReticle(dt);
   drawThumbs();
 }

@@ -167,8 +167,6 @@ canvas{display:block}
 @keyframes strip-out{to{transform:translateX(100%)}}
 .strip b{display:block;font:900 clamp(28px,4vw,46px)/1.05 var(--display)}
 .strip small{display:block;font-size:19px;color:var(--soft)}
-.strip.alarm{background:var(--red)}
-.strip.alarm small{color:var(--white)}
 
 /* ───────── 화면이 바뀔 때 지나가는 검은 판 ───────── */
 #shutter{position:fixed;inset:0;z-index:50;background:var(--black);transform:translateX(-100%);visibility:hidden;pointer-events:none}

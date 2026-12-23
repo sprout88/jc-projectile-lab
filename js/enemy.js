@@ -12,13 +12,6 @@ const MOVE = {
     const want = s.gap > e.def.range ? 1 : s.gap < e.def.range * 0.6 ? -1 : 0, side = e.side * (want ? 0.25 : 0.5);
     return [s.nx * want - s.ny * side, s.ny * want + s.nx * side];
   },
-  orbit(e, s) {                               // 플레이어 둘레를 한 방향으로 돕니다
-    const a = Math.atan2(-s.ny, -s.nx) + e.side * 0.8, edge = WALL + e.def.radius + 4;
-    const dx = clamp(player.x + Math.cos(a) * e.def.range, edge, world.w - edge) - e.x;
-    const dy = clamp(player.y + Math.sin(a) * e.def.range, edge, world.h - edge) - e.y, d = Math.hypot(dx, dy);
-    if (d < 14) e.side *= -1;                 // 구석에 막히면 반대로 돕니다
-    return d ? [dx / d, dy / d] : [0, 0];
-  },
 };
 
 /* 공격. 결과는 걸음의 배율입니다(0이면 멈춰 섬). 어떤 공격이든 wind가 0에서 1까지 차오르는 예고를 먼저 보여 줍니다. */
@@ -31,17 +24,6 @@ const ATTACK = {
     if (e.wait > 0 || Math.abs(s.off) > 0.25) return 1;
     volley(e, e.def.pellets, e.def.fan);
     e.wait = e.def.fireEvery * random(0.85, 1.15);
-    return 1;
-  },
-
-  barrage(e, dt, s) {                         // 부채꼴 두 번, 그다음은 사방으로. 체력이 절반 아래면 더 자주 쏩니다
-    const rage = e.hp < e.full / 2 ? 0.62 : 1, ringNext = e.volleys % 3 === 2, tell = ringNext ? 0.8 : 0.55;
-    e.wait -= dt;
-    e.wind = clamp(1 - e.wait / tell, 0, 1);
-    if (e.wait > 0 || (!ringNext && Math.abs(s.off) > 0.3)) return e.wind > 0 ? 0.25 : 1;
-    if (ringNext) volley(e, Math.round(e.def.pellets * 2.2), 360); else volley(e, e.def.pellets, e.def.fan);
-    e.volleys++;
-    e.wait = e.def.fireEvery * rage;
     return 1;
   },
 
@@ -67,45 +49,6 @@ const ATTACK = {
     e.wait -= dt;
     if (e.wait <= 0 && s.gap < 155 && Math.abs(s.off) < 0.5) { e.mode = 'coil'; e.wind = 0; }
     return s.gap < reach + 24 ? 0 : 1;
-  },
-
-  bash(e, dt, s) {                            // 방패를 당겼다가 내지릅니다
-    const reach = e.def.radius * 1.4 + BODY;
-    e.wait -= dt;
-    if (e.mode === 'coil') {
-      e.wind += dt / 0.45;
-      if (e.wind < 1) return 0.2;
-      Object.assign(e, { mode: '', wind: 0, wait: e.def.fireEvery });
-      e.jolt.v -= 260;
-      sound.dash();
-      if (s.gap < reach + 22 && Math.abs(s.off) < 1) hurtPlayer(e.angle, e.def.damage, 620);
-      return 0;
-    }
-    if (e.wait <= 0 && s.gap < reach + 14 && Math.abs(s.off) < 0.7) { e.mode = 'coil'; e.wind = 0; }
-    return s.gap < reach + 6 ? 0 : 1;
-  },
-
-  fuse(e, dt, s) {                            // 달라붙으면 불이 붙고, 붉은 원이 다 차면 터집니다
-    if (e.mode !== 'lit') {
-      if (s.gap < e.def.radius + BODY + 44) { e.mode = 'lit'; e.clock = e.def.fuse; sound.fuse(); }
-      return 1;
-    }
-    e.clock -= dt;
-    e.wind = clamp(1 - e.clock / e.def.fuse, 0, 1);
-    if (e.clock <= 0) kill(e, e.angle, false);
-    return 0.45;
-  },
-
-  bite(e, dt, s) {                            // 닿은 채로 잠깐 벼르다가 뭅니다
-    e.wait -= dt;
-    const touching = s.gap < e.def.radius + BODY + 9;
-    e.wind = clamp(e.wind + (touching && e.wait <= 0 ? dt / 0.28 : -dt * 4), 0, 1);
-    if (e.wind < 1) return touching ? 0.2 : 1;
-    e.wind = 0;
-    e.wait = e.def.fireEvery;
-    sound.dash();
-    hurtPlayer(s.toward, e.def.damage, 300);
-    return 0;
   },
 
   snipe(e, dt, s) {                           // 붉은 선으로 겨누다가, 선이 굵어지면 방향을 굳히고 쏩니다
@@ -134,7 +77,7 @@ function volley(e, n, fan) {
     });
   }
   e.jolt.v += 170;
-  sound.enemyShot(d.boss);
+  sound.enemyShot();
 }
 
 function act(e, dt) {
@@ -149,7 +92,6 @@ function act(e, dt) {
   if (!locked) e.angle += clamp(s.off, -d.turn * dt, d.turn * dt);
 
   const pace = ATTACK[d.attack](e, dt, s);
-  if (e.dead) return;
   if (e.mode === 'dash') {
     e.vx = Math.cos(e.angle) * (360 + d.speed * 1.5);
     e.vy = Math.sin(e.angle) * (360 + d.speed * 1.5);
@@ -185,7 +127,6 @@ function moveEnemy(e, dt) {
     if ((e.stun -= dt) <= 0 && RULES.staggerReset) e.wait = d.fireEvery;
   } else if (!over && !room.frozen?.()) act(e, dt);
   else e.vx = e.vy = 0;
-  if (e.dead) return;
   e.kx *= Math.exp(-8 * dt);
   e.ky *= Math.exp(-8 * dt);
   e.x += (e.kx + (still ? 0 : e.vx)) * dt;

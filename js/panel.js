@@ -35,7 +35,7 @@ function drawIcons() {
     });
   });
 }
-const portrait = (g, type) => foeArt(g, type, { guard: (ENEMIES[type].guard ?? 0) * DEG });
+const portrait = (g, type) => foeArt(g, type);
 
 /* ───────── 왼쪽 목록 ───────── */
 function buildList(shelf) {
@@ -98,7 +98,7 @@ function makeKnob(shelf, spec) {
   function show() {                           // 지금 고른 것의 값을 막대에 옮깁니다. 이 적에게 없는 값이면 감춥니다
     el.hidden = !(spec.key in item());
     if (el.hidden) return;
-    const v = item()[spec.key], { min, max, step } = knobFor(shelf, desk.id, spec);
+    const v = item()[spec.key], { min, max, step } = spec;
     if (flag) input.checked = v;
     else {
       Object.assign(input, { min, max, step, value: v });
@@ -110,7 +110,7 @@ function makeKnob(shelf, spec) {
   }
   function set(v) {
     if (!flag) {
-      const { min, max, step } = knobFor(shelf, desk.id, spec);
+      const { min, max, step } = spec;
       v = +clamp(min + Math.round((v - min) / step) * step, min, max).toFixed(3);
     }
     if (item()[spec.key] === v) return;
@@ -127,7 +127,7 @@ function makeKnob(shelf, spec) {
     input.addEventListener('input', () => set(input.valueAsNumber));
     input.addEventListener('pointerdown', () => track.classList.add('drag'));
     for (const type of ['pointerup', 'pointercancel', 'blur']) input.addEventListener(type, () => track.classList.remove('drag'));
-    el.querySelectorAll('.nudge').forEach((b, i) => holdable(b, () => set(item()[spec.key] + (i ? 1 : -1) * knobFor(shelf, desk.id, spec).step)));
+    el.querySelectorAll('.nudge').forEach((b, i) => holdable(b, () => set(item()[spec.key] + (i ? 1 : -1) * spec.step)));
   }
   return { el, show };
 }
@@ -205,7 +205,7 @@ const FACTS = {                               // 여러 슬라이더를 합친 �
     return [
       [ro(w.name), `${Math.ceil(e.hp / (w.damage * w.pellets))}발`],
       ['걸음', e.speed ? `나의 ${+(e.speed / Math.max(1, RULES.speed)).toFixed(1)}배` : '제자리'],
-      e.bulletSpeed ? ['총알이 닿기까지', seconds((e.range ?? 300) / e.bulletSpeed)] : ['공격', { lunge: '덮치기', bash: '방패로 치기', fuse: '자폭', bite: '물기' }[e.attack]],
+      e.bulletSpeed ? ['총알이 닿기까지', seconds((e.range ?? 300) / e.bulletSpeed)] : ['공격', '덮치기'],
     ];
   },
   rule: () => [

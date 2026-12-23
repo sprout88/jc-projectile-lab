@@ -11,9 +11,7 @@ function moveBullets(dt) {
     b.age += dt;
     b.pop = Math.max(0, b.pop - dt * 5);
     steerBullet(b, dt);
-    if (b.look === 'flame') b.r = b.size * (0.5 + 1.7 * Math.min(1, b.gone / b.range));   // 불길은 나아가며 부풉니다
-    const speed = b.speed * (b.look === 'rocket' ? Math.min(1.2, 0.4 + b.age * 2.6) : 1);   // 로켓은 천천히 떠나 빨라집니다
-    const steps = Math.max(1, Math.ceil(speed * dt / clamp(b.r, 3, 9))), hop = speed * dt / steps;   // 빠른 탄이 적을 건너뛰지 않게 나눠서 움직입니다
+    const steps = Math.max(1, Math.ceil(b.speed * dt / clamp(b.r, 3, 9))), hop = b.speed * dt / steps;   // 빠른 탄이 적을 건너뛰지 않게 나눠서 움직입니다
     for (let i = 0; i < steps && !b.dead; i++) {
       b.x += Math.cos(b.angle) * hop;
       b.y += Math.sin(b.angle) * hop;
@@ -55,8 +53,8 @@ function finish(b) {
 
 function burstBullet(b) {
   b.dead = true;
-  const landed = explode(b.x, b.y, { r: b.blast, damage: b.damage, knock: b.knock, mine: b.mine, hurt: b.mine ? 0 : b.damage });
-  if (b.mine && landed && !b.scored) { b.scored = true; tally.hit++; }
+  const landed = explode(b.x, b.y, { r: b.blast, damage: b.damage, knock: b.knock });
+  if (landed && !b.scored) { b.scored = true; tally.hit++; }
 }
 
 // (nx, ny) 쪽을 보는 면에 부딪혔습니다. 튕기거나, 돌아가거나, 터지거나, 사라집니다.
@@ -110,17 +108,7 @@ function touch(b) {
 
   if (b.mine || RULES.friendly) for (const e of enemies) {
     if (e === b.owner || e.born < 1 || b.hit.has(e)) continue;
-    const d = e.def, a = Math.atan2(b.y - e.y, b.x - e.x);
-    if (d.guard && !b.pierce && !b.back && near(b, e, d.radius * 1.4 + b.r) && Math.abs(wrap(a - e.angle)) < d.guard * DEG / 2) {   // 방패
-      e.jolt.v += 90;
-      sound.clang();
-      const far = d.radius * 1.4 + b.r + 1;
-      b.x = e.x + Math.cos(a) * far;
-      b.y = e.y + Math.sin(a) * far;
-      strike(b, Math.cos(a), Math.sin(a));
-      return;
-    }
-    if (!near(b, e, d.radius + b.r)) continue;
+    if (!near(b, e, e.def.radius + b.r)) continue;
     b.hit.add(e);
     if (b.blast) { burstBullet(b); return; }
     if (b.mine && !b.scored) { b.scored = true; tally.hit++; }

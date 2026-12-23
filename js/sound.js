@@ -97,37 +97,30 @@ const VOICES = {                              // 무기마다 다른 발사음
   machinegun() { air(0.02, 4000, 0.3); air(0.09, 1300, 0.45, { to: 350 }); thump(105, 0.07, 0.3); },
   shotgun() { air(0.04, 4500, 0.6); air(0.42, 1100, 1, { to: 160 }); thump(85, 0.25, 0.8); latch(700, 0.25, 0.3); },
   sniper() { air(0.04, 8000, 0.8); air(0.7, 1800, 0.8, { to: 140 }); thump(95, 0.22, 0.6); latch(850, 0.2, 0.42); },
-  rocket() { thump(80, 0.18, 0.5); air(0.6, 500, 0.8, { to: 900, rise: 0.05 }); air(0.5, 2200, 0.18, { kind: 'bandpass', rise: 0.08 }); },
-  seeker() { air(0.05, 900, 0.4); air(0.26, 1500, 0.4, { to: 2100, kind: 'bandpass', rise: 0.03 }); },
-  bouncer() { air(0.06, 900, 0.5); knock(WOOD, 210, 0.09, 0.3); },
-  flamer() { air(0.2, 650, 0.35, { to: 380, rise: 0.05 }); },
-  disc() { air(0.24, 1100, 0.6, { to: 1900, kind: 'bandpass', q: 1.5, rise: 0.06 }); knock(METAL, 620, 0.09, 0.05); },
   tesla() { for (let i = 0; i < 4; i++) air(0.02, 3200, 0.4 - i * 0.07, { kind: 'highpass', delay: i * (0.014 + Math.random() * 0.012) }); air(0.1, 700, 0.4); },
 };
 const sound = {
   shot(id) { VOICES[id](); },
-  enemyShot(big) { air(big ? 0.24 : 0.13, big ? 600 : 850, 0.45, { to: 220 }); thump(big ? 75 : 100, 0.12, 0.3); },
+  enemyShot() { air(0.13, 850, 0.45, { to: 220 }); thump(100, 0.12, 0.3); },
   wound() { air(0.05, 700, 0.35); knock(WOOD, 150, 0.05, 0.12); },                       // 적이 맞았지만 버팀
-  kill(big) {                                                                            // 쓰러지고, 부스러기가 흩어짐
-    air(big ? 0.9 : 0.2, big ? 700 : 900, big ? 1 : 0.55, { to: 110 });
-    thump(big ? 70 : 95, big ? 0.6 : 0.16, big ? 0.9 : 0.45);
-    air(big ? 0.7 : 0.16, 1800, big ? 0.3 : 0.16, { to: 900, kind: 'bandpass', rise: 0.03, delay: 0.04 });
+  kill() {                                                                               // 쓰러지고, 부스러기가 흩어짐
+    air(0.2, 900, 0.55, { to: 110 });
+    thump(95, 0.16, 0.45);
+    air(0.16, 1800, 0.16, { to: 900, kind: 'bandpass', rise: 0.03, delay: 0.04 });
   },
   boom(r) { air(0.05, 3500, 0.6); air(0.5 + r / 300, 800, 1, { to: 70 }); thump(70, 0.5, 0.9); },   // 폭발. 클수록 깁니다
   ping() { air(0.02, 2500, 0.2, { kind: 'bandpass' }); knock(WOOD, 340, 0.05, 0.12); },  // 튕김
-  clang() { air(0.03, 4000, 0.25, { kind: 'bandpass' }); knock(METAL, 540, 0.2, 0.13); },   // 방패에 막힘
   crack() { for (const d of [0, 0.03, 0.075]) air(0.07, 1300 - d * 6000, 0.6 - d * 4, { kind: 'bandpass', q: 1.2, delay: d }); thump(110, 0.1, 0.25); },   // 엄폐물이나 미사일이 부서짐
   zap() { air(0.02, 3500, 0.25, { kind: 'highpass' }); air(0.03, 2600, 0.2, { kind: 'highpass', delay: 0.022 }); },
   hurt() { air(0.14, 500, 0.8, { to: 200 }); thump(90, 0.22, 0.7); },
   fall() { thump(75, 0.4, 0.45); air(0.9, 500, 0.4, { to: 90 }); thump(60, 0.35, 0.3, 0.28); },
   dash() { air(0.24, 500, 0.6, { to: 850, kind: 'bandpass', rise: 0.07 }); },
   aim() { latch(900, 0.6); },
-  fuse() { for (const d of [0, 0.1, 0.2]) latch(620, 0.45, d); },
   tick(i) { latch(560, 0.45 + i * 0.015); },                                             // 룰렛이 한 칸 넘어감. 갈수록 또렷해집니다
   grab() { air(0.07, 900, 0.3); latch(480, 0.4, 0.05); },
   reload() { latch(520, 0.35); air(0.1, 1500, 0.16, { kind: 'bandpass', rise: 0.03, delay: 0.05 }); },
   ready() { latch(640, 0.35); latch(430, 0.5, 0.07); },
-  wave(boss) { for (const d of boss ? [0, 0.32, 0.64] : [0]) { thump(boss ? 62 : 80, 0.5, boss ? 0.8 : 0.5, d); air(0.3, 300, boss ? 0.6 : 0.4, { to: 90, delay: d }); } },   // 북
+  wave() { thump(80, 0.5, 0.5); air(0.3, 300, 0.4, { to: 90 }); },                       // 북
   clear() { air(0.5, 700, 0.25, { kind: 'bandpass', rise: 0.2 }); thump(90, 0.3, 0.35); },
   won() { [131, 196, 247, 294].forEach((f, i) => hum(f, f, 2.2, 0.12 - i * 0.02, i * 0.03, 0.05)); thump(65, 0.6, 0.3); },   // 낮고 긴 화음 한 번
   lost() { [98, 117, 147].forEach((f, i) => hum(f, f * 0.98, 1.8, 0.12 - i * 0.025, 0.1, 0.12)); thump(55, 0.8, 0.45); },

@@ -162,9 +162,9 @@ function measure() {
 }
 
 /* ───────── 웨이브 알림 ───────── */
-function banner(title, sub, kind = '') {
+function banner(title, sub) {
   const strip = document.createElement('div');
-  strip.className = `strip ${kind}`;
+  strip.className = 'strip';
   strip.append(Object.assign(document.createElement('b'), { textContent: title }), Object.assign(document.createElement('small'), { textContent: sub }));
   strip.addEventListener('animationend', e => { if (e.animationName === 'strip-out') strip.remove(); });
   $('banner').replaceChildren(strip);

@@ -85,7 +85,7 @@ function fire() {
     launch({
       x: player.x + cos * (BODY + w.size * 0.5), y: player.y + sin * (BODY + w.size * 0.5),
       angle: player.angle + ((i + Math.random()) / w.pellets * 2 - 1) * half,
-      speed: w.bulletSpeed * (w.pellets > 1 || w.look === 'flame' ? random(0.88, 1.12) : 1),
+      speed: w.bulletSpeed * (w.pellets > 1 ? random(0.88, 1.12) : 1),
       r: w.size, size: w.size, look: w.look, mine: true, damage: w.damage, range: w.range, knock: w.knock,
       pierce: w.pierce, bounce: w.bounce, homing: w.homing, blast: w.blast, chain: w.chain, returns: w.returns,
     });

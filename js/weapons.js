@@ -28,31 +28,6 @@ const WEAPONS = {
     damage: 50, ammo: 6, fireEvery: 0.8, bulletSpeed: 2600, size: 4, range: 1600, knock: 320, pierce: 6,
     spreadStill: 0, spreadMove: 10, spreadTime: 0.45, firePace: 0.3, kick: 220,
   }),
-  rocket: weapon({
-    name: '로켓포', note: '닿으면 터집니다. 뭉친 적에게.', look: 'rocket',
-    damage: 45, ammo: 5, fireEvery: 0.8, bulletSpeed: 620, size: 8, range: 1000, knock: 420, blast: 95,
-    spreadStill: 1, spreadMove: 5, firePace: 0.5, kick: 150,
-  }),
-  seeker: weapon({
-    name: '유도탄', note: '대충 쏴도 알아서 찾아갑니다.', look: 'seeker',
-    damage: 8, ammo: 14, fireEvery: 0.28, pellets: 2, bulletSpeed: 460, size: 5, range: 900, knock: 60, homing: 330,
-    spreadStill: 34, spreadMove: 40, firePace: 0.8, kick: 20,
-  }),
-  bouncer: weapon({
-    name: '도탄총', note: '벽에 튕깁니다. 모퉁이 너머를 노리세요.', look: 'ball',
-    damage: 10, ammo: 22, fireEvery: 0.16, bulletSpeed: 720, size: 7, range: 1500, knock: 80, bounce: 3,
-    spreadStill: 2, spreadMove: 9, firePace: 0.7, kick: 20,
-  }),
-  flamer: weapon({
-    name: '화염방사기', note: '짧지만, 닿는 적을 모두 태웁니다.', look: 'flame',
-    damage: 2, ammo: 110, fireEvery: 0.035, bulletSpeed: 430, size: 9, range: 210, knock: 10, pierce: 20,
-    spreadStill: 9, spreadMove: 14, firePace: 0.65, kick: 10,
-  }),
-  disc: weapon({
-    name: '원반', note: '갔다가 돌아오며 두 번 벱니다.', look: 'disc',
-    damage: 14, ammo: 10, fireEvery: 0.38, bulletSpeed: 760, size: 11, range: 380, knock: 60, pierce: 20, returns: true,
-    spreadStill: 0, spreadMove: 5, firePace: 0.85, kick: 0,
-  }),
   tesla: weapon({
     name: '전격총', note: '맞은 적에게서 옆의 적으로 옮겨붙습니다.', look: 'bolt',
     damage: 9, ammo: 18, fireEvery: 0.2, bulletSpeed: 1300, size: 6, range: 520, knock: 30, chain: 3,
@@ -82,8 +57,8 @@ const WEAPON_KNOBS = [
     { key: 'kick', label: '반동', min: 0, max: 600, step: 10, tip: '쏠 때 내가 뒤로 밀리는 세기입니다.' },
   ] },
   { title: '특수', knobs: [
-    { key: 'pierce', label: '관통', min: 0, max: 20, step: 1, tip: '적을 이만큼 뚫고 지나갑니다. 방패도 뚫습니다.' },
-    { key: 'bounce', label: '튕김', min: 0, max: 10, step: 1, tip: '벽이나 엄폐물, 방패에 이만큼 튕깁니다.' },
+    { key: 'pierce', label: '관통', min: 0, max: 20, step: 1, tip: '적을 이만큼 뚫고 지나갑니다.' },
+    { key: 'bounce', label: '튕김', min: 0, max: 10, step: 1, tip: '벽이나 엄폐물에 이만큼 튕깁니다.' },
     { key: 'homing', label: '유도 (도/초)', min: 0, max: 720, step: 10, tip: '가까운 적 쪽으로 1초에 이만큼 방향을 틉니다.' },
     { key: 'blast', label: '폭발 반경', min: 0, max: 240, step: 5, tip: '닿은 자리에서 터집니다. 가운데일수록 아픕니다.' },
     { key: 'chain', label: '연쇄', min: 0, max: 8, step: 1, tip: '맞은 적에게서 가까운 다른 적으로 이만큼 옮겨붙습니다.' },
