@@ -30,7 +30,7 @@ function drawTell(e) {
   const d = e.def, cos = Math.cos(e.angle), sin = Math.sin(e.angle), p = Ease.cubicOut(clamp(e.wind, 0, 1));
   ctx.fillStyle = ctx.strokeStyle = COLOR.red;
   ctx.globalAlpha = 0.16;
-  if (d.attack === 'shoot') {                 // 겨누는 선. 굵어지면 방향이 굳은 것입니다. 여러 발이면 부채꼴입니다
+  if (d.attack === 'shoot') {                 // 겨누는 선. 굵어지면 곧 쏩니다. 여러 발이면 부채꼴입니다
     const lock = e.wind > LOCK, tip = d.radius * 1.9;
     if (d.pellets > 1) {
       ctx.globalAlpha = lock ? 0.4 : 0.14;

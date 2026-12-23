@@ -18,8 +18,10 @@ const MOVE = {
 const ATTACK = {
   none: () => 1,
 
-  shoot(e, dt, s) {                           // 붉은 선으로 겨누다가, 선이 굵어지면 방향을 굳히고 쏩니다
+  shoot(e, dt, s) {                           // 붉은 선이 나를 끝까지 따라오다가 쏩니다. 달리거나 굴러서는 못 피하고, 벽 뒤로 숨으면 거둡니다
     if (e.mode === 'aim') {
+      if (!s.clear) { Object.assign(e, { mode: '', wind: 0, wait: 0.4 }); return 1; }
+      e.angle = s.toward;
       e.wind += dt / e.def.aim;
       if (e.wind < 1) return 0;
       volley(e);
@@ -73,7 +75,7 @@ const ATTACK = {
     return s.clear && s.gap < reach - 14 ? 0 : 1;
   },
 };
-const LOCK = 0.68;                            // 총을 겨누다가 방향을 굳히는 때(조준 시간의 비율)
+const LOCK = 0.68;                            // 겨누는 선이 굵어져 곧 쏜다고 알리는 때(조준 시간의 비율)
 
 function rest(e) { Object.assign(e, { mode: 'tired', clock: e.def.rest, wind: 0 }); }
 function resting(e, dt) {
@@ -102,7 +104,7 @@ function act(e, dt) {
   s.blocked = d.attack === 'shoot' && RULES.friendly && d.move !== 'still'
     && enemies.some(o => o !== e && o.born >= 1 && dist(o, e) < gap && offLine(o, e, player) < o.def.radius + 4);
 
-  const locked = e.mode === 'dash' || e.mode === 'tired' || (e.mode === 'coil' && e.wind > 0.55) || (e.mode === 'aim' && e.wind > LOCK);
+  const locked = e.mode === 'dash' || e.mode === 'tired' || (e.mode === 'coil' && e.wind > 0.55) || e.mode === 'aim';
   s.open = canWalk(e, player, d.radius - 1);
   [s.mx, s.my] = s.open || d.move === 'still' ? [s.nx, s.ny] : wayToMe(e, dt);
   const look = s.clear ? s.off : wrap(Math.atan2(s.my, s.mx) - e.angle);   // 내가 보이지 않으면 걷는 쪽을 봅니다

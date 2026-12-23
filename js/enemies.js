@@ -19,9 +19,9 @@ const ENEMIES = {
     count: 5, hp: 20, speed: 130, radius: 23, turn: 4, stagger: 0.4, damage: 1, fireEvery: 0.5, windup: 0.5, reach: 46, sweep: 115, push: 700, rest: 0.8,
   },
   gunner: {
-    name: '총잡이', note: '붉은 선이 굵어지면 곧 쏩니다. 옆으로 움직이세요.', move: 'keep', attack: 'shoot', from: 0,
+    name: '총잡이', note: '겨누면 놓치지 않습니다. 벽 뒤로 숨거나 남을 앞세우세요.', move: 'keep', attack: 'shoot', from: 0,
     count: 8, hp: 10, speed: 110, radius: 22, turn: 3.2, stagger: 0.45,
-    damage: 1, range: 260, fireEvery: 1.4, aim: 0.65, pellets: 1, fan: 0, far: 1000,
+    damage: 1, range: 260, fireEvery: 1.4, aim: 1.1, pellets: 1, fan: 0, far: 1000,
   },
 };
 const DUMMY = { name: '표적', move: 'still', attack: 'none', hp: 100, speed: 0, radius: 22, turn: 0, stagger: 0 };   // 무기 연구실의 표적
@@ -41,7 +41,7 @@ const ENEMY_KNOBS = [
     { key: 'damage', label: '공격력 (칸)', min: 1, max: 6, step: 1, tip: '한 번 맞을 때 줄어드는 내 체력입니다.' },
     { key: 'fireEvery', label: '공격 간격 (초)', min: 0.2, max: 6, step: 0.05, tip: '한 번 공격한 뒤 다음 공격까지 기다리는 시간입니다.' },
     { key: 'range', label: '거리 두기', min: 60, max: 600, step: 10, tip: '다가오다가 이 거리에서 멈춥니다.' },
-    { key: 'aim', label: '조준 시간 (초)', min: 0.2, max: 4, step: 0.05, tip: '붉은 선으로 겨누는 시간입니다. 길수록 피하기 쉽습니다.' },
+    { key: 'aim', label: '조준 시간 (초)', min: 0.2, max: 4, step: 0.05, tip: '붉은 선으로 겨누는 시간입니다. 이 안에 벽 뒤로 숨거나, 막거나, 먼저 쓰러뜨려야 합니다.' },
     { key: 'pellets', label: '한 번에 쏘는 수', min: 1, max: 24, step: 1, tip: '부채꼴 안에 고르게 나누어 쏩니다.' },
     { key: 'fan', label: '부채꼴 (도)', min: 0, max: 360, step: 2, tip: '여러 발을 쏠 때 벌어지는 전체 각도입니다.' },
     { key: 'far', label: '사거리', min: 100, max: 1600, step: 10, tip: '총알이 닿는 거리입니다. 총알은 쏘는 즉시 맞습니다.' },
