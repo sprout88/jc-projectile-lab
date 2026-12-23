@@ -17,6 +17,7 @@ function movePlayer(dt) {
   settle(player.jolt, dt);
   player.mercy = Math.max(0, player.mercy - dt);
   player.got += dt;
+  player.fan = mix(player.fan, Math.min(player.ammo, 9), easeTo(dt, 18));
   player.toss = Math.max(0, player.toss - dt * 5);
   if (over === 'lost') return;
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
@@ -126,6 +127,7 @@ function fire(pull = 1) {
 function equip(id) {
   player.gun = id;
   player.ammo = WEAPONS[id].ammo;
+  player.fan = Math.min(player.ammo, 9);
   player.load = 0;
   player.wait = 0;
   player.draw = 0;

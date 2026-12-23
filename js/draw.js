@@ -108,6 +108,20 @@ function gauge(x, y, w, h, now) {
 }
 
 /* ───────── 플레이어 ───────── */
+// 표창은 남은 만큼 앞에 떠 있습니다. 하나를 던지면 사라지고, 남은 것들이 가운데로 모입니다.
+function drawStars() {
+  const n = Math.min(player.ammo, 9);
+  for (let i = 0; i < n; i++) {
+    const a = player.angle + (i - (player.fan - 1) / 2) * 0.62;
+    ctx.save();
+    ctx.translate(player.x + Math.cos(a) * (BODY + 15) * player.born, player.y + Math.sin(a) * (BODY + 15) * player.born);
+    ctx.rotate(a);
+    ctx.scale(0.75, 0.75);
+    paint(ctx, STAR, COLOR.ink);
+    ctx.restore();
+  }
+}
+
 function drawPlayer() {
   if (over === 'lost') return;
   const k = BODY / 20 * player.born;
@@ -115,8 +129,10 @@ function drawPlayer() {
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
-  heroArt(ctx, player.swap || player.toss ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, thrust: player.gun === 'spear' ? -12 * player.draw : 5 * player.draw });
+  const floating = player.gun === 'shuriken' && !player.swap;
+  heroArt(ctx, player.swap || player.toss || floating ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, thrust: player.gun === 'spear' ? -12 * player.draw : 5 * player.draw });
   ctx.restore();
+  if (floating) drawStars();
   const ring = player.load ? 1 - player.load / 0.7 : player.draw;
   if (!ring) return;
   ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우거나, 활과 창을 당기는 동안: 차오르는 고리

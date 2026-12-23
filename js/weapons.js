@@ -1,7 +1,7 @@
 // 무기. 같은 종류끼리는 같은 부품(값)으로 만들어지고, 값의 조합이 곧 그 무기의 성격입니다. 무기 연구실의 슬라이더가 이 값들을 바로 바꿉니다
 
 /* 종류(kind)는 셋입니다.
-     thrown 손에 든 것을 던집니다. 맞으면 한 번에 쓰러지지만, 하나뿐이고 멀리 가지 못합니다. 빗나가면 바닥에 남습니다 (js/litter.js). 의자만 기절시킵니다
+     thrown 손에 든 것을 던집니다. 맞으면 한 번에 쓰러지지만, 하나뿐이고(표창만 셋) 멀리 가지 못합니다. 빗나가면 바닥에 남습니다 (js/litter.js). 의자만 기절시킵니다
      shot   활처럼 날아가는 것을 쏩니다
      gun    총. 날아가는 시간 없이 겨눈 곳에 즉시 맞습니다 (js/rays.js)
    look은 날아가는 모양입니다 (js/draw.js의 SHOTS).
@@ -26,8 +26,8 @@ const WEAPONS = {
     spreadStill: 0, spreadMove: 6, firePace: 0.6,
   }),
   shuriken: thrown({
-    name: '표창', note: '벽에 두 번까지 튕깁니다. 모퉁이 너머를 노리세요.', look: 'star',
-    damage: 100, ammo: 1, fireEvery: 0.17, bulletSpeed: 740, size: 7, range: 360, knock: 40, bounce: 2,
+    name: '표창', note: '세 개가 앞에 떠 있습니다. 하나씩 빠르게 던집니다.', look: 'star',
+    damage: 100, ammo: 3, fireEvery: 0.2, bulletSpeed: 740, size: 7, range: 320, knock: 40,
     spreadStill: 2, spreadMove: 7, firePace: 0.9,
   }),
   bat: thrown({
