@@ -53,7 +53,6 @@ const RULES = {
   mercy: 1,                                   // 맞은 뒤 잠깐 무적인 시간
   gripped: 0.5, bleeding: 0.65,               // 매달린 적 하나마다, 피가 나는 동안 걸음에 곱하는 배율
   waves: 5,                                   // 적을 몇 번에 나누어 내보낼지
-  crowd: 8,                                   // 한 번에 나와 있을 수 있는 적의 수
   cover: 5, coverHp: 60,                      // 엄폐물의 수와 체력. 판마다 무작위 자리에 놓입니다
   swap: 0.6,                                  // 탄약이 떨어진 뒤 다음 무기가 나오기까지 걸리는 시간
   pace: 1,                                    // 재생 속도
@@ -69,8 +68,7 @@ const RULE_KNOBS = [
     { key: 'bleeding', label: '출혈 중 속도 (배)', min: 0.1, max: 1, step: 0.05, tip: '칼에 찔려 피가 나는 동안의 이동 속도입니다.' },
   ] },
   { title: '판', knobs: [
-    { key: 'waves', label: '웨이브 수', min: 1, max: 10, step: 1, tip: '적을 몇 번에 나누어 내보낼지입니다. 적의 전체 수는 그대로이고, 바꾸면 처음부터 다시 시작합니다.' },
-    { key: 'crowd', label: '한 번에 나와 있는 적', min: 1, max: 20, step: 1, tip: '이보다 많으면 자리가 날 때까지 기다렸다 나옵니다.' },
+    { key: 'waves', label: '웨이브 수', min: 1, max: 10, step: 1, tip: '적을 몇 번에 나누어 세울지입니다. 1이면 처음부터 모두 서 있습니다. 바꾸면 처음부터 다시 시작합니다.' },
     { key: 'cover', label: '엄폐물 개수', min: 0, max: 20, step: 1, tip: '총알을 막아 줍니다. 무작위 자리에 놓입니다.' },
     { key: 'coverHp', label: '엄폐물 체력', min: 10, max: 300, step: 10, tip: '총알을 이만큼 막으면 부서집니다.' },
   ] },

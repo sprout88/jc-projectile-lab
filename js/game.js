@@ -164,7 +164,7 @@ function stride(o, dt) {
 
 /* ───────── 한 걸음 ───────── */
 function update(dt) {
-  clock += dt;
+  if (scene !== 'game' || !battle.standing) clock += dt;   // 계획하는 시간은 기록에 넣지 않습니다
   runTweens('game', dt);
   movePlayer(dt);
   shootPlayer(dt);

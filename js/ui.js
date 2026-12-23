@@ -104,8 +104,10 @@ function hud() {
   });
   side($('slot'), id, { ink: DAY.white, paper: DAY.ink });
   if (scene === 'game') {                     // 다음 무기는 작고 흐리게
-    side($('nextSlot'), battle.next, { ink: DAY.grey, hot: DAY.grey, paper: DAY.ink });
-    put($('nextName'), WEAPONS[battle.next].name);
+    ['next', 'later'].forEach((name, i) => {
+      side($(name + 'Slot'), battle.coming[i], { ink: DAY.grey, hot: DAY.grey, paper: DAY.ink });
+      put($(name + 'Name'), WEAPONS[battle.coming[i]].name);
+    });
   }
   put($('gunName'), w.name);
   put($('ammoName'), w.kind === 'thrown' ? '개수' : '탄약');
@@ -125,7 +127,7 @@ function hud() {
     put($('wave'), `${Math.max(1, battle.at + 1)}/${Math.max(1, battle.waves.length)}`);
     put($('time'), stamp(over ? tally.time : battle.fresh ? 0 : clock));
     put($('left'), battle.left);
-    const why = over || paused ? '' : !battle.total ? '나올 적이 없습니다. 오른쪽에서 적의 수를 늘려 주세요.' : battle.fresh ? '움직이거나 쏘면 시작합니다' : frozenByPanel() ? '고치는 동안 멈춰 있습니다' : '';
+    const why = over || paused ? '' : !battle.total ? '나올 적이 없습니다. 오른쪽에서 적의 수를 늘려 주세요.' : frozenByPanel() ? '고치는 동안 멈춰 있습니다' : battle.standing && !battle.setting ? '움직이거나 쏘면 시작합니다' : '';
     $('hold').hidden = !why;
     put($('hold'), why);
   } else {

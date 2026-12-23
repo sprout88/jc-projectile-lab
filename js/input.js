@@ -13,7 +13,8 @@ function release() {
   Object.assign(stick, { on: false, x: 0, y: 0, aim: null });
   thumbs.walk = thumbs.aim = null;
 }
-const fighting = () => !paused && !going && $('result').hidden;
+const planning = () => scene === 'game' && battle.standing;   // 적이 서서 기다리는 중
+const fighting = () => !paused && !going && $('result').hidden && !(planning() && battle.setting);
 
 /* ───────── 키보드 ───────── */
 // 일시정지 메뉴. 화살표로 오르내립니다.
@@ -26,12 +27,12 @@ addEventListener('keydown', e => {
     if (arrow && at.type === 'range') return;   // 슬라이더에 있을 때의 화살표는 슬라이더의 것입니다
     const menu = menuButtons(), step = MOVE_KEYS[code][1], i = menu.indexOf(document.activeElement);
     if (menu.length && step) menu.at((i < 0 && step < 0 ? step : i + step) % menu.length).focus();   // 끝에서는 반대쪽 끝으로 넘어갑니다
-    if (fighting()) held.add(code);
+    if (fighting() && !(e.repeat && planning())) held.add(code);   // 앞 웨이브부터 누르고 있던 키로는 시작하지 않습니다
     if (arrow) e.preventDefault();
     return;
   }
   if (code === 'Space' && !control) {
-    if (fighting()) trigger.held = trigger.tap = true;
+    if (fighting() && !(e.repeat && planning())) trigger.held = trigger.tap = true;
     e.preventDefault();
     return;
   }
@@ -60,7 +61,7 @@ addEventListener('keyup', e => {
 // R: 본 게임에서는 지금 무기를 버리고 다음 무기를 뽑습니다. 연구실에서는 탄약을 채웁니다.
 function dropGun() {
   if (over || player.swap || player.load) return;
-  if (scene === 'game') nextWeapon();
+  if (scene === 'game') { begin(); nextWeapon(); }   // 기다리는 적 앞에서 무기를 골라 가며 버릴 수는 없습니다
   else if (player.ammo < WEAPONS[player.gun].ammo) refill();
 }
 $('dropButton').addEventListener('pointerdown', () => { if (fighting()) dropGun(); });   // 걷는 엄지를 떼지 않고도 눌리도록 click을 기다리지 않습니다

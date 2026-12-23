@@ -61,15 +61,19 @@ canvas{display:block}
 #arena{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #arena{cursor:none}
 
-#hud{z-index:1;display:flex;align-items:center;gap:22px;height:80px;padding:0 20px 0 14px;background:var(--ink)}
+#hud{z-index:1;display:flex;align-items:center;gap:22px;height:80px;padding:0 20px;background:var(--ink)}
+.arms{flex:none;display:flex;align-items:center;gap:12px}
+.stats{flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:22px}   /* 양옆이 같은 너비라 무기가 한가운데에 옵니다 */
 #hud .gun{flex:none;display:grid;justify-items:center;width:132px;padding:0;line-height:1}
 #hud .gun:hover{color:var(--orange)}
 #slot{width:124px;height:48px}
-#hud .next{flex:none;flex-direction:column;align-items:center;width:72px;margin-left:-10px;font-size:15px;line-height:1;color:#a8a8a8;white-space:nowrap}
+#hud .next{flex:none;flex-direction:column;align-items:center;width:72px;font-size:15px;line-height:1;color:#a8a8a8;white-space:nowrap}
 #hud .next small{font-size:13px}
 #nextSlot{width:68px;height:30px}
+#hud .later{width:58px;font-size:14px;color:#8a8a8a}
+#laterSlot{width:54px;height:26px}
 #gunName{font:900 20px/1 var(--display);white-space:nowrap}
-.bars{flex:0 1 430px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px 10px;font-size:18px;line-height:1;white-space:nowrap}
+.bars{flex:1 1 0;display:grid;grid-template-columns:auto minmax(0,320px) auto;align-items:center;gap:7px 10px;font-size:18px;line-height:1;white-space:nowrap}
 .bars output{min-width:3.4em;font-size:21px;font-variant-numeric:tabular-nums}
 .gauge{position:relative;height:18px;background:var(--dim)}
 .gauge i{position:absolute;inset:0}
@@ -78,7 +82,7 @@ canvas{display:block}
 .gauge.ammo i:first-child{background:var(--orange)}
 .gauge.ammo.busy i:first-child{background:var(--grey);transition:none}
 .gauge.low i:first-child{background:var(--red)}
-#hud dl{flex:none;align-items:baseline;gap:22px;margin-left:auto;white-space:nowrap}
+#hud dl{flex:none;align-items:baseline;gap:22px;white-space:nowrap}
 #hud dt{color:var(--soft)}
 #hud dd{font-size:25px;line-height:1;font-variant-numeric:tabular-nums}
 #hud .big dd{min-width:1.25em;font:900 48px/1 var(--display)}
@@ -153,7 +157,7 @@ canvas{display:block}
 @keyframes strip-out{to{transform:translateX(100%)}}
 .strip b{display:block;font:900 clamp(28px,4vw,46px)/1.05 var(--display)}
 .strip small{display:block;font-size:19px;color:var(--soft)}
-#hold{position:absolute;left:50%;bottom:7%;z-index:5;transform:translateX(-50%);padding:6px 18px;font-size:19px;white-space:nowrap;background:var(--ink);pointer-events:none}   /* 싸움이 멈춰 있는 까닭 */
+#hold{position:absolute;left:50%;bottom:0;z-index:5;transform:translateX(-50%);padding:5px 18px 3px;font-size:19px;line-height:1.1;white-space:nowrap;background:var(--ink);pointer-events:none}   /* 싸움이 멈춰 있는 까닭. 서 있는 적을 가리지 않게 벽에 붙입니다 */
 
 /* ───────── 화면이 바뀔 때 지나가는 검은 판 ───────── */
 #shutter{position:fixed;inset:0;z-index:50;background:var(--black);transform:translateX(-100%);visibility:hidden;pointer-events:none}
@@ -162,11 +166,12 @@ canvas{display:block}
 
 /* ───────── 좁은 화면 ───────── */
 @media (min-width:1700px) and (min-height:1000px){.sheet,.box{zoom:1.3}}
+@media (min-width:1360px){[data-scene=game] .arms{padding-left:154px}}   /* 다음 무기 둘만큼 왼쪽을 비워, 지금 무기가 정중앙에 옵니다 */
 @media (max-width:1270px){#tools .keys{display:none}}
 @media (max-width:1180px){.sheet{padding-inline:22px}#list{width:92px}#list button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;flex-basis:56px;max-height:74px;padding:0 2px;font-size:15px}#list kbd{display:none}#panel{width:312px}#hud{gap:14px}#hud dl{gap:14px}#hud .gun{width:104px}#slot{width:100px}}
-@media (max-width:1000px){#hud{gap:10px;padding:0 12px 0 8px}#hud .gun{width:78px}#slot{width:74px}#gunName{font-size:16px}#hud .next{width:58px;margin-left:-4px}#nextSlot{width:56px;height:26px}.bars{gap:7px;font-size:16px}.bars output{font-size:17px}#hud dl{gap:4px 10px}#hud dl dt{font-size:13px}#hud dl dd{font-size:26px}}
+@media (max-width:1000px){#hud{gap:10px;padding:0 12px 0 8px}#hud .gun{width:78px}#slot{width:74px}#gunName{font-size:16px}.arms{gap:6px}.stats{flex:none;gap:10px}#hud .next{width:52px;font-size:14px}#nextSlot{width:50px;height:24px}#hud .later{width:46px;font-size:13px}#laterSlot{width:42px;height:22px}.bars{gap:7px;font-size:16px}.bars output{font-size:17px}#hud dl{gap:4px 10px}#hud dl dt{font-size:13px}#hud dl dd{font-size:26px}}
 @media (max-width:820px),(max-height:560px){#panelTitle,#facts,.plate p{display:none}.plate{height:46px}.plate canvas{left:auto;width:45%}#tip{min-height:30px}}
-@media (max-width:820px){body{grid-template:"top" auto "list" auto "center" minmax(300px,1fr) "panel" minmax(150px,38%)/minmax(0,1fr)}#top button{padding:0 8px;font-size:15px}#top [data-act]{display:none}#tabs button{padding:0 14px;font-size:17px}#list{flex-direction:row;width:auto;padding:0 4px;overflow:auto hidden}#list button{flex:0 0 76px;height:58px}#panel{width:auto}#hud{height:auto;flex-wrap:wrap;padding:6px 10px;gap:4px 12px}#hud .gun{width:84px}#slot{width:80px;height:30px}.bars{flex:1 1 200px;font-size:15px}.gauge{height:13px}#hud .big dd{font-size:30px}#tools>div{gap:2px 14px;font-size:15px}.sheet{padding:16px 24px;font-size:17px}#record{grid-template-columns:repeat(2,1fr)}#stamp{right:20px;top:14px;font-size:18px}}
+@media (max-width:820px){body{grid-template:"top" auto "list" auto "center" minmax(300px,1fr) "panel" minmax(150px,38%)/minmax(0,1fr)}#top button{padding:0 8px;font-size:15px}#top [data-act]{display:none}#tabs button{padding:0 14px;font-size:17px}#list{flex-direction:row;width:auto;padding:0 4px;overflow:auto hidden}#list button{flex:0 0 76px;height:58px}#panel{width:auto}#hud{height:auto;flex-wrap:wrap;padding:6px 10px;gap:4px 12px}#hud .gun{width:84px}#slot{width:80px;height:30px}.bars{flex:1 1 130px;font-size:15px}.stats{flex:1 0 auto}.gauge{height:13px}#hud .big dd{font-size:30px}#tools>div{gap:2px 14px;font-size:15px}.sheet{padding:16px 24px;font-size:17px}#record{grid-template-columns:repeat(2,1fr)}#stamp{right:20px;top:14px;font-size:18px}}
 @media (max-height:700px){#hud{height:64px}#slot{height:36px}.gauge{height:14px}.sheet{padding-top:12px;font-size:17px;line-height:1.3}.sheet h2{font-size:36px}.go{font-size:36px;margin-top:0}}
 @media (min-width:1181px) and (max-height:700px){#list button{flex-basis:38px}}
 

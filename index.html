@@ -40,7 +40,7 @@
     </div>
     <div data-for="game">
       <button class="again" data-act="retry">처음부터</button>
-      <span>적을 모두 쓰러뜨리면 승리. 탄약이 떨어지면 다른 무기가 나옵니다.</span>
+      <span>적은 내가 움직이거나 쏠 때까지 기다립니다. 모두 쓰러뜨리면 승리.</span>
       <span class="keys">R 무기 버리기 · Esc 일시정지</span>
     </div>
   </div>
@@ -74,26 +74,31 @@
   </div>
 
   <footer id="hud">
-    <button class="gun" id="dropButton" tabindex="-1"><canvas id="slot" aria-hidden="true"></canvas><b id="gunName"></b></button>
-    <div class="next" data-for="game"><small>다음</small><canvas id="nextSlot" aria-hidden="true"></canvas><span id="nextName"></span></div>
     <div class="bars">
       <span id="ammoName">탄약</span><div class="gauge ammo" id="ammoBar"><i></i><i></i></div><output id="ammo"></output>
       <span>체력</span><div class="gauge" id="hpBar"><i></i><i></i></div><output id="hp"></output>
     </div>
-    <dl data-for="game">
-      <div><dt>웨이브</dt><dd id="wave"></dd></div>
-      <div><dt>시간</dt><dd id="time"></dd></div>
-      <div class="big"><dt>남은 적</dt><dd id="left"></dd></div>
-    </dl>
-    <dl data-for="weapons">
-      <div><dt>명중률</dt><dd id="aimed"></dd></div>
-      <div class="big"><dt>실제 초당 피해</dt><dd id="dps"></dd></div>
-    </dl>
-    <dl data-for="enemies">
-      <div><dt>맞은 횟수</dt><dd id="struck"></dd></div>
-      <div class="big"><dt>적이 버틴 시간</dt><dd id="lasted"></dd></div>
-    </dl>
-    <button id="pauseButton" aria-label="일시정지">❚❚</button>
+    <div class="arms">
+      <button class="gun" id="dropButton" tabindex="-1"><canvas id="slot" aria-hidden="true"></canvas><b id="gunName"></b></button>
+      <div class="next" data-for="game"><small>다음</small><canvas id="nextSlot" aria-hidden="true"></canvas><span id="nextName"></span></div>
+      <div class="next later" data-for="game"><small>다다음</small><canvas id="laterSlot" aria-hidden="true"></canvas><span id="laterName"></span></div>
+    </div>
+    <div class="stats">
+      <dl data-for="game">
+        <div><dt>웨이브</dt><dd id="wave"></dd></div>
+        <div><dt>시간</dt><dd id="time"></dd></div>
+        <div class="big"><dt>남은 적</dt><dd id="left"></dd></div>
+      </dl>
+      <dl data-for="weapons">
+        <div><dt>명중률</dt><dd id="aimed"></dd></div>
+        <div class="big"><dt>실제 초당 피해</dt><dd id="dps"></dd></div>
+      </dl>
+      <dl data-for="enemies">
+        <div><dt>맞은 횟수</dt><dd id="struck"></dd></div>
+        <div class="big"><dt>적이 버틴 시간</dt><dd id="lasted"></dd></div>
+      </dl>
+      <button id="pauseButton" aria-label="일시정지">❚❚</button>
+    </div>
   </footer>
 </main>
 
