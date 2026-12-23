@@ -97,11 +97,25 @@ const VOICES = {                              // 무기마다 다른 발사음
   machinegun() { air(0.02, 4000, 0.3); air(0.09, 1300, 0.45, { to: 350 }); thump(105, 0.07, 0.3); },
   shotgun() { air(0.04, 4500, 0.6); air(0.42, 1100, 1, { to: 160 }); thump(85, 0.25, 0.8); latch(700, 0.25, 0.3); },
   sniper() { air(0.04, 8000, 0.8); air(0.7, 1800, 0.8, { to: 140 }); thump(95, 0.22, 0.6); latch(850, 0.2, 0.42); },
-  tesla() { for (let i = 0; i < 4; i++) air(0.02, 3200, 0.4 - i * 0.07, { kind: 'highpass', delay: i * (0.014 + Math.random() * 0.012) }); air(0.1, 700, 0.4); },
+  knife() { air(0.1, 2600, 0.3, { to: 1500, kind: 'bandpass', rise: 0.02 }); },
+  spear() { air(0.16, 1500, 0.4, { to: 900, kind: 'bandpass', rise: 0.03 }); },
+  bat() { air(0.2, 700, 0.6, { to: 1100, kind: 'bandpass', rise: 0.06 }); },
+  chair() { air(0.26, 500, 0.7, { to: 800, kind: 'bandpass', rise: 0.08 }); },
+  bow() { thump(150, 0.09, 0.4); knock(WOOD, 190, 0.07, 0.2); air(0.2, 2200, 0.25, { to: 1200, kind: 'bandpass', rise: 0.02 }); },
+  shuriken() { air(0.13, 3000, 0.35, { to: 2200, kind: 'bandpass', q: 2, rise: 0.02 }); },
+};
+const THUDS = {                               // 휘두른 무기가 닿는 소리
+  knife() { air(0.05, 1800, 0.4, { to: 700 }); thump(110, 0.06, 0.3); },
+  spear() { air(0.06, 1300, 0.5, { to: 500 }); thump(100, 0.09, 0.4); },
+  bat() { knock(WOOD, 170, 0.1, 0.5); thump(90, 0.14, 0.7); },
+  chair() { for (const d of [0, 0.03, 0.08]) { knock(WOOD, 240 - d * 900, 0.09, 0.4 - d * 3, d); air(0.06, 1400, 0.4 - d * 3, { kind: 'bandpass', delay: d }); } thump(80, 0.18, 0.7); },
 };
 const sound = {
   shot(id) { VOICES[id](); },
-  enemyShot() { air(0.13, 850, 0.45, { to: 220 }); thump(100, 0.12, 0.3); },
+  thud(id) { THUDS[id](); },
+  swing() { VOICES.bat(); },
+  grip() { thump(85, 0.2, 0.7); air(0.16, 600, 0.6, { to: 250 }); },                      // 붙잡힘
+  enemyShot(big) { air(0.025, 4000, 0.3); air(big ? 0.35 : 0.15, 1300, big ? 0.7 : 0.5, { to: 240 }); thump(100, 0.12, 0.4); },
   wound() { air(0.05, 700, 0.35); knock(WOOD, 150, 0.05, 0.12); },                       // 적이 맞았지만 버팀
   kill() {                                                                               // 쓰러지고, 부스러기가 흩어짐
     air(0.2, 900, 0.55, { to: 110 });
@@ -111,7 +125,6 @@ const sound = {
   boom(r) { air(0.05, 3500, 0.6); air(0.5 + r / 300, 800, 1, { to: 70 }); thump(70, 0.5, 0.9); },   // 폭발. 클수록 깁니다
   ping() { air(0.02, 2500, 0.2, { kind: 'bandpass' }); knock(WOOD, 340, 0.05, 0.12); },  // 튕김
   crack() { for (const d of [0, 0.03, 0.075]) air(0.07, 1300 - d * 6000, 0.6 - d * 4, { kind: 'bandpass', q: 1.2, delay: d }); thump(110, 0.1, 0.25); },   // 엄폐물이나 미사일이 부서짐
-  zap() { air(0.02, 3500, 0.25, { kind: 'highpass' }); air(0.03, 2600, 0.2, { kind: 'highpass', delay: 0.022 }); },
   hurt() { air(0.14, 500, 0.8, { to: 200 }); thump(90, 0.22, 0.7); },
   fall() { thump(75, 0.4, 0.45); air(0.9, 500, 0.4, { to: 90 }); thump(60, 0.35, 0.3, 0.28); },
   dash() { air(0.24, 500, 0.6, { to: 850, kind: 'bandpass', rise: 0.07 }); },

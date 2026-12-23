@@ -104,6 +104,7 @@ function hud() {
     withPen({ ink: DAY.white, paper: DAY.ink }, () => gunSide(g, player.gun));
   });
   put($('gunName'), s ? '교체' : w.name);
+  put($('ammoName'), w.kind === 'melee' ? '내구' : '탄약');
 
   const endless = room.endless?.();
   $('ammoBar').classList.toggle('busy', !!busy);
@@ -191,7 +192,7 @@ function showResult() {
     ['최고 기록', best ? stamp(best, 1) : '없음'],
     ['쓰러뜨린 적', `${tally.kills}명`],
     ['명중률', `${tally.fired ? Math.min(100, Math.round(tally.hit / tally.fired * 100)) : 0}%`],
-    ['쓴 무기', `${tally.guns}자루`],
+    ['쓴 무기', `${tally.guns}개`],
     ['맞은 횟수', `${tally.hurt}번`],
   ].map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('');
   const mark = won && !tally.hurt ? '한 대도 안 맞음' : record && before ? '신기록' : '';

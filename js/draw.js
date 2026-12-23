@@ -1,11 +1,12 @@
 // 그리기. 크기와 위치는 트윈과 용수철이 정해 둔 값을 읽기만 합니다. 그림은 모두 무늬 없는 실루엣입니다
 
 /* ───────── 바닥 ───────── */
-// 탄이 날아갈 부채꼴: 두 변이 탄퍼짐, 호가 사거리입니다. 무기 연구실에서, 그리고 조준원이 없는 터치에서만 보입니다.
+// 탄이 날아갈 부채꼴: 두 변이 탄퍼짐, 호가 사거리입니다. 휘두르는 무기는 닿는 범위입니다. 무기 연구실에서, 그리고 조준원이 없는 터치에서만 보입니다.
 function drawAim() {
   const testing = room === ROOMS.weapons;
   if (!(testing || pointer.touch) || player.swap || over) return;
-  const half = Math.min(spread(), TAU / 2), r = BODY + (testing ? WEAPONS[player.gun].range : 130);
+  const w = WEAPONS[player.gun], blade = w.kind === 'melee';
+  const half = Math.min(blade ? w.arc * DEG / 2 : spread(), TAU / 2), r = BODY + (blade ? w.reach : testing ? w.range : 130);
   ctx.strokeStyle = COLOR.shade;
   ctx.lineWidth = 1.5;
   ctx.lineJoin = 'round';
@@ -24,39 +25,41 @@ function drawWalls() {                        // 뒤집어도 둘레의 띠와 �
 }
 
 /* ───────── 예고 ───────── */
-// 이 각도로 곧게 나아가면 벽이나 엄폐물에 닿기까지의 거리
-function sightLine(x, y, angle) {
-  const cos = Math.cos(angle), sin = Math.sin(angle);
-  let far = Math.min(cos > 0 ? (world.w - WALL - x) / cos : cos < 0 ? (WALL - x) / cos : 1e4, sin > 0 ? (world.h - WALL - y) / sin : sin < 0 ? (WALL - y) / sin : 1e4);
-  for (const o of covers) {
-    const along = (o.x - x) * cos + (o.y - y) * sin, off = Math.abs((o.y - y) * cos - (o.x - x) * sin);
-    if (along > 0 && off < COVER_RADIUS) far = Math.min(far, along - Math.sqrt(COVER_RADIUS ** 2 - off ** 2));
-  }
-  return Math.max(0, far);
-}
-
-// 곧 닥칠 공격을 바닥에 붉게 미리 그립니다. 총을 쏘는 적은 총구에 맺히는 점으로 알려 줍니다(js/art.js의 glint)
+// 곧 닥칠 공격을 바닥에 붉게 미리 그립니다
 function drawTell(e) {
   if (e.born < 1 || e.wind <= 0) return;
   const d = e.def, cos = Math.cos(e.angle), sin = Math.sin(e.angle), p = Ease.cubicOut(clamp(e.wind, 0, 1));
   ctx.fillStyle = ctx.strokeStyle = COLOR.red;
   ctx.globalAlpha = 0.16;
-  if (d.attack === 'snipe') {                 // 겨누는 선. 굵어지면 방향이 굳은 것입니다
-    const lock = e.wind > LOCK, tip = d.radius * 2.3, far = Math.max(tip, sightLine(e.x, e.y, e.angle));
-    ctx.globalAlpha = lock ? 1 : 0.5;
-    ctx.lineWidth = lock ? 3 : 1.2;
-    ctx.beginPath();
-    ctx.moveTo(e.x + cos * tip, e.y + sin * tip);
-    ctx.lineTo(e.x + cos * far, e.y + sin * far);
-    ctx.stroke();
-  } else if (d.attack === 'lunge') {          // 덮칠 길
-    const long = 40 + 150 * p, half = d.radius * 0.9;
+  if (d.attack === 'shoot') {                 // 겨누는 선. 굵어지면 방향이 굳은 것입니다. 여러 발이면 부채꼴입니다
+    const lock = e.wind > LOCK, tip = d.radius * 1.9;
+    if (d.pellets > 1) {
+      ctx.globalAlpha = lock ? 0.4 : 0.14;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y);
+      ctx.arc(e.x, e.y, d.far, e.angle - d.fan * DEG / 2, e.angle + d.fan * DEG / 2);
+      ctx.fill();
+    } else {
+      const far = Math.max(tip, Math.min(d.far, sightLine(e.x, e.y, e.angle)));
+      ctx.globalAlpha = lock ? 1 : 0.45;
+      ctx.lineWidth = lock ? 2.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(e.x + cos * tip, e.y + sin * tip);
+      ctx.lineTo(e.x + cos * far, e.y + sin * far);
+      ctx.stroke();
+    }
+  } else if (d.attack === 'charge') {         // 달려들 길
+    const long = Math.min(d.charge * 1.35, sightLine(e.x, e.y, e.angle)) * p, half = d.radius * 0.9;
     ctx.beginPath();
     ctx.moveTo(e.x - sin * half, e.y + cos * half);
     ctx.lineTo(e.x + cos * long - sin * half, e.y + sin * long + cos * half);
-    ctx.lineTo(e.x + cos * (long + 20), e.y + sin * (long + 20));
     ctx.lineTo(e.x + cos * long + sin * half, e.y + sin * long - cos * half);
     ctx.lineTo(e.x + sin * half, e.y - cos * half);
+    ctx.fill();
+  } else if (d.attack === 'swing') {          // 몽둥이가 닿을 범위
+    ctx.beginPath();
+    ctx.moveTo(e.x, e.y);
+    ctx.arc(e.x, e.y, (d.radius + d.reach) * p, e.angle - SWEEP, e.angle + SWEEP);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -74,6 +77,17 @@ function drawCover(o) {
   ctx.fill();
 }
 
+// 지금 하는 일에 맞는 손의 자세: turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도
+function foePose(e) {
+  if (e.def.attack === 'swing') {
+    const past = e.def.rest - e.clock;        // 뒤로 뺐던 몽둥이가 순식간에 반대쪽까지 돌고, 천천히 돌아옵니다
+    return { turn: e.mode === 'coil' ? -1.5 * e.wind : e.mode === 'tired' ? (past < 0.1 ? mix(-1.5, 1.3, past / 0.1) : 1.3 * e.clock / e.def.rest) : 0, wind: 0 };
+  }
+  if (e.mode === 'hold') return { hands: 1, gait: 0 };
+  if (e.mode === 'dash') return e.def.hold ? { punch: 1 } : { thrust: 9 };
+  return {};
+}
+
 // 나오는 중이면 옅은 회색으로 자라고, 맞거나 경직되면 잠깐 회색, 그 밖에는 먹색입니다.
 function drawEnemy(e) {
   const d = e.def, born = e.born >= 1;
@@ -82,7 +96,7 @@ function drawEnemy(e) {
   ctx.translate(e.x, e.y);
   ctx.scale(k, k);
   withPen(!born ? { ink: COLOR.shade, danger: COLOR.shade } : e.hurt > 0 || e.stun > 0 ? { ink: COLOR.grey } : {},
-    () => foeArt(ctx, e.type, { angle: e.angle, way: e.way, step: e.step, gait: e.gait, wind: e.wind, jolt: e.jolt.x }));
+    () => foeArt(ctx, e.type, { angle: e.angle, way: e.way, step: e.step, gait: e.gait, wind: e.wind, jolt: e.jolt.x, ...foePose(e) }));
   ctx.restore();
   if (born && e.hp < e.full) gauge(e.x, e.y - d.radius - 12, d.radius * 2, 4, e.shown / e.full);
 }
@@ -95,14 +109,34 @@ function gauge(x, y, w, h, now) {
 }
 
 /* ───────── 플레이어 ───────── */
+function swingPose() {
+  const s = player.swing;
+  if (!s) return {};
+  const w = WEAPONS[player.gun], p = Ease.cubicOut(clamp(s.t / s.time, 0, 1));
+  return w.arc < 40 ? { thrust: w.reach * 0.5 * Math.sin(p * Math.PI) } : { turn: s.way * w.arc * DEG * (p - 0.5) };   // 좁으면 내지르고, 넓으면 가로지릅니다
+}
+function drawSwoosh() {                       // 휘두른 자리: 무기가 지나간 만큼만 칠합니다
+  const s = player.swing, w = WEAPONS[player.gun];
+  if (!s || w.arc < 40) return;
+  const half = w.arc * DEG / 2, to = player.angle + swingPose().turn, from = player.angle - s.way * half, r = BODY + w.reach;
+  ctx.globalAlpha = 0.25;
+  ctx.fillStyle = COLOR.orange;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, r, from, to, s.way < 0);
+  ctx.arc(player.x, player.y, r * 0.6, to, from, s.way > 0);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
 function drawPlayer() {
   if (over === 'lost') return;
+  drawSwoosh();
   const k = BODY / 20 * player.born;
   ctx.save();
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
-  heroArt(ctx, player.swap ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x });
+  heroArt(ctx, player.swap ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, ...swingPose() });
   ctx.restore();
   if (!player.load) return;
   ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우는 동안: 차오르는 고리
@@ -140,21 +174,11 @@ function drawReel() {
   ctx.restore();
 }
 
-/* ───────── 탄 ─────────
-   내 탄은 주황, 적의 탄은 빨강 한 가지 색입니다. 총구에서 나오며 제 크기로 늘어나고, 사거리 끝에서 줄어들어 사라집니다. */
-const left = b => b.back ? 1e4 : Math.max(0, b.range - b.gone);   // 사거리 끝까지 남은 거리. 손으로 돌아오는 탄은 끝이 없습니다
-function rod(b, long) {
-  const cos = Math.cos(b.angle), sin = Math.sin(b.angle), back = Math.min(long, b.gone + 2, left(b) + 2);
-  ctx.strokeStyle = COLOR.orange;
-  ctx.lineWidth = b.r * 2;
-  ctx.lineCap = 'butt';
-  ctx.beginPath();
-  ctx.moveTo(b.x - cos * back, b.y - sin * back);
-  ctx.lineTo(b.x + cos * b.r, b.y + sin * b.r);
-  ctx.stroke();
-}
+/* ───────── 날아가는 것 ─────────
+   모두 주황 한 가지 색입니다. 손에서 나오며 제 크기로 늘어나고, 사거리 끝에서 줄어들어 사라집니다. */
+const left = b => b.back ? 1e4 : Math.max(0, b.range - b.gone);   // 사거리 끝까지 남은 거리. 손으로 돌아오는 것은 끝이 없습니다
 function figure(b, size, shape, fill) {       // size일 때 제 크기인 그림을 탄의 크기에 맞춰, 나아가는 쪽으로 돌려 놓습니다
-  const k = b.r / size * Ease.cubicOut(Math.min(1, b.age / 0.12)) * Math.min(1, left(b) / 40);
+  const k = b.size / size * Ease.cubicOut(Math.min(1, b.age / 0.12)) * Math.min(1, left(b) / 40);
   ctx.save();
   ctx.translate(b.x, b.y);
   ctx.rotate(b.angle);
@@ -162,20 +186,18 @@ function figure(b, size, shape, fill) {       // size일 때 제 크기인 그�
   paint(ctx, shape, fill, 0);
   ctx.restore();
 }
-const SHELL = { dart: shapeOf('M-9-6L10 0-9 6-5 0z'), ball: disc(0, 0, 1) };
-
-const SHOTS = {                               // 무기의 look마다 다른 탄의 모양
-  slug: b => rod(b, 14 + b.speed * 0.02),
-  pellet: b => rod(b, 12),
-  rail: b => rod(b, 300),
-  bolt(b) {
-    b.bends ??= [random(-8, 8), random(-8, 8), random(-8, 8)];
-    const long = Math.min(b.gone, 46);
-    ctx.lineWidth = b.r;
-    crooked(b.x - Math.cos(b.angle) * long, b.y - Math.sin(b.angle) * long, b.x, b.y, b.bends);
+const ARROW = shapeOf('M-26-1.2H6V-5L17 0 6 5V1.2H-26zM-30-4.5h9l4 4.5-4 4.5h-9l3-4.5z');
+const SHOTS = {                               // 무기의 look마다 다른 모양
+  arrow: b => figure(b, 5, ARROW, COLOR.orange),
+  star(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    const k = b.size / 10 * Math.min(1, left(b) / 40);
+    ctx.scale(k, k);
+    ctx.rotate(b.age * 24);
+    paint(ctx, STAR, COLOR.orange, 0);
+    ctx.restore();
   },
-  shot: b => figure(b, 1, SHELL.ball, COLOR.red),
-  missile: b => figure(b, 7, SHELL.dart, COLOR.red),
 };
 
 /* ───────── 조준원 ─────────
@@ -230,13 +252,14 @@ function drawWorld(dt) {
   ctx.fillStyle = COLOR.white;
   ctx.fillRect(0, 0, world.w, world.h);
   drawAim();
+  drips.forEach(drawDrip);
   enemies.forEach(drawTell);
   blasts.forEach(drawBlast);                  // 바닥에서 퍼지므로, 적과 탄은 그 위로 그대로 보입니다
+  traces.forEach(drawTrace);
   covers.forEach(drawCover);
   enemies.forEach(drawEnemy);
   drawPlayer();
   for (const b of bullets) SHOTS[b.look](b);
-  arcs.forEach(drawArc);
   bits.forEach(drawBit);
   drawWalls();
   drawReel();

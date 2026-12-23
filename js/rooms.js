@@ -53,12 +53,11 @@ function nextWave() {
 function win() {
   over = 'won';
   tally.time = clock;
-  for (const b of bullets) if (!b.mine) b.dead = true;
   after(1.2, showResult, 'ui');
 }
 
 /* ───────── 연구실 ───────── */
-const lab = { weapon: 'pistol', enemy: 'gunner', n: 2, endless: false, moving: false, immortal: true, frozen: false };   // 연구실에서 고른 것들
+const lab = { weapon: 'knife', enemy: 'rusher', n: 2, endless: false, moving: false, immortal: true, frozen: false };   // 연구실에서 고른 것들
 
 // 다 쏘면 같은 무기를 잠깐 뒤에 다시 채웁니다.
 function refill() {
@@ -174,6 +173,5 @@ const ROOMS = {
 // 적 연구실에 고른 적을 정한 수만큼 놓습니다.
 function callEnemies() {
   enemies = [];
-  bullets = bullets.filter(b => b.mine);
   for (let i = 0; i < lab.n; i++) addEnemy(lab.enemy, freeSpot(ENEMIES[lab.enemy].radius, 210), { born: 0.45 - i * 0.06 });
 }

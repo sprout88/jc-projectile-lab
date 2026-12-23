@@ -45,7 +45,6 @@ const SHORT_SIDE = 640;
 const WALL = 18;                              // 화면 끝에서 벽까지
 const BODY = 22;                              // 플레이어의 반지름. 그림과 모든 충돌 판정이 이 값 하나를 씁니다
 const COVER_RADIUS = 22;                      // 엄폐물의 반지름
-const TELL = 0.4;                             // 적이 쏘기 이만큼 전부터 총을 뒤로 당겨, 곧 쏜다는 것을 보여 줍니다
 const BIRTH = 1;                              // 적이 나타나는 데 걸리는 시간. 그동안은 옅은 회색으로 자라며, 움직이지도 맞지도 않습니다
 
 /* ───────── 판의 규칙 ─────────
@@ -53,6 +52,7 @@ const BIRTH = 1;                              // 적이 나타나는 데 걸리�
 const RULES = {
   hp: 6, speed: 280,                          // 플레이어의 체력(버티는 칸 수)과 이동 속도
   mercy: 1,                                   // 맞은 뒤 잠깐 무적인 시간
+  gripped: 0.5, bleeding: 0.65,               // 매달린 적 하나마다, 피가 나는 동안 걸음에 곱하는 배율
   waves: 5,                                   // 적을 몇 번에 나누어 내보낼지
   crowd: 8,                                   // 한 번에 나와 있을 수 있는 적의 수
   cover: 5, coverHp: 60,                      // 엄폐물의 수와 체력. 판마다 무작위 자리에 놓입니다
@@ -66,6 +66,8 @@ const RULE_KNOBS = [
     { key: 'hp', label: '체력', min: 1, max: 20, step: 1, tip: '몇 칸까지 버티는지입니다. 연구실에도 적용됩니다.' },
     { key: 'speed', label: '이동 속도', min: 0, max: 600, step: 10, tip: '걷는 속도입니다. 연구실에도 적용됩니다.' },
     { key: 'mercy', label: '맞은 뒤 무적 시간 (초)', min: 0, max: 3, step: 0.1, tip: '한 번 맞은 뒤 이 시간 동안은 다시 맞지 않습니다.' },
+    { key: 'gripped', label: '붙잡혔을 때 속도 (배)', min: 0.1, max: 1, step: 0.05, tip: '매달린 적이 둘이면 두 번 곱해집니다.' },
+    { key: 'bleeding', label: '출혈 중 속도 (배)', min: 0.1, max: 1, step: 0.05, tip: '칼에 찔려 피가 나는 동안의 이동 속도입니다.' },
   ] },
   { title: '판', knobs: [
     { key: 'waves', label: '웨이브 수', min: 1, max: 10, step: 1, tip: '적을 몇 번에 나누어 내보낼지입니다. 적의 전체 수는 그대로이고, 바꾸면 처음부터 다시 시작합니다.' },
@@ -74,7 +76,7 @@ const RULE_KNOBS = [
     { key: 'coverHp', label: '엄폐물 체력', min: 10, max: 300, step: 10, tip: '총알을 이만큼 막으면 부서집니다.' },
   ] },
   { title: '규칙', knobs: [
-    { key: 'swap', label: '무기 바뀌는 시간 (초)', min: 0, max: 3, step: 0.1, tip: '탄약이 떨어진 뒤 다음 무기를 쥐기까지 걸리는 시간입니다.' },
+    { key: 'swap', label: '무기 바뀌는 시간 (초)', min: 0, max: 3, step: 0.1, tip: '무기를 다 쓴 뒤 다음 무기를 쥐기까지 걸리는 시간입니다.' },
     { key: 'pace', label: '재생 속도', min: 0.25, max: 2, step: 0.05, tip: '게임 전체의 빠르기입니다. 낮추면 슬로 모션입니다.' },
     { key: 'friendly', label: '서로의 총알에 맞음', tip: '적의 총알이 다른 적도 다치게 합니다.' },
     { key: 'staggerReset', label: '경직 뒤 발사 대기 초기화', tip: '맞아서 멈췄던 적이 발사 준비를 처음부터 다시 합니다.' },

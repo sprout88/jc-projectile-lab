@@ -1,9 +1,9 @@
-// 탄: 날아가고, 튕기고, 꿰뚫고, 따라가고, 터집니다. 어떤 무기의 탄이든, 적의 탄이든 모두 여기의 한 가지 규칙을 따릅니다
+// 화살과 표창처럼 눈에 보이게 날아가는 것: 날아가고, 튕기고, 꿰뚫고, 따라가고, 터집니다. 내가 쏜 것뿐입니다. 총은 js/rays.js에 있습니다
 
-const BULLET_LIMIT = 1500;                    // 슬라이더를 끝까지 올려도 멈추지 않게, 넘치면 가장 오래된 탄부터 지웁니다
+const BULLET_LIMIT = 1500;                    // 슬라이더를 끝까지 올려도 멈추지 않게, 넘치면 가장 오래된 것부터 지웁니다
 function launch(o) {
   if (bullets.length >= BULLET_LIMIT) bullets.shift();
-  bullets.push({ age: 0, gone: 0, damage: 1, knock: 0, pierce: 0, bounce: 0, homing: 0, blast: 0, chain: 0, returns: false, back: false, hit: new Set(), pop: 0, ...o });
+  bullets.push({ age: 0, gone: 0, back: false, hit: new Set(), pop: 0, ...o });
 }
 
 function moveBullets(dt) {
@@ -11,7 +11,7 @@ function moveBullets(dt) {
     b.age += dt;
     b.pop = Math.max(0, b.pop - dt * 5);
     steerBullet(b, dt);
-    const steps = Math.max(1, Math.ceil(b.speed * dt / clamp(b.r, 3, 9))), hop = b.speed * dt / steps;   // 빠른 탄이 적을 건너뛰지 않게 나눠서 움직입니다
+    const steps = Math.max(1, Math.ceil(b.speed * dt / clamp(b.r, 3, 9))), hop = b.speed * dt / steps;   // 빠른 것이 적을 건너뛰지 않게 나눠서 움직입니다
     for (let i = 0; i < steps && !b.dead; i++) {
       b.x += Math.cos(b.angle) * hop;
       b.y += Math.sin(b.angle) * hop;
@@ -23,7 +23,7 @@ function moveBullets(dt) {
   bullets = bullets.filter(b => !b.dead);
 }
 
-// 유도하는 탄은 상대 쪽으로 조금씩 방향을 틀고, 되돌아오는 탄은 손으로 향합니다.
+// 유도하는 것은 적 쪽으로 조금씩 방향을 틀고, 되돌아오는 것은 손으로 향합니다.
 function steerBullet(b, dt) {
   if (b.back) {
     b.angle = Math.atan2(player.y - b.y, player.x - b.x);
@@ -31,15 +31,11 @@ function steerBullet(b, dt) {
     return;
   }
   if (!b.homing) return;
-  let goal = null;
-  if (!b.mine) goal = over ? null : player;
-  else {
-    let least = 560;
-    for (const e of enemies) {                // 가깝고, 가는 방향 앞쪽에 있는 적을 먼저 노립니다
-      if (e.born < 1 || b.hit.has(e)) continue;
-      const cost = dist(b, e) * (1 + Math.abs(wrap(Math.atan2(e.y - b.y, e.x - b.x) - b.angle)) * 0.5);
-      if (cost < least) { least = cost; goal = e; }
-    }
+  let goal = null, least = 560;
+  for (const e of enemies) {                  // 가깝고, 가는 방향 앞쪽에 있는 적을 먼저 노립니다
+    if (e.born < 1 || b.hit.has(e)) continue;
+    const cost = dist(b, e) * (1 + Math.abs(wrap(Math.atan2(e.y - b.y, e.x - b.x) - b.angle)) * 0.5);
+    if (cost < least) { least = cost; goal = e; }
   }
   if (goal) b.angle += clamp(wrap(Math.atan2(goal.y - b.y, goal.x - b.x) - b.angle), -b.homing * DEG * dt, b.homing * DEG * dt);
 }
@@ -53,8 +49,11 @@ function finish(b) {
 
 function burstBullet(b) {
   b.dead = true;
-  const landed = explode(b.x, b.y, { r: b.blast, damage: b.damage, knock: b.knock });
-  if (landed && !b.scored) { b.scored = true; tally.hit++; }
+  if (explode(b.x, b.y, { r: b.blast, damage: b.damage, knock: b.knock })) score(b);
+}
+function score(b) {
+  if (!b.scored) tally.hit++;
+  b.scored = true;
 }
 
 // (nx, ny) 쪽을 보는 면에 부딪혔습니다. 튕기거나, 돌아가거나, 터지거나, 사라집니다.
@@ -88,55 +87,24 @@ function touch(b) {
   }
 
   const cover = !b.back && covers.find(o => near(b, o, COVER_RADIUS + b.r));
-  if (cover) {                                // 엄폐물은 누구의 탄이든 막고, 막은 만큼 닳습니다
+  if (cover) {                                // 엄폐물은 막은 만큼 닳습니다
     const a = Math.atan2(b.y - cover.y, b.x - cover.x), far = COVER_RADIUS + b.r + 0.5;
     b.x = cover.x + Math.cos(a) * far;
     b.y = cover.y + Math.sin(a) * far;
-    if (!b.blast) hitCover(cover, b.mine ? b.damage : b.damage * 10);
+    if (!b.blast) hitCover(cover, b.damage);
     strike(b, Math.cos(a), Math.sin(a));
     return;
   }
 
-  if (b.mine) for (const m of bullets) {      // 적의 미사일은 쏘아 떨어뜨릴 수 있습니다
-    if (m.mine || !m.homing || m.dead || !near(b, m, m.r + b.r + 4)) continue;
-    m.dead = true;
-    sound.crack();
-    scatter(m.x, m.y, m.r * 2, { n: 5, color: COLOR.red });
-    if (b.blast) burstBullet(b); else if (b.pierce > 0) b.pierce--; else if (!b.back) b.dead = true;
-    if (b.dead) return;
-  }
-
-  if (b.mine || RULES.friendly) for (const e of enemies) {
-    if (e === b.owner || e.born < 1 || b.hit.has(e)) continue;
-    if (!near(b, e, e.def.radius + b.r)) continue;
+  for (const e of enemies) {
+    if (e.born < 1 || b.hit.has(e) || !near(b, e, e.def.radius + b.r)) continue;
     b.hit.add(e);
     if (b.blast) { burstBullet(b); return; }
-    if (b.mine && !b.scored) { b.scored = true; tally.hit++; }
-    wound(e, b.mine ? b.damage : b.damage * 10, b.angle, { knock: b.knock, mine: b.mine });
-    if (b.chain) zap(e, b.chain, b.damage, new Set([e]));
+    score(b);
+    wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun });
     if (b.pierce > 0) { b.pierce--; continue; }
     if (b.back) continue;
     b.dead = true;
     return;
   }
-
-  if (!b.mine && !over && player.mercy <= 0 && near(b, player, BODY + b.r * 0.8)) {
-    b.dead = true;
-    hurtPlayer(b.angle, b.damage);
-  }
-}
-
-// 연쇄: 가까운 다른 적으로 한 번에 하나씩, 잠깐의 틈을 두고 옮겨붙습니다.
-function zap(from, left, damage, seen) {
-  if (left <= 0) return;
-  after(0.05, () => {
-    let next = null, least = 190;
-    for (const e of enemies) if (!seen.has(e) && e.born >= 1 && dist(e, from) - e.def.radius < least) { least = dist(e, from) - e.def.radius; next = e; }
-    if (!next) return;
-    seen.add(next);
-    arcTo(from, next);
-    sound.zap();
-    zap(next, left - 1, damage, seen);
-    wound(next, damage, Math.atan2(next.y - from.y, next.x - from.x), { knock: 30 });
-  });
 }

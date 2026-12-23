@@ -199,22 +199,22 @@ const ro = word => { const end = (word.charCodeAt(word.length - 1) - 0xac00) % 2
 const seconds = v => `${+v.toFixed(v < 1 ? 2 : 1)}초`;
 const FACTS = {                               // 여러 슬라이더를 합친 결과 세 가지
   weapon: w => [
-    ['초당 위력', Math.round(w.damage * w.pellets / w.fireEvery)],
-    ['한 통 위력', w.damage * w.pellets * w.ammo],
-    ['비우는 시간', seconds(w.ammo * w.fireEvery)],
+    ['초당 위력', Math.round(w.damage * (w.pellets ?? 1) / w.fireEvery)],
+    ['다 쓸 때까지', w.damage * (w.pellets ?? 1) * w.ammo],
+    w.stun ? ['기절', seconds(w.stun)] : ['다 쓰는 시간', seconds(w.ammo * w.fireEvery)],
   ],
   enemy: e => {
     const w = WEAPONS[lab.weapon];
     return [
-      [ro(w.name), `${Math.ceil(e.hp / (w.damage * w.pellets))}발`],
+      [ro(w.name), w.damage ? `${Math.ceil(e.hp / (w.damage * (w.pellets ?? 1)))}번` : '못 죽임'],
       ['걸음', e.speed ? `나의 ${+(e.speed / Math.max(1, RULES.speed)).toFixed(1)}배` : '제자리'],
-      e.bulletSpeed ? ['총알이 닿기까지', seconds((e.range ?? 300) / e.bulletSpeed)] : ['공격', '덮치기'],
+      e.aim ? ['겨누는 시간', seconds(e.aim)] : ['공격', e.hold ? '붙잡기' : e.charge ? '찌르기' : '휘두르기'],
     ];
   },
   rule: () => [
     ['적', `${headcount()}명`],
     ['웨이브마다', `${Math.round(headcount() / Math.max(1, planWaves().length))}명쯤`],
-    ['무기', `${WEAPON_IDS.filter(id => WEAPONS[id].pool).length}자루`],
+    ['무기', `${WEAPON_IDS.filter(id => WEAPONS[id].pool).length}개`],
   ],
 };
 
@@ -265,7 +265,7 @@ function drawPlate() {
       g.save();
       g.translate(w * (desk.shelf === 'weapon' ? 0.14 : 0.27) + x * w, -7);
       g.scale(k, k);
-      desk.shelf === 'weapon' ? gunSide(g, id) : desk.shelf === 'enemy' ? portrait(g, id) : heroArt(g, 'pistol');
+      desk.shelf === 'weapon' ? gunSide(g, id) : desk.shelf === 'enemy' ? portrait(g, id) : heroArt(g, 'knife');
       g.restore();
     };
     if (desk.slide < 1) figure(desk.old, -desk.slide);

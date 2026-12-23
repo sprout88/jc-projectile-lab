@@ -8,6 +8,7 @@ const player = {
   loose: 0,                                   // 조준이 흐트러진 정도(0~1)
   swap: null, load: 0,                        // 무기가 바뀌는 중이면 그 진행, 연구실에서 탄약을 채우는 중이면 남은 시간
   way: 0, step: 0, gait: 0,                   // 걷는 방향, 걸음의 위상, 걷는 정도(0~1). 그림의 팔다리에만 쓰입니다
+  bleed: 0, swing: null, flip: 1,             // 피가 멎기까지 남은 시간, 휘두르는 중이면 그 진행, 다음에 휘두를 방향
   got: 9, born: 1, jolt: spring(),            // 무기를 쥔 지 지난 시간, 나타난 정도(0~1), 총이 뒤로 밀린 거리
 };
 let enemies = [], covers = [], bullets = [];
@@ -26,7 +27,7 @@ function clearRoom() {
   Object.assign(tally, { time: 0, fired: 0, hit: 0, kills: 0, guns: 0, hurt: 0, log: [], lives: [] });
   Object.assign(player, {
     x: world.w / 2, y: world.h / 2, vx: 0, vy: 0, kx: 0, ky: 0, hp: RULES.hp, mercy: 0,
-    wait: 0, loose: 0, swap: null, load: 0, got: 9, born: 0,
+    wait: 0, loose: 0, swap: null, load: 0, got: 9, born: 0, bleed: 0, swing: null,
   });
   tween(player, { born: 1 }, 0.4, Ease.cubicOut, { delay: 0.2 });
 }
@@ -69,8 +70,8 @@ function addEnemy(type, spot, { def = ENEMIES[type], born = 0 } = {}) {
 }
 
 /* ───────── 피해 ───────── */
-// 적이 맞습니다. 체력을 3분의 1 잃을 때마다 잠깐 경직됩니다.
-function wound(e, damage, angle, { knock = 0, mine = true } = {}) {
+// 적이 맞습니다. 체력을 3분의 1 잃을 때마다 잠깐 경직되고, stun이 있으면 그만큼 기절합니다. 어느 쪽이든 하던 일을 멈추고, 붙잡고 있었다면 떨어집니다.
+function wound(e, damage, angle, { knock = 0, mine = true, stun = 0 } = {}) {
   if (e.dead || e.born < 1) return;
   e.hp -= damage;
   e.hurt = 1;
@@ -83,9 +84,11 @@ function wound(e, damage, angle, { knock = 0, mine = true } = {}) {
   if (e.hp <= 0) { kill(e); return; }
   sound.wound();
   e.poise += damage;
-  if (e.poise < e.full / 3 || !e.def.stagger) return;
-  e.poise = 0;
-  e.stun = e.def.stagger;
+  const flinch = e.poise >= e.full / 3 && e.def.stagger;
+  if (!flinch && !stun) return;
+  if (flinch) e.poise = 0;
+  e.stun = Math.max(e.stun, stun, flinch ? e.def.stagger : 0);
+  if (e.mode === 'hold') letGo(e);
   e.mode = '';
   e.wind = 0;
 }
@@ -114,7 +117,6 @@ function explode(x, y, { r, damage, knock }) {
     wound(e, Math.round(damage * mix(0.5, 1, near)), Math.atan2(e.y - y, e.x - x), { knock: knock * mix(0.4, 1, near) });
   }
   for (const o of [...covers]) if (dist(o, { x, y }) - COVER_RADIUS < r) hitCover(o, damage);
-  for (const b of bullets) if (!b.mine && b.homing && dist(b, { x, y }) < r) b.dead = true;
   return hurtAny;
 }
 
@@ -126,16 +128,18 @@ function hitCover(o, damage) {
   scatter(o.x, o.y, COVER_RADIUS, { n: 8, color: COLOR.grey });
 }
 
+// 다쳤는지 돌려줍니다. 방금 맞아서 무적이면 다치지 않습니다.
 function hurtPlayer(angle, damage = 1, knock = 260) {
-  if (over || player.mercy > 0) return;
+  if (over || player.mercy > 0) return false;
   tally.hurt++;
   if (!room.immortal?.()) player.hp = Math.max(0, player.hp - damage);
   player.mercy = RULES.mercy;
   player.kx += Math.cos(angle) * knock;
   player.ky += Math.sin(angle) * knock;
-  if (player.hp <= 0) { fall(); return; }
+  if (player.hp <= 0) { fall(); return true; }
   sound.hurt();
   scatter(player.x, player.y, BODY, { n: 8, color: COLOR.red, angle, wide: 1.2 });
+  return true;
 }
 
 function fall() {
