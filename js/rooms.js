@@ -117,6 +117,7 @@ const ROOMS = {
     fell() {                                  // 쓰러져도 잠시 뒤에 다시 일어납니다
       after(1.3, () => {
         over = '';
+        for (const c of corpses) if (c.me) tween(c, { alpha: 0 }, 0.3, Ease.linear, { done: () => { corpses = corpses.filter(o => o !== c); } });
         Object.assign(player, { hp: RULES.hp, mercy: 1.5, born: 0, kx: 0, ky: 0 });
         tween(player, { born: 1 }, 0.4, Ease.cubicOut);
         equip(player.gun);

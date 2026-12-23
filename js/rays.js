@@ -46,7 +46,7 @@ function castRay(o) {
       wound(what, o.mine ? o.damage : o.damage * 10, angle, { knock: o.knock, mine: o.mine, stun: o.stun, by: o.by });
       if (pierce-- > 0) continue;
     }
-    if (at === 'player') hurtPlayer(angle, o.damage);
+    if (at === 'player') hurtPlayer(angle, o.damage, 260, o.by);
     if (at === 'cover' && !o.blast) hitCover(what, o.mine ? o.damage : o.damage * 10);
     if ((at === 'wall' || at === 'cover') && bounce-- > 0) {
       const nx = at === 'wall' ? wall.nx : (x - what.x) / COVER_RADIUS, ny = at === 'wall' ? wall.ny : (y - what.y) / COVER_RADIUS, into = cos * nx + sin * ny;

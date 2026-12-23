@@ -49,11 +49,12 @@ const FALLS = {
 let corpses = [];
 
 function layCorpse(e, angle, by, stopped) {
+  const me = e.type === 'player';
   const fall = FALLS[by] ?? FALLS.shotgun, r = e.def.radius;
   const far = Math.max(0, Math.min(fall.slide * random(0.8, 1.2), sightLine(e.x, e.y, angle) - r));   // 벽이나 엄폐물 앞에서 멈춥니다
   const c = {
     x: e.x, y: e.y, k: r / 20, fall, by, angle: angle + random(-0.2, 0.2), side: Math.random() < 0.5 ? -1 : 1, open: 0, alpha: 1,
-    stuck: stopped && fall.stuck, tool: e.robbed ? '' : FOE_TOOLS[e.type], toolAt: [random(-14, 10), random(26, 34) * (Math.random() < 0.5 ? -1 : 1), random(0, TAU)],
+    me, stuck: stopped && fall.stuck, tool: me ? player.gun : e.robbed ? '' : FOE_TOOLS[e.type], toolAt: [random(-14, 10), random(26, 34) * (Math.random() < 0.5 ? -1 : 1), random(0, TAU)],
   };
   corpses.push(c);
   tween(c, { x: e.x + Math.cos(angle) * far, y: e.y + Math.sin(angle) * far, angle: c.angle + fall.spin * c.side }, 0.25 + far / 400, Ease.expoOut);
@@ -102,6 +103,7 @@ function drawCorpse(c) {
       inHand(ctx, c.tool);
       ctx.restore();
     }
+    if (c.me) pen.ink = COLOR.orange;         // 나는 쓰러져도 주황입니다
     sprawl(c.fall, c.open);
   });
   if (c.stuck) withPen({ ink: COLOR.grey, hot: COLOR.grey }, () => {   // 박힌 무기는 조금 더 진하게

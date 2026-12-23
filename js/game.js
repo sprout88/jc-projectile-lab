@@ -137,24 +137,24 @@ function hitCover(o, damage) {
 }
 
 // 다쳤는지 돌려줍니다. 방금 맞아서 무적이면 다치지 않습니다.
-function hurtPlayer(angle, damage = 1, knock = 260) {
+function hurtPlayer(angle, damage = 1, knock = 260, by = '') {
   if (over || player.mercy > 0) return false;
   tally.hurt++;
   if (!room.immortal?.()) player.hp = Math.max(0, player.hp - damage);
   player.mercy = RULES.mercy;
   player.kx += Math.cos(angle) * knock;
   player.ky += Math.sin(angle) * knock;
-  if (player.hp <= 0) { fall(); return true; }
+  if (player.hp <= 0) { fall(angle, by); return true; }
   sound.hurt();
   scatter(player.x, player.y, BODY, { n: 8, color: COLOR.red, angle, wide: 1.2 });
   return true;
 }
 
-function fall() {
+function fall(angle, by) {                    // 적과 똑같이 맞은 무기에 따라 쓰러져 남습니다. 색만 주황입니다
   over = 'lost';
   tally.time = clock;
   sound.fall();
-  scatter(player.x, player.y, BODY, { n: 20, color: COLOR.orange });
+  layCorpse({ x: player.x, y: player.y, type: 'player', def: { radius: BODY } }, angle, by, false);
   room.fell?.();
 }
 

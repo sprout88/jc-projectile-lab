@@ -41,7 +41,7 @@ const ATTACK = {
       e.clock -= dt;
       if (s.gap < d.radius + BODY + 7 && Math.abs(s.off) < 1.2) {
         if (d.hold) { grip(e); return 0; }
-        if (hurtPlayer(e.angle, d.damage, 200)) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
+        if (hurtPlayer(e.angle, d.damage, 200, FOE_TOOLS[e.type])) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
         e.clock = 0;
       }
       if (e.clock <= 0 || sightLine(e.x, e.y, e.angle) < d.radius + 5) rest(e);
@@ -66,7 +66,7 @@ const ATTACK = {
       if (e.wind < 1) return 0.25;
       rest(e);
       sound.swing();
-      if (s.gap < reach + 12 && Math.abs(s.off) < SWEEP && s.clear) hurtPlayer(e.angle, e.def.damage, 700);
+      if (s.gap < reach + 12 && Math.abs(s.off) < SWEEP && s.clear) hurtPlayer(e.angle, e.def.damage, 700, FOE_TOOLS[e.type]);
       return 0;
     }
     e.wait -= dt;
