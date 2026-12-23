@@ -10,6 +10,7 @@ function release() {
   held.clear();
   player.draw = 0;                            // 당기던 것은 쏘지 않고 거둡니다
   trigger.held = trigger.tap = false;
+  guardDown();
   Object.assign(stick, { on: false, x: 0, y: 0, aim: null });
   thumbs.walk = thumbs.aim = null;
 }
@@ -37,6 +38,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.repeat) return;
+  if (e.key === 'Shift' && fighting()) guardUp();
   const inLab = scene === 'weapons' || scene === 'enemies';
   if (code === 'Escape') {
     if (scene === 'game' && $('result').hidden) setPaused(!paused);
@@ -56,6 +58,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => {
   if (e.key === 'Meta') held.clear();         // 맥에서는 Cmd를 누른 동안 뗀 키의 소식이 오지 않습니다
   held.delete(e.code);
+  if (e.key === 'Shift') guardDown();
 });
 
 // R: 본 게임에서는 무기를 내려놓고 빈손이 됩니다. 연구실에서는 탄약을 채웁니다.
@@ -68,12 +71,17 @@ $('dropButton').addEventListener('pointerdown', () => { if (fighting()) dropGun(
 
 $('throwButton').addEventListener('pointerdown', () => { if (fighting()) hurl(); });
 
+$('guardButton').addEventListener('pointerdown', () => { if (fighting()) guardUp(); });
+for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('guardButton').addEventListener(type, guardDown);
+
 /* ───────── 마우스 ───────── */
 function spot(e) {
   const r = canvas.getBoundingClientRect();
   return { x: (e.clientX - r.left) / world.scale, y: (e.clientY - r.top) / world.scale };
 }
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mousedown', e => { if (e.button === 2 && fighting()) guardUp(); });   // 왼쪽을 누른 채 눌러도 오도록 pointer가 아니라 mouse로 받습니다
+addEventListener('mouseup', e => { if (e.button === 2) guardDown(); });
 canvas.addEventListener('pointerdown', e => {
   document.activeElement?.blur();             // 이제부터 키는 슬라이더가 아니라 게임의 것입니다
   if (!fighting()) return;

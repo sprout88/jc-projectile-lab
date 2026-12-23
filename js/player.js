@@ -5,6 +5,7 @@ const armed = () => WEAPONS[player.gun] ?? BARE;   // 지금 손에 든 것의 �
 /* ───────── 걷기 ───────── */
 // 이동 방향입니다. 길이는 1을 넘지 않아 대각선도 같은 속도가 됩니다.
 function steer() {
+  if (player.dizzy) return [0, 0];            // 자세가 무너져 비틀거리는 중
   if (stick.on) return [stick.x, stick.y];
   let dx = 0, dy = 0;
   for (const code of held) {
@@ -20,7 +21,7 @@ function steer() {
    일어난 직후에는 잠깐 걸음이 무겁습니다. */
 const ROLL = { time: 0.4, heavy: 0.25 };
 function tumble() {
-  if (over || player.roll || player.winded > 0 || player.grab || player.swing || player.box || player.born < 1) return;
+  if (over || player.roll || player.winded > 0 || player.grab || player.swing || player.box || player.dizzy || player.born < 1) return;
   const [dx, dy] = steer();
   if (scene === 'game') begin();
   if (!dx && !dy) { slip(); return; }
@@ -39,7 +40,7 @@ function movePlayer(dt) {
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   player.bleed = Math.max(0, player.bleed - dt);
   if (player.bleed && (player.drip = (player.drip ?? 0) - dt) <= 0) { player.drip = 0.18; dripAt(player.x, player.y); }
-  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? player.grab.beats ? 0.15 : 0.5 : player.box ? 0.4 : 1);
+  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? player.grab.beats ? 0.15 : 0.5 : player.box || guarding() ? 0.4 : 1);
   player.winded = Math.max(0, player.winded - dt);
   if (player.roll) {
     const pace = RULES.roll / ROLL.time * (1.5 - player.roll) * (player.bleed ? RULES.bleeding : 1);   // 처음에 빠르고 끝에서 느려집니다
@@ -96,22 +97,25 @@ function settleAim(moved, dt) {
 
 /* ───────── 발사 ───────── */
 // 연사 중인지. 방아쇠를 당기고 있어도 무기를 바꾸거나 탄약을 채우는 동안에는 쏘지 못합니다.
-const firing = () => (trigger.held || trigger.tap) && !over && !player.load && !player.grab && !player.roll && player.ammo > 0 && player.born >= 1;
+const firing = () => (trigger.held || trigger.tap) && !over && !player.load && !player.grab && !player.roll && !player.guard && !player.dizzy && player.ammo > 0 && player.born >= 1;
 
 function shootPlayer(dt) {
   player.wait -= dt;
   for (const key in player.act) player.act[key] *= Math.exp(-12 * dt);
+  runPoise(dt);
   if (player.slip) runSlip(dt);
   if (player.grab) runClinch(dt);
   else if (player.box) runPunch(dt);          // 치는 동안 누른 것은 다음 주먹으로 이어집니다
   else if (trigger.tap && !player.roll) {
     const e = clinchTarget();
-    if (e) boxes(e) ? punch(e) : clinch(e);
-    else if (!player.gun) {                   // 빈손으로 허공을 움켜쥡니다
-      trigger.tap = false;
-      if (!over && !player.toss) player.toss = 1;
-    }
-  }
+    if (e) clinch(e);
+    else if (canStrike()) strikeAt(strikeTarget());
+    else if (!player.gun) trigger.tap = false;
+  } else if (trigger.held && canStrike()) {   // 누르고 있으면 힘을 모았다가 강타
+    player.charge += dt;
+    Object.assign(player.act, { right: -Math.min(1, player.charge / CHARGE), bend: 0.3 });
+    if (player.charge >= CHARGE) strikeAt(strikeTarget(), HEAVY);
+  } else player.charge = 0;
   if (scene === 'game') pickUp();
   if (player.load && (player.load = Math.max(0, player.load - dt)) === 0) {
     player.ammo = armed().ammo;
@@ -194,6 +198,7 @@ const HURL = { speed: 800, range: 300, size: 9, damage: 100, knock: 160 };
 function hurl() {
   if (player.grab) { shove(); return; }
   const id = player.gun, w = armed();
+  if (!id) heave();
   if (!id || over || player.grab || player.swing || player.roll || player.load || player.born < 1 || player.wait > 0 || player.ammo <= 0) return;
   if (scene === 'game') begin();
   if (w.kind === 'thrown') { fire(); return; }
@@ -204,7 +209,7 @@ function hurl() {
   });
   tally.fired++;
   sound.shot('chair');
-  if (scene === 'game' || !lab.weapon) equip('');
+  if (scene === 'game' || (scene === 'enemies' && !lab.hand)) equip('');
   else if (!room.endless?.()) refill();
   player.draw = 0;
   player.toss = 1;

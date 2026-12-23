@@ -36,12 +36,12 @@
       <span class="step" id="whichGun"><button aria-label="이전 무기">◀</button><b>자동권총</b><button aria-label="다음 무기">▶</button></span>
       <label><input type="checkbox" data-lab="immortal">나는 무적</label>
       <label><input type="checkbox" data-lab="frozen">적 멈춤</label>
-      <span class="keys">Space 구르기·숙이기 · F 던지기 · Q·E 무기 · R 장전</span>
+      <span class="keys">우클릭 막기 · Space 숙이기 · F 떠밀기 · Q·E 무기</span>
     </div>
     <div data-for="game">
       <button class="again" data-act="retry">처음부터</button>
-      <span>가까이서 클릭하면 제압(빈손이면 주먹), 누르고 있으면 붙잡기, 그때 F로 내던지기.</span>
-      <span class="keys">Space 구르기(서서 누르면 숙이기) · F 던지기 · R 내려놓기 · Esc 일시정지</span>
+      <span>자세를 무너뜨리면(주황 고리) 클릭해 제압. 누르고 있으면 방패.</span>
+      <span class="keys">우클릭 막기·쳐내기 · Space 구르기·숙이기 · F 던지기·떠밀기 · R 내려놓기</span>
     </div>
   </div>
 
@@ -80,6 +80,7 @@
     </div>
     <div class="arms">
       <button class="gun" id="dropButton" tabindex="-1"><canvas id="slot" aria-hidden="true"></canvas><b id="gunName"></b></button>
+      <button class="by-touch" id="guardButton" tabindex="-1">막기</button>
       <button class="by-touch" id="throwButton" tabindex="-1">던지기</button>
     </div>
     <div class="stats">

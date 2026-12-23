@@ -38,7 +38,7 @@ const ATTACK = {
     if (e.mode === 'dash') {
       e.clock -= dt;
       if (s.gap < d.radius + BODY + 7 && Math.abs(s.off) < 1.2) {
-        if (!slipped(e) && hurtPlayer(e.angle, d.damage, 200, FOE_TOOLS[e.type])) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
+        if (!answered(e, true) && hurtPlayer(e.angle, d.damage, 200, FOE_TOOLS[e.type])) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
         e.clock = 0;
       }
       if (e.clock <= 0 || sightLine(e.x, e.y, e.angle) < d.radius + 5) rest(e);
@@ -67,11 +67,15 @@ const ATTACK = {
         e.kx += Math.cos(e.angle) * 150;
         e.ky += Math.sin(e.angle) * 150;
       }
-      if (s.gap < reach + 12 && Math.abs(s.off) < e.def.sweep * DEG / 2 && s.clear && !slipped(e)) hurtPlayer(e.angle, e.def.damage, e.def.push, FOE_TOOLS[e.type] ?? 'bat');
+      if (s.gap < reach + 12 && Math.abs(s.off) < e.def.sweep * DEG / 2 && s.clear && !answered(e)) hurtPlayer(e.angle, e.def.damage, e.def.push, FOE_TOOLS[e.type] ?? 'bat');
+      if (e.string > 0 && e.mode === 'tired') {   // 이어 칩니다. 뒤의 주먹은 짧게만 당깁니다
+        e.string--;
+        Object.assign(e, { mode: 'coil', wind: 1 - Math.min(1, 0.34 / e.def.windup) });
+      }
       return 0;
     }
     e.wait -= dt;
-    if (e.wait <= 0 && s.clear && s.gap < reach && Math.abs(s.off) < 0.6) { e.mode = 'coil'; e.wind = 0; }
+    if (e.wait <= 0 && s.clear && s.gap < reach && Math.abs(s.off) < 0.6) { e.mode = 'coil'; e.wind = 0; e.string = Math.floor(random(0, e.def.combo ?? 1)); }
     return s.clear && s.gap < reach - 14 ? 0 : 1;
   },
 };
@@ -109,13 +113,14 @@ function act(e, dt) {
   const look = s.clear ? s.off : wrap(Math.atan2(s.my, s.mx) - e.angle);   // 내가 보이지 않으면 걷는 쪽을 봅니다
   if (!locked) e.angle += clamp(look, -d.turn * dt, d.turn * dt);
 
-  const pace = ATTACK[d.attack](e, dt, s);
+  const waits = !e.mode && !mayAttack(e);
+  const pace = waits ? 0.75 : ATTACK[d.attack](e, dt, s);
   if (e.mode === 'dash') {
     e.vx = Math.cos(e.angle) * d.dash;
     e.vy = Math.sin(e.angle) * d.dash;
     return;
   }
-  let [wx, wy] = s.blocked ? [-s.ny * e.side, s.nx * e.side] : MOVE[d.move](e, s);
+  let [wx, wy] = s.blocked ? [-s.ny * e.side, s.nx * e.side] : waits ? circle(e, s) : MOVE[d.move](e, s);
   for (const o of covers) {                   // 엄폐물은 미리 비껴갑니다
     const c = dist(o, e);
     if (c > COVER_RADIUS + d.radius + 26 || d.move === 'still') continue;
@@ -139,6 +144,7 @@ function moveEnemy(e, dt) {
     if ((e.born += dt / BIRTH) < 1) return;
     e.born = 1;
   }
+  regain(e, dt);
   if (e.mode === 'held') { drag(e, dt); stride(e, dt); return; }
   const still = d.move === 'still';
   if (e.stun > 0) {                           // 경직: 움직이지도 쏘지도 못하고, 발사 대기도 멈춥니다

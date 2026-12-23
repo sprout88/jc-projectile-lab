@@ -117,6 +117,9 @@ const sound = {
   thud(id) { THUDS[id]?.(); },
   swing() { VOICES.bat(); },
   roll() { air(0.3, 420, 0.5, { to: 260, rise: 0.05 }); thump(80, 0.1, 0.4, 0.1); thump(70, 0.12, 0.35, 0.3); },   // 옷자락이 쓸리고 어깨와 발이 닿음
+  parry() { knock(WOOD, 520, 0.05, 0.6); knock(WOOD, 780, 0.03, 0.3, 0.012); air(0.05, 2600, 0.35, { kind: 'bandpass' }); },   // 팔뚝으로 쳐냄
+  block() { knock(WOOD, 150, 0.06, 0.4); thump(120, 0.07, 0.4); },                       // 막음
+  broken() { thump(58, 0.3, 0.8); air(0.3, 420, 0.45, { to: 140 }); },                   // 자세가 무너져 휘청임
   slip() { air(0.16, 500, 0.35, { to: 900, rise: 0.05 }); },                             // 옷자락만 스침
   punch() { air(0.1, 900, 0.45, { to: 1300, kind: 'bandpass', rise: 0.03 }); },
   grip() { thump(85, 0.2, 0.7); air(0.16, 600, 0.6, { to: 250 }); },                      // 붙잡힘

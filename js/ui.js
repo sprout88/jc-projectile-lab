@@ -64,7 +64,7 @@ function restart() {
 function showTools() {
   for (const box of document.querySelectorAll('[data-lab]')) box.checked = lab[box.dataset.lab];
   put($('howMany').querySelector('b'), lab.n);
-  put($('whichGun').querySelector('b'), (WEAPONS[lab.weapon] ?? BARE).name);
+  put($('whichGun').querySelector('b'), (WEAPONS[lab.hand] ?? BARE).name);
 }
 for (const box of document.querySelectorAll('[data-lab]')) box.addEventListener('change', () => {
   lab[box.dataset.lab] = box.checked;
@@ -82,9 +82,9 @@ $('whichGun').querySelectorAll('button').forEach((b, i) => holdable(b, () => nex
 // 연구실에서 앞뒤의 무기로 바꿉니다.
 function nextGun(step) {
   const ids = scene === 'enemies' ? [...WEAPON_IDS, ''] : WEAPON_IDS;   // 적 연구실에서는 빈손도 고를 수 있습니다
-  const id = ids[(ids.indexOf(lab.weapon) + step + ids.length) % ids.length];
+  const now = scene === 'enemies' ? lab.hand : lab.weapon, id = ids[(ids.indexOf(now) + step + ids.length) % ids.length];
   if (scene === 'weapons') { pick(id); return; }
-  lab.weapon = id;
+  lab.hand = id;
   equip(id);
   showTools();
   retuned();                                  // 요약의 '몇 발에 쓰러지는지'가 달라집니다

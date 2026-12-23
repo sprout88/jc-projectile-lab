@@ -113,7 +113,7 @@ const MOVES = {
     ],
   },
 
-  take: {                                     // 빈손으로 무기를 든 적을 상대할 때. 마무리는 무기를 빼앗는 것입니다
+  take: {                                     // 빈손으로 무기를 든 적을 상대할 때. 마무리는 빼앗은 무기로 합니다
     front: [
       () => [                                 // 손목을 꺾고, 팔꿈치로 치고, 빼앗음
         [0.13, { right: 1 }, { twist: PI + 0.8, bend: 0.4 }],
@@ -166,5 +166,5 @@ const AROUND = {
   ],
 };
 
-const MY_POSE = { thrust: 0, turn: 0, left: 0, right: 0, hands: 0, bend: 0, lean: 0, twist: 0, low: 0 };
+const MY_POSE = { thrust: 0, turn: 0, left: 0, right: 0, hands: 0, bend: 0, lean: 0, kick: 0, twist: 0, low: 0 };
 const ease = (from, to, t) => Object.fromEntries(Object.keys(from).map(key => [key, mix(from[key], to[key] ?? from[key], t)]));
