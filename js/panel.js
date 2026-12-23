@@ -3,7 +3,7 @@
 const DESKS = {                               // 방마다 고치는 값
   weapons: { shelf: 'weapon', title: '무기 설계', one: '이 무기 기본값으로', all: '무기 모두 기본값으로', tip: '바꾼 값은 바로 적용되고, 본 게임에도 쓰입니다.' },
   enemies: { shelf: 'enemy', title: '적 설계', one: '이 적 기본값으로', all: '적 모두 기본값으로', tip: '바꾼 값은 바로 적용되고, 본 게임에도 쓰입니다.' },
-  brief: { shelf: 'rule', title: '판 설계', one: '규칙 기본값으로', all: '무기와 적까지 전부', tip: '무기와 적은 각자의 연구실에서 고칩니다.' },
+  game: { shelf: 'rule', title: '판 설계', one: '규칙 기본값으로', all: '무기와 적까지 전부', tip: '바꾼 값은 바로 적용됩니다. 여기에 마우스가 있는 동안에는 싸움이 멈춥니다.' },
 };
 const desk = { room: '', shelf: '', id: '', old: '', slide: 1 };   // 패널이 보여 주는 것. slide는 그림이 미끄러져 들어온 정도(0~1)
 const itemOf = (shelf, id) => shelf === 'rule' ? RULES : SHELVES[shelf].items[id];
@@ -12,7 +12,7 @@ const changed = (shelf, id) => SHELVES[shelf].groups.some(g => g.knobs.some(({ k
 const put = (el, text) => { if (el.textContent !== String(text)) el.textContent = text; };   // 달라졌을 때만 고쳐 씁니다
 
 /* ───────── 작은 그림들 ─────────
-   목록, 지시서, 패널, 상태 띠의 그림판입니다. 크기나 색이 바뀌면 바로 따라가도록 매 프레임 다시 그리지만, 그림은 가만히 있습니다. */
+   목록, 패널, 상태 띠의 그림판입니다. 크기나 색이 바뀌면 바로 따라가도록 매 프레임 다시 그리지만, 그림은 가만히 있습니다. */
 let icons = [];
 function sketch(c, draw) {                    // 그림판을 또렷하게 맞추고, 가운데를 (0, 0)으로 놓고 그립니다
   const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
@@ -70,10 +70,14 @@ function pick(id) {
 }
 
 /* ───────── 오른쪽 패널 ───────── */
+const ROSTER = [                              // 본 게임의 패널에만 있는 묶음: 연구실의 값 가운데 판을 짜는 데 쓰는 것
+  { title: '나오는 적', knobs: Object.entries(ENEMIES).map(([id, d]) => ({ ...ENEMY_KNOBS.flatMap(g => g.knobs).find(k => k.key === 'count'), from: 'enemy', id, label: d.name, tip: '한 판에 나오는 수입니다. 바꾸면 처음부터 다시 시작합니다.' })) },
+  { title: '나오는 무기', knobs: WEAPON_IDS.map(id => ({ key: 'pool', from: 'weapon', id, label: WEAPONS[id].name, tip: '끄면 이 무기는 뽑히지 않습니다. 다음 무기부터 적용됩니다.' })) },
+];
 const racks = {};                             // 슬라이더 묶음. 한 번 만들어 두고 값만 바꿔 끼워서, 다른 것을 고르면 막대가 새 값으로 미끄러집니다
 function buildRack(shelf) {
   const el = document.createElement('div'), knobs = [];
-  for (const { title, knobs: specs } of SHELVES[shelf].groups) {
+  for (const { title, knobs: specs } of shelf === 'rule' ? [...ROSTER, ...RULE_KNOBS] : SHELVES[shelf].groups) {
     const group = document.createElement('fieldset');
     group.className = 'rack';
     group.append(Object.assign(document.createElement('legend'), { textContent: title }));
@@ -93,7 +97,7 @@ function makeKnob(shelf, spec) {
   el.innerHTML = `<span>${name}</span><span class="side"><button class="undo" title="기본값으로" aria-label="${name} 기본값으로">↺</button>${flag ? '<input type="checkbox">' : '<output></output>'}</span>`
     + (flag ? '' : `<div class="rail"><button class="nudge" aria-label="${name} 줄이기">◀</button><div class="track"><input type="range" aria-label="${name}"></div><button class="nudge" aria-label="${name} 늘리기">▶</button></div>`);
   const input = el.querySelector('input'), out = el.querySelector('output'), track = el.querySelector('.track');
-  const item = () => itemOf(shelf, desk.id), base = () => BASE[shelf][desk.id][spec.key];
+  const from = spec.from ?? shelf, item = () => itemOf(from, spec.id ?? desk.id), base = () => BASE[from][spec.id ?? desk.id][spec.key];
 
   function show() {                           // 지금 고른 것의 값을 막대에 옮깁니다. 이 적에게 없는 값이면 감춥니다
     el.hidden = !(spec.key in item());
@@ -178,7 +182,6 @@ function retuned(key) {
   if (key) {
     saveTune();
     room.tuned?.(key);
-    if (desk.shelf === 'rule') showBrief();
   }
   $('undoItem').disabled = !changed(desk.shelf, desk.id);
   $('undoShelf').disabled = desk.shelf === 'rule' ? !Object.keys(tuned()).length : !Object.keys(SHELVES[desk.shelf].items).some(id => changed(desk.shelf, id));
@@ -219,6 +222,15 @@ const FACTS = {                               // 여러 슬라이더를 합친 �
 const hintKnob = (text = DESKS[desk.room].tip) => put($('tip').firstElementChild, text);
 $('knobs').addEventListener('pointerleave', () => hintKnob());
 
+// 본 게임에서는 패널에 마우스가 있는 동안 싸움을 멈춰 둡니다. 고치다가 맞지 않습니다.
+let tuning = false;
+$('panel').addEventListener('pointerenter', () => { tuning = true; });
+$('panel').addEventListener('pointerleave', () => {
+  tuning = false;
+  if (scene === 'game' && !battle.fresh && !over && !paused) thaw();
+});
+const frozenByPanel = () => tuning && scene === 'game' && !battle.fresh && !over;
+
 /* ───────── 기본값으로 ───────── */
 function restore(shelf, id) {
   for (const { key } of SHELVES[shelf].groups.flatMap(g => g.knobs)) if (key in BASE[shelf][id]) itemOf(shelf, id)[key] = BASE[shelf][id][key];
@@ -226,7 +238,6 @@ function restore(shelf, id) {
 function restored() {
   saveTune();
   for (const { key } of SHELVES[desk.shelf].groups.flatMap(g => g.knobs)) room.tuned?.(key);
-  if (desk.shelf === 'rule') showBrief();
   showDesk();
 }
 $('undoItem').addEventListener('click', () => { restore(desk.shelf, desk.id); restored(); });

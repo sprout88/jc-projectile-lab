@@ -1,4 +1,4 @@
-// 화면: 방 사이의 문, 지시서, 상태 띠, 웨이브 알림, 일시정지, 결과
+// 화면: 방 사이의 문, 상태 띠, 웨이브 알림, 일시정지, 결과
 
 let room = ROOMS.weapons, scene = 'weapons', paused = false;
 const wait = ms => new Promise(done => setTimeout(done, ms));
@@ -40,47 +40,24 @@ function enter(name) {
   icons = [];
   for (const b of $('tabs').children) b.dataset.go === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   resize();
-  if (!room.backdrop) { clearRoom(); room.open(); }
+  clearRoom();
+  room.open();
   if (DESKS[name]) {
     if (DESKS[name].shelf !== 'rule') buildList(DESKS[name].shelf);
     openDesk(name);
   }
-  if (name === 'brief') buildBrief();
-  if (name === 'weapons' || name === 'enemies') showTools();
-  try { history.replaceState(null, '', '#' + (name === 'game' ? 'brief' : name)); } catch {}   // 새로고침해도 같은 방으로 돌아옵니다
+  showTools();
+  try { history.replaceState(null, '', '#' + name); } catch {}   // 새로고침해도 같은 방으로 돌아옵니다
 }
 
-/* ───────── 지시서 ───────── */
-function buildBrief() {
-  for (const [box, shelf, place] of [['briefEnemies', 'enemy', 'enemies'], ['briefWeapons', 'weapon', 'weapons']])
-    $(box).replaceChildren(...Object.entries(SHELVES[shelf].items).map(([id, item]) => {
-      const b = document.createElement('button');
-      b.dataset.id = id;
-      b.title = `${item.name} 고치러 가기`;
-      b.innerHTML = '<canvas></canvas><span></span>';
-      b.addEventListener('click', () => { lab[shelf] = id; go(place); });
-      addIcon(b, shelf, id);
-      return b;
-    }));
-  showBrief();
+// 본 게임을 그 자리에서 처음부터 다시 시작합니다.
+function restart() {
+  paused = false;
+  $('pause').hidden = $('result').hidden = true;
+  $('banner').replaceChildren();
+  clearRoom();
+  room.open();
 }
-function showBrief() {
-  if (scene !== 'brief') return;
-  put($('briefTotal'), `${headcount()}명`);
-  const none = !WEAPON_IDS.some(id => WEAPONS[id].pool);
-  for (const b of $('briefEnemies').children) {
-    const e = ENEMIES[b.dataset.id];
-    put(b.lastChild, `${e.name} ${e.count}`);
-    b.classList.toggle('out', !e.count);
-  }
-  for (const b of $('briefWeapons').children) {
-    const w = WEAPONS[b.dataset.id];
-    put(b.lastChild, w.name);
-    b.classList.toggle('out', !w.pool && !none);
-  }
-  $('start').disabled = !headcount();
-}
-$('start').addEventListener('click', () => go('game'));
 
 /* ───────── 연구실의 도구 ───────── */
 function showTools() {
@@ -117,7 +94,6 @@ const stamp = (t, digits = 0) => `${Math.floor(t / 60)}:${(digits ? (t % 60).toF
 let dps = 0;                                  // 연구실에서 마지막으로 잰 초당 피해
 
 function hud() {
-  if (room.backdrop) return;
   const w = WEAPONS[player.gun], s = player.swap;
   const busy = s ? s.t / s.time : player.load ? 1 - player.load / 0.7 : 0;
 
@@ -141,10 +117,14 @@ function hud() {
   put($('hp'), `${player.hp}/${RULES.hp}`);
 
   if (scene === 'game') {
-    put($('wave'), `${Math.max(1, battle.at + 1)}/${battle.waves.length}`);
-    put($('time'), stamp(over ? tally.time : clock));
+    put($('wave'), `${Math.max(1, battle.at + 1)}/${Math.max(1, battle.waves.length)}`);
+    put($('time'), stamp(over ? tally.time : battle.fresh ? 0 : clock));
     put($('left'), battle.left);
+    const why = over || paused ? '' : !battle.total ? '나올 적이 없습니다. 오른쪽에서 적의 수를 늘려 주세요.' : battle.fresh ? '움직이거나 쏘면 시작합니다' : frozenByPanel() ? '고치는 동안 멈춰 있습니다' : '';
+    $('hold').hidden = !why;
+    put($('hold'), why);
   } else {
+    $('hold').hidden = true;
     measure();
   }
 }
@@ -171,16 +151,17 @@ function banner(title, sub) {
 }
 
 /* ───────── 일시정지 ───────── */
+function thaw() {                             // 천천히 풀려서, 다시 겨눌 틈이 있습니다
+  slow.k = 0.12;
+  tween(slow, { k: 1 }, 0.9, Ease.expoIn, { line: 'ui' });
+}
 function setPaused(on) {
-  if (scene !== 'game' || over || going || paused === on) return;
+  if (scene !== 'game' || over || going || paused === on || (on && battle.fresh)) return;
   paused = on;
   $('pause').hidden = !on;
   release();
   if (on) $('pause').querySelector('button').focus({ focusVisible: false });
-  else {                                      // 천천히 풀려서, 다시 겨눌 틈이 있습니다
-    slow.k = 0.12;
-    tween(slow, { k: 1 }, 0.9, Ease.expoIn, { line: 'ui' });
-  }
+  else thaw();
 }
 $('pauseButton').addEventListener('click', () => setPaused(true));
 

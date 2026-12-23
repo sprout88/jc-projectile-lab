@@ -45,11 +45,11 @@ function freeSpot(r, far, gap = 14) {
   return spot;
 }
 
-function addCovers() {
-  for (let i = 0; i < RULES.cover; i++) {
+function addCovers(n, size = 0) {
+  for (let i = 0; i < n; i++) {
     const spot = freeSpot(COVER_RADIUS, 110, BODY * 2 + 6);   // 몸 하나가 지나갈 틈을 두어 끼이지 않게 합니다
-    covers.push({ ...spot, hp: RULES.coverHp, full: RULES.coverHp, size: 0 });
-    tween(covers.at(-1), { size: 1 }, 0.4, Ease.cubicOut, { delay: 0.2 });
+    covers.push({ ...spot, hp: RULES.coverHp, full: RULES.coverHp, size });
+    if (!size) tween(covers.at(-1), { size: 1 }, 0.4, Ease.cubicOut, { delay: 0.2 });
   }
 }
 

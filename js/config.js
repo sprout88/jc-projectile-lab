@@ -68,9 +68,9 @@ const RULE_KNOBS = [
     { key: 'mercy', label: '맞은 뒤 무적 시간 (초)', min: 0, max: 3, step: 0.1, tip: '한 번 맞은 뒤 이 시간 동안은 다시 맞지 않습니다.' },
   ] },
   { title: '판', knobs: [
-    { key: 'waves', label: '웨이브 수', min: 1, max: 10, step: 1, tip: '적을 몇 번에 나누어 내보낼지입니다. 적의 전체 수는 그대로입니다.' },
+    { key: 'waves', label: '웨이브 수', min: 1, max: 10, step: 1, tip: '적을 몇 번에 나누어 내보낼지입니다. 적의 전체 수는 그대로이고, 바꾸면 처음부터 다시 시작합니다.' },
     { key: 'crowd', label: '한 번에 나와 있는 적', min: 1, max: 20, step: 1, tip: '이보다 많으면 자리가 날 때까지 기다렸다 나옵니다.' },
-    { key: 'cover', label: '엄폐물 개수', min: 0, max: 20, step: 1, tip: '총알을 막아 줍니다. 판마다 무작위 자리에 놓입니다.' },
+    { key: 'cover', label: '엄폐물 개수', min: 0, max: 20, step: 1, tip: '총알을 막아 줍니다. 무작위 자리에 놓입니다.' },
     { key: 'coverHp', label: '엄폐물 체력', min: 10, max: 300, step: 10, tip: '총알을 이만큼 막으면 부서집니다.' },
   ] },
   { title: '규칙', knobs: [

@@ -215,12 +215,6 @@ function drawThumbs() {
 
 /* ───────── 한 장면 ───────── */
 function draw(dt = 0) {
-  if (room.backdrop) {                        // 지시서 뒤는 검게 비워 둡니다
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = COLOR.black;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    return;
-  }
   const goal = mood.night ? 1 : 0;
   if (goal !== mood.goal) {                   // 흑백이 뒤집힙니다
     mood.goal = goal;

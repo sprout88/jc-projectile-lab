@@ -1,6 +1,6 @@
 /* 흑백이 기본이고, 색은 뜻이 있을 때만 씁니다: 주황은 나와 고른 것, 빨강은 위험.
    움직임의 곡선(--expo-out, --cubic-out, --expo-in …)은 js/tween.js가 만들어 넣습니다.
-   화면은 가만히 있습니다. 움직이는 것은 방이 바뀔 때 지나가는 판, 웨이브를 알리는 띠, 깜빡이는 출격 세모뿐입니다. */
+   화면은 가만히 있습니다. 움직이는 것은 방이 바뀔 때 지나가는 판, 웨이브를 알리는 띠, 결과 화면의 깜빡이는 세모뿐입니다. */
 @property --p{syntax:'<percentage>';inherits:true;initial-value:0%}   /* 숫자로 등록해 두어야 슬라이더 막대가 끊기지 않고 미끄러집니다 */
 :root{color-scheme:dark;font-synthesis:none;
   --ink:#2e2e2e;--black:#0b0b0b;--white:#fff;--grey:#8c8c8c;--dim:#5c5c5c;--soft:#c4c4c4;
@@ -23,7 +23,7 @@ canvas{display:block}
 @media (hover:none) and (pointer:coarse){.by-key{display:none}.by-touch{display:inline}}
 
 /* 방마다 감추는 것 */
-[data-scene=game] :is(#top,#list,#panel),[data-scene=brief] :is(#list,#hud),:is([data-scene=weapons],[data-scene=enemies]) #pauseButton,[data-for]{display:none}
+[data-scene=game] #list,:is([data-scene=weapons],[data-scene=enemies]) #pauseButton,[data-for]{display:none}
 [data-scene=game] [data-for=game],[data-scene=weapons] [data-for=weapons],[data-scene=enemies] [data-for=enemies]{display:flex!important}
 
 /* ───────── 위쪽 띠: 방 고르기 ───────── */
@@ -52,14 +52,14 @@ canvas{display:block}
 #tools .step b{min-width:1.1em;font-weight:400;font-size:20px;line-height:1;text-align:center;color:var(--orange)}
 #whichGun b{min-width:4.8em!important}
 #tools .keys{margin-left:auto;font-size:15px;color:#a8a8a8;white-space:nowrap}
-:is(.step,.knob .rail) button,.foot button,.veil p button{min-height:0;background:var(--white);color:var(--ink)}
+:is(.step,.knob .rail) button,.foot button,.veil p button,#tools .again{min-height:0;background:var(--white);color:var(--ink)}
 :is(.step,.knob .rail) button{width:26px;height:22px;padding:0;font-size:11px;line-height:1;touch-action:none}
-:is(.step,.knob .rail) button:hover,.foot button:hover,.veil p button:hover{background:var(--orange)}
-:is(.step,.knob .rail) button:active,.foot button:active,.veil p button:active{background:var(--grey)}
+:is(.step,.knob .rail) button:hover,.foot button:hover,.veil p button:hover,#tools .again:hover{background:var(--orange)}
+:is(.step,.knob .rail) button:active,.foot button:active,.veil p button:active,#tools .again:active{background:var(--grey)}
 
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--ink)}
 #arena{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-:is([data-scene=game],[data-scene=weapons],[data-scene=enemies]) #arena{cursor:none}
+#arena{cursor:none}
 
 #hud{z-index:1;display:flex;align-items:center;gap:22px;height:80px;padding:0 20px 0 14px;background:var(--ink)}
 #hud .gun{flex:none;display:grid;justify-items:center;width:132px;padding:0;line-height:1}
@@ -76,13 +76,12 @@ canvas{display:block}
 .gauge.ammo.busy i:first-child{background:var(--grey);transition:none}
 .gauge.low i:first-child{background:var(--red)}
 #hud dl{flex:none;align-items:baseline;gap:22px;margin-left:auto;white-space:nowrap}
-#hud dl div{display:flex;align-items:baseline;gap:8px}
 #hud dt{color:var(--soft)}
 #hud dd{font-size:25px;line-height:1;font-variant-numeric:tabular-nums}
 #hud .big dd{min-width:1.25em;font:900 48px/1 var(--display)}
-#hud dl:not([data-for=game]) div{flex-direction:column;align-items:flex-end;gap:4px}   /* 연구실은 자리가 좁아 이름을 값 위에 얹습니다 */
-#hud dl:not([data-for=game]) dt{font-size:15px;line-height:1}
-#hud dl:not([data-for=game]) dd{font-size:32px}
+#hud dl div{display:flex;flex-direction:column;align-items:flex-end;gap:4px}   /* 자리가 좁아 이름을 값 위에 얹습니다 */
+#hud dl dt{font-size:15px;line-height:1}
+#hud dl dd{font-size:32px}
 #pauseButton{flex:none;width:44px;height:44px;padding:0;font-size:15px;background:var(--black)}
 #pauseButton:hover{background:var(--orange);color:var(--ink)}
 
@@ -116,33 +115,19 @@ canvas{display:block}
 .track input{position:absolute;left:0;top:-9px;width:100%;height:28px;margin:0;opacity:0;cursor:ew-resize}
 .track:has(:focus-visible){outline:3px solid var(--orange);outline-offset:4px}
 .foot{flex:none;display:flex;flex-wrap:wrap;gap:8px 12px;padding:8px 14px 11px;border-top:1px solid var(--dim)}
-.foot button,.veil p button{min-height:30px;padding:0 11px;font-size:15px;white-space:nowrap}
+.foot button,.veil p button,#tools .again{min-height:30px;padding:0 11px;font-size:15px;white-space:nowrap}
 .foot button:disabled{opacity:.3;pointer-events:none}
 
-/* ───────── 지시서: 본 게임 준비와 결과 ───────── */
-#brief{position:absolute;inset:0;display:none;place-items:center;padding:12px;overflow:auto}
-[data-scene=brief] #brief{display:grid}
+/* ───────── 결과 ───────── */
 .sheet{position:relative;word-break:keep-all;width:min(780px,100%);padding:20px 44px 14px;text-align:center;font-size:19px;line-height:1.4;color:var(--ink);background:var(--white)}
 .sheet h2{font:900 clamp(34px,5vw,58px)/1.1 var(--display)}
-.sheet em{font-style:normal;color:var(--red)}
-.sheet .keys{font-size:16px;color:#666}
-.sheet h3{margin:8px 0 1px;font-size:16px;color:#666}
-.sheet h3 small{font-size:14px;color:#8a8a8a}
-.sheet .row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
-.sheet .row button{display:grid;justify-items:center;align-content:start;flex:0 0 calc(10% - 2px);min-width:64px;padding:3px 0 4px;font-size:15px;line-height:1.1;white-space:nowrap}
-#briefWeapons button{flex-basis:calc(20% - 2px);min-width:104px}
-.sheet .row button:hover{background:#e4e4e4}
-.sheet .row button.out{opacity:.25}
-.sheet .row canvas{width:60px;height:44px}
-#briefWeapons canvas{width:104px;height:38px}
 .go{position:relative;margin-top:6px;padding:0 .4em 0 1.15em;font:900 46px/1.2 var(--display);color:var(--ink)}
 .go::before{content:"";position:absolute;left:.3em;top:50%;margin-top:-.34em;border:.34em solid transparent;border-left:.56em solid currentColor;border-right:0;animation:blink 1s steps(2,jump-none) infinite}
 @keyframes blink{from{opacity:1}to{opacity:.2}}
 .go:is(:hover,:focus-visible){color:var(--orange);outline:0}
-.go:disabled{opacity:.25;pointer-events:none}
 
 /* ───────── 일시정지와 결과 ───────── */
-.veil{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(11,11,11,.74);animation:fade .2s}
+.veil{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(11,11,11,.74);animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .box{width:min(400px,100%);padding:20px 30px 24px;background:var(--black)}
 .box h2{font:900 32px/1.2 var(--display);text-align:center}
@@ -157,8 +142,6 @@ canvas{display:block}
 #record dd{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
 #stamp{position:absolute;right:46px;top:30px;padding:4px 12px;border:4px solid var(--red);font:900 24px/1.1 var(--display);color:var(--red)}
 .lost #verdict{color:var(--red)}
-.sheet .small{margin-top:10px;padding-bottom:6px}
-.sheet .small button{background:#e4e4e4}
 
 /* ───────── 웨이브를 알리는 띠: 왼쪽에서 들어와 오른쪽으로 나갑니다 ───────── */
 #banner{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
@@ -167,6 +150,7 @@ canvas{display:block}
 @keyframes strip-out{to{transform:translateX(100%)}}
 .strip b{display:block;font:900 clamp(28px,4vw,46px)/1.05 var(--display)}
 .strip small{display:block;font-size:19px;color:var(--soft)}
+#hold{position:absolute;left:50%;bottom:7%;z-index:5;transform:translateX(-50%);padding:6px 18px;font-size:19px;white-space:nowrap;background:var(--ink);pointer-events:none}   /* 싸움이 멈춰 있는 까닭 */
 
 /* ───────── 화면이 바뀔 때 지나가는 검은 판 ───────── */
 #shutter{position:fixed;inset:0;z-index:50;background:var(--black);transform:translateX(-100%);visibility:hidden;pointer-events:none}
@@ -176,13 +160,12 @@ canvas{display:block}
 /* ───────── 좁은 화면 ───────── */
 @media (min-width:1700px) and (min-height:1000px){.sheet,.box{zoom:1.3}}
 @media (max-width:1270px){#tools .keys{display:none}}
-@media (max-width:1180px){.sheet{padding-inline:22px}.sheet .row button{min-width:60px}#list{width:92px}#list button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;flex-basis:56px;max-height:74px;padding:0 2px;font-size:15px}#list kbd{display:none}#panel{width:312px}#hud{gap:14px}#hud dl{gap:14px}#hud .gun{width:104px}#slot{width:100px}}
-@media (max-width:1000px){.sheet .row button,#briefWeapons button{flex-basis:calc(20% - 2px);min-width:56px}#briefWeapons canvas{width:84px;height:32px}#hud{gap:10px;padding:0 12px 0 8px}#hud .gun{width:78px}#slot{width:74px}#gunName{font-size:16px}.bars{gap:7px;font-size:16px}.bars output{font-size:17px}#hud dl,#hud dl:not([data-for=game]) div{gap:4px 10px}#hud dl:not([data-for=game]) dt{font-size:13px}#hud dl:not([data-for=game]) dd{font-size:26px}}
+@media (max-width:1180px){.sheet{padding-inline:22px}#list{width:92px}#list button{grid-template-columns:1fr;justify-items:center;align-content:center;gap:1px;flex-basis:56px;max-height:74px;padding:0 2px;font-size:15px}#list kbd{display:none}#panel{width:312px}#hud{gap:14px}#hud dl{gap:14px}#hud .gun{width:104px}#slot{width:100px}}
+@media (max-width:1000px){#hud{gap:10px;padding:0 12px 0 8px}#hud .gun{width:78px}#slot{width:74px}#gunName{font-size:16px}.bars{gap:7px;font-size:16px}.bars output{font-size:17px}#hud dl{gap:4px 10px}#hud dl dt{font-size:13px}#hud dl dd{font-size:26px}}
 @media (max-width:820px),(max-height:560px){#panelTitle,#facts,.plate p{display:none}.plate{height:46px}.plate canvas{left:auto;width:45%}#tip{min-height:30px}}
-@media (max-width:820px){body{grid-template:"top" auto "list" auto "center" minmax(300px,1fr) "panel" minmax(150px,38%)/minmax(0,1fr)}[data-scene=game]{grid-template:"center" minmax(0,1fr)/minmax(0,1fr)}#top button{padding:0 8px;font-size:15px}#top [data-act]{display:none}#tabs button{padding:0 14px;font-size:17px}#list{flex-direction:row;width:auto;padding:0 4px;overflow:auto hidden}#list button{flex:0 0 76px;height:58px}#panel{width:auto}#hud{height:auto;flex-wrap:wrap;padding:6px 10px;gap:4px 12px}#hud .gun{width:84px}#slot{width:80px;height:30px}.bars{flex:1 1 200px;font-size:15px}.gauge{height:13px}#hud .big dd{font-size:30px}#tools>div{gap:2px 14px;font-size:15px}.sheet{padding:16px 24px;font-size:17px}.sheet .row button{font-size:14px}.sheet .row canvas{width:46px;height:34px}#briefWeapons canvas{width:60px;height:26px}#record{grid-template-columns:repeat(2,1fr)}#stamp{right:20px;top:14px;font-size:18px}}
-@media (max-height:700px){#hud{height:64px}#slot{height:36px}.gauge{height:14px}.sheet{padding-top:12px;font-size:17px;line-height:1.3}.sheet h2{font-size:36px}.sheet h3{margin-top:4px}.go{font-size:36px;margin-top:0}.sheet .row canvas{height:36px}#briefWeapons canvas{height:32px}}
+@media (max-width:820px){body{grid-template:"top" auto "list" auto "center" minmax(300px,1fr) "panel" minmax(150px,38%)/minmax(0,1fr)}#top button{padding:0 8px;font-size:15px}#top [data-act]{display:none}#tabs button{padding:0 14px;font-size:17px}#list{flex-direction:row;width:auto;padding:0 4px;overflow:auto hidden}#list button{flex:0 0 76px;height:58px}#panel{width:auto}#hud{height:auto;flex-wrap:wrap;padding:6px 10px;gap:4px 12px}#hud .gun{width:84px}#slot{width:80px;height:30px}.bars{flex:1 1 200px;font-size:15px}.gauge{height:13px}#hud .big dd{font-size:30px}#tools>div{gap:2px 14px;font-size:15px}.sheet{padding:16px 24px;font-size:17px}#record{grid-template-columns:repeat(2,1fr)}#stamp{right:20px;top:14px;font-size:18px}}
+@media (max-height:700px){#hud{height:64px}#slot{height:36px}.gauge{height:14px}.sheet{padding-top:12px;font-size:17px;line-height:1.3}.sheet h2{font-size:36px}.go{font-size:36px;margin-top:0}}
 @media (min-width:1181px) and (max-height:700px){#list button{flex-basis:38px}}
-@media (max-height:560px),(max-width:820px){#start{position:sticky;bottom:6px;background:var(--white);box-shadow:0 0 0 3px var(--ink)}}   /* 아래까지 내리지 않아도 바로 시작할 수 있습니다 */
 
 /* 움직임을 줄여 달라고 한 사람에게는 곧바로 제자리에 놓습니다 */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}

@@ -1,11 +1,10 @@
-// 방: 무기 연구실(처음 뜨는 방), 본 게임 준비, 본 게임, 적 연구실. 싸움의 규칙은 어디서나 같고, 방마다 다른 일만 여기에 적습니다
+// 방: 무기 연구실(처음 뜨는 방), 적 연구실, 본 게임. 싸움의 규칙은 어디서나 같고, 방마다 다른 일만 여기에 적습니다
 
 /* 방이 가질 수 있는 것
      open     들어왔을 때와 다시 시작할 때        tick(dt)    걸음마다
      dry      탄약이 떨어졌을 때                  killed(e)   적이 쓰러졌을 때
      fell     플레이어가 쓰러졌을 때              tuned       슬라이더를 움직였을 때
-     endless, immortal, frozen   탄약 무한, 무적, 적 멈춤
-     backdrop 싸우지 않는 방 */
+     endless, immortal, frozen   탄약 무한, 무적, 적 멈춤 */
 
 /* ───────── 본 게임 ───────── */
 const battle = {
@@ -13,7 +12,9 @@ const battle = {
   rest: 0, clear: false,                      // 쉬는 시간, 웨이브를 다 비웠는지
   drip: 0, rush: 0,                           // 다음 적까지 남은 시간, 한꺼번에 나올 수
   total: 0, left: 0, met: new Set(),          // 전체 수, 남은 수, 이미 소개한 종류
+  fresh: true, plan: '', hp: 0,               // 아직 시작하지 않았는지, 이 판을 짠 조건, 이 판의 최대 체력
 };
+const planKey = () => [RULES.waves, ...Object.values(ENEMIES).map(d => d.count)].join();   // 이것이 달라지면 판을 새로 짜야 합니다
 const headcount = () => Object.keys(ENEMIES).reduce((n, type) => n + ENEMIES[type].count, 0);
 
 // 적을 웨이브에 나눕니다. 종류마다 처음 나오는 때(from)부터 마지막까지 고르게 퍼뜨립니다.
@@ -76,38 +77,6 @@ function addDummy(home, born = 0.5) {
 }
 
 const ROOMS = {
-  brief: { backdrop: true },
-
-  game: {
-    open() {
-      addCovers();
-      Object.assign(battle, { waves: planWaves(), at: -1, met: new Set() });
-      battle.total = battle.left = battle.waves.flat().length;
-      bag = [];
-      startSwap(nextWeapon());          // 첫 무기도 룰렛이 정합니다
-      nextWave();
-    },
-    tick(dt) {
-      if (over) return;
-      if (battle.rest > 0) { battle.rest -= dt; return; }
-      if (battle.clear) { nextWave(); return; }
-      battle.drip -= dt;
-      if (battle.queue.length && enemies.length < RULES.crowd && battle.drip <= 0) {
-        const type = battle.queue.shift();
-        addEnemy(type, freeSpot(ENEMIES[type].radius, 240));
-        battle.drip = battle.rush-- > 0 ? 0.14 : 0.9;
-      }
-      if (battle.queue.length || enemies.length || battle.at >= battle.waves.length - 1) return;
-      battle.clear = true;
-      battle.rest = 0.6;
-      player.hp = Math.min(RULES.hp, player.hp + 1);   // 웨이브를 넘기면 한 칸 회복합니다
-      sound.clear();
-    },
-    dry() { startSwap(nextWeapon()); },
-    killed() { if (--battle.left <= 0 && !over) win(); },
-    fell() { after(1.2, showResult, 'ui'); },
-  },
-
   weapons: {
     open() {
       player.x = world.w * 0.13;
@@ -153,6 +122,51 @@ const ROOMS = {
     tuned(key) {
       const d = ENEMIES[lab.enemy];
       if (key === 'hp') for (const e of enemies) if (e.def === d) e.hp = e.full = d.hp;   // 나와 있는 적에게도 바로 적용합니다
+    },
+  },
+
+  game: {
+    open() {
+      addCovers(RULES.cover);
+      Object.assign(battle, { waves: planWaves(), at: -1, queue: [], rest: 0, clear: false, met: new Set(), fresh: true, plan: planKey(), hp: RULES.hp });
+      battle.total = battle.left = battle.waves.flat().length;
+      bag = [];
+      startSwap(nextWeapon());          // 첫 무기도 룰렛이 정합니다
+    },
+    tick(dt) {
+      if (over || !battle.total) return;
+      if (battle.fresh) {                     // 처음 움직이거나 쏠 때 시작합니다
+        if (!held.size && !stick.on && !trigger.held) return;
+        battle.fresh = false;
+        clock = 0;
+        nextWave();
+      }
+      if (battle.rest > 0) { battle.rest -= dt; return; }
+      if (battle.clear) { nextWave(); return; }
+      battle.drip -= dt;
+      if (battle.queue.length && enemies.length < RULES.crowd && battle.drip <= 0) {
+        const type = battle.queue.shift();
+        addEnemy(type, freeSpot(ENEMIES[type].radius, 240));
+        battle.drip = battle.rush-- > 0 ? 0.14 : 0.9;
+      }
+      if (battle.queue.length || enemies.length || battle.at >= battle.waves.length - 1) return;
+      battle.clear = true;
+      battle.rest = 0.6;
+      player.hp = Math.min(RULES.hp, player.hp + 1);   // 웨이브를 넘기면 한 칸 회복합니다
+      sound.clear();
+    },
+    dry() { startSwap(nextWeapon()); },
+    killed() { if (--battle.left <= 0 && !over) win(); },
+    fell() { after(1.2, showResult, 'ui'); },
+    tuned(key) {                              // 대부분은 싸우는 도중에도 바로 적용되고, 적의 수나 웨이브 수가 바뀌면 판을 새로 짭니다
+      if (key === 'hp') {
+        if (over !== 'lost') player.hp = clamp(player.hp + RULES.hp - battle.hp, 1, RULES.hp);
+        battle.hp = RULES.hp;
+      }
+      if (key === 'coverHp') for (const o of covers) { o.hp *= RULES.coverHp / o.full; o.full = RULES.coverHp; }
+      if (key === 'cover') { covers.length = Math.min(covers.length, RULES.cover); addCovers(RULES.cover - covers.length, 1); }
+      clearTimeout(battle.timer);
+      battle.timer = setTimeout(() => { if (scene === 'game' && !going && planKey() !== battle.plan) restart(); }, 300);   // 막대를 끄는 동안에는 기다립니다
     },
   },
 };

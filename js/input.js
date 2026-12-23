@@ -12,7 +12,7 @@ function release() {
   Object.assign(stick, { on: false, x: 0, y: 0, aim: null });
   thumbs.walk = thumbs.aim = null;
 }
-const fighting = () => !room.backdrop && !paused && !going && $('result').hidden;
+const fighting = () => !paused && !going && $('result').hidden;
 
 /* ───────── 키보드 ───────── */
 // 일시정지 메뉴. 화살표로 오르내립니다.
@@ -38,12 +38,11 @@ addEventListener('keydown', e => {
   const inLab = scene === 'weapons' || scene === 'enemies';
   if (code === 'Escape') {
     if (scene === 'game' && $('result').hidden) setPaused(!paused);
-    else if (scene === 'game') go('brief');
+    else if (scene === 'game' && !$('result').inert) go('game');
   } else if (code === 'KeyM') ACTS.sound();
   else if (code === 'KeyI') ACTS.night();
   else if (code === 'KeyR' && fighting()) dropGun();
   else if (code === 'Enter' && !control) {
-    if (scene === 'brief' && !$('start').disabled) go('game');
     if (!$('result').hidden && !$('result').inert) go('game');
   } else if (inLab && (code === 'KeyQ' || code === 'KeyE')) nextGun(code === 'KeyE' ? 1 : -1);
   else if (inLab && /^Digit\d$/.test(code)) {

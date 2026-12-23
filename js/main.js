@@ -20,7 +20,7 @@ function frame(now) {
   const real = clamp((now - before) / 1000, 0, 0.05);
   before = now;
   runTweens('ui', real);
-  if (!room.backdrop && !paused) for (let rest = real * RULES.pace * slow.k; rest > 1e-6; rest -= 1 / 60) update(Math.min(rest, 1 / 60));
+  if (!paused && !frozenByPanel()) for (let rest = real * RULES.pace * slow.k; rest > 1e-6; rest -= 1 / 60) update(Math.min(rest, 1 / 60));
   draw(real);
   drawIcons();
   drawPlate();
@@ -35,7 +35,7 @@ addEventListener('hashchange', () => { const name = location.hash.slice(1); if (
 const glyphs = WEAPON_IDS.map(id => WEAPONS[id].name).join('');   // 캔버스에 쓰는 글자
 Promise.race([Promise.all([document.fonts.ready, document.fonts.load(`20px ${DISPLAY}`, glyphs)]), wait(1500)]).catch(() => {}).then(() => {
   const asked = location.hash.slice(1);
-  enter(asked !== 'game' && ROOMS[asked] ? asked : 'weapons');
+  enter(ROOMS[asked] ? asked : 'weapons');
   requestAnimationFrame(frame);
   openShutter();
 });
