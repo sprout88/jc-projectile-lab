@@ -47,9 +47,9 @@ const WEAPONS = {
     spreadStill: 0.5, spreadMove: 6, firePace: 0.75, kick: 30,
   }),
   revolver: gun({
-    name: '리볼버', note: '느리지만, 뒤에 선 적까지 꿰뚫습니다.',
-    damage: 40, ammo: 6, fireEvery: 0.6, range: 900, knock: 260, pierce: 1,
-    spreadStill: 0, spreadMove: 9, firePace: 0.55, kick: 130,
+    name: '리볼버', note: '권총과 같지만, 연달아 쏘기는 느립니다.',
+    damage: 20, ammo: 5, fireEvery: 0.55, range: 900, knock: 120,
+    spreadStill: 0.5, spreadMove: 6, firePace: 0.75, kick: 40,
   }),
   machinegun: gun({
     name: '기관총', note: '쏟아붓습니다. 멈춰 서서 쏘면 모입니다.',
