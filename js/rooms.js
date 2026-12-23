@@ -62,7 +62,7 @@ function win() {
 }
 
 /* ───────── 연구실 ───────── */
-const lab = { weapon: 'knife', hand: '', enemy: 'rusher', n: 2, endless: false, moving: false, immortal: true, frozen: false };   // 연구실에서 고른 것들. weapon은 무기 연구실, hand는 적 연구실에서 손에 든 것(처음에는 빈손)입니다
+const lab = { weapon: 'knife', enemy: 'rusher', n: 2, endless: false, moving: false, immortal: true, frozen: false };   // 연구실에서 고른 것들
 
 // 다 쏘면 같은 무기를 잠깐 뒤에 다시 채웁니다.
 function refill() {
@@ -83,6 +83,7 @@ function addDummy(home, born = 0.5) {
 const ROOMS = {
   weapons: {
     open() {
+      lab.weapon ||= 'knife';
       player.x = world.w * 0.13;
       player.angle = 0;
       equip(lab.weapon);
@@ -104,10 +105,10 @@ const ROOMS = {
   enemies: {
     open() {
       player.x = world.w * 0.3;
-      equip(lab.hand);
+      equip(lab.weapon);
       callEnemies();
     },
-    dry: () => lab.hand ? refill() : goBare(),   // 빈손으로 고르면 빼앗은 것을 다 쓰고 다시 빈손이 됩니다
+    dry: () => lab.weapon ? refill() : goBare(),   // 빈손으로 고르면 빼앗은 것을 다 쓰고 다시 빈손이 됩니다
     killed() {
       after(0.9, () => {
         if (enemies.filter(o => o.type === lab.enemy).length < lab.n && enemies.length < 30) addEnemy(lab.enemy, freeSpot(ENEMIES[lab.enemy].radius, 220), { born: 0.4 });
@@ -137,7 +138,7 @@ const ROOMS = {
       Object.assign(battle, { waves: planWaves(), at: -1, rest: 0, clear: false, standing: true, setting: false, met: new Set(), fresh: true, plan: planKey(), hp: RULES.hp });
       battle.total = battle.left = battle.waves.flat().length;
       bag = [];
-      equip('');                              // 빈손으로 시작해, 싸워서 빼앗거나 방에서 집습니다
+      equip(pullWeapon());
       if (battle.total) nextWave();
     },
     tick(dt) {

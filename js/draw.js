@@ -55,9 +55,7 @@ function drawTell(e) {
     ctx.lineTo(e.x + cos * long + sin * half, e.y + sin * long - cos * half);
     ctx.lineTo(e.x + sin * half, e.y - cos * half);
     ctx.fill();
-  } else if (d.attack === 'swing') {          // 주먹이나 몽둥이가 닿을 범위. 막을 수 있는 공격은 회색, 막을 수 없는 공격은 붉은색입니다
-    ctx.fillStyle = COLOR.grey;
-    ctx.globalAlpha = 0.35;
+  } else if (d.attack === 'swing') {          // 주먹이나 몽둥이가 닿을 범위
     ctx.beginPath();
     ctx.moveTo(e.x, e.y);
     ctx.arc(e.x, e.y, (d.radius + d.reach) * p, e.angle - d.sweep * DEG / 2, e.angle + d.sweep * DEG / 2);
@@ -85,8 +83,6 @@ function foePose(e) {
     const jerk = Math.sin(e.t * 15) * 0.6 + Math.sin(e.t * 23 + 1) * 0.4;
     return { angle: e.angle + jerk * 0.24, way: e.angle + Math.sin(e.t * 7) * 0.7, step: e.t * 19, gait: 0.75, turn: Math.sin(e.t * 12 + 2) * 0.55, wind: 0 };
   }
-  if (broken(e)) return { gait: 0, bend: 1, lean: Math.sin(e.t * 5) * 0.6, turn: 1.3, wind: 0 };   // 자세가 무너져 비틀거림
-  if (e.guard > clock) return { gait: e.gait, hands: 0.8, bend: 0.3, turn: 0.9, wind: 0 };   // 팔을 올려 막음
   if (e.def.attack === 'swing' && !FOE_TOOLS[e.type]) {   // 주먹: 당겼다가 쭉 뻗고, 천천히 거둡니다
     return { gait: e.mode ? 0 : e.gait, wind: e.mode === 'coil' ? Ease.cubicOut(e.wind) : 0, toss: e.mode === 'tired' ? Math.min(1, e.clock / e.def.rest * 1.4) : 0, thrust: 0 };
   }
@@ -126,8 +122,6 @@ function gauge(x, y, w, h, now) {
 
 // 지금 클릭하면 붙잡힐 적의 둘레에 두르는 고리
 function drawInReach() {
-  for (const e of enemies) if (e.born >= 1 && e.mode !== 'held' && !lying(e)) drawSway(e, e.def.radius + 7, broken(e) ? COLOR.orange : COLOR.grey);
-  if (!over) drawSway(player, BODY + 7, COLOR.red);
   const e = !battle.standing || scene !== 'game' ? clinchTarget() : null;
   if (!e) return;
   ctx.strokeStyle = COLOR.orange;
