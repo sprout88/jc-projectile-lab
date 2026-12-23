@@ -21,7 +21,7 @@ function sightLine(x, y, angle) {
 }
 const canSee = (a, b) => sightLine(a.x, a.y, Math.atan2(b.y - a.y, b.x - a.x)) >= dist(a, b);
 
-/* 한 발. o는 x, y, angle, range, damage, knock과 있으면 pierce, bounce, blast, stun
+/* 한 발. o는 x, y, angle, range, damage, knock과 있으면 pierce, bounce, blast, stun, by(무기의 id)
    mine이면 내 총이고, 아니면 owner가 쏜 것입니다. 적을 맞혔는지 돌려줍니다. */
 function castRay(o) {
   let { x, y, angle, range, pierce = 0, bounce = 0 } = o, hit = false;
@@ -43,7 +43,7 @@ function castRay(o) {
     if (at === 'enemy' && !o.blast) {
       seen.add(what);
       hit = true;
-      wound(what, o.mine ? o.damage : o.damage * 10, angle, { knock: o.knock, mine: o.mine, stun: o.stun });
+      wound(what, o.mine ? o.damage : o.damage * 10, angle, { knock: o.knock, mine: o.mine, stun: o.stun, by: o.by });
       if (pierce-- > 0) continue;
     }
     if (at === 'player') hurtPlayer(angle, o.damage);

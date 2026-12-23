@@ -90,11 +90,11 @@ function fire() {
   for (let i = 0; i < w.pellets; i++) {       // 여러 발은 부채꼴을 고르게 나눈 칸마다 하나씩 나갑니다
     const angle = player.angle + ((i + Math.random()) / w.pellets * 2 - 1) * half;
     if (w.kind === 'gun') {
-      if (castRay({ ...w, x: player.x, y: player.y, angle, muzzle: BODY * 1.9, mine: true })) tally.hit++;
+      if (castRay({ ...w, by: id, x: player.x, y: player.y, angle, muzzle: BODY * 1.9, mine: true })) tally.hit++;
     } else launch({
       x: player.x + cos * (BODY + w.size * 0.5), y: player.y + sin * (BODY + w.size * 0.5), angle,
       speed: w.bulletSpeed * (w.pellets > 1 ? random(0.88, 1.12) : 1),
-      r: w.size, size: w.size, look: w.look, damage: w.damage, range: w.range, knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown',
+      r: w.size, size: w.size, look: w.look, by: id, damage: w.damage, range: w.range, knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown',
       pierce: w.pierce, bounce: w.bounce, homing: w.homing, blast: w.blast, returns: w.returns,
     });
   }

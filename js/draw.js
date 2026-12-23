@@ -245,6 +245,7 @@ function drawWorld(dt) {
   ctx.fillStyle = COLOR.white;
   ctx.fillRect(0, 0, world.w, world.h);
   drawAim();
+  corpses.forEach(drawCorpse);
   drips.forEach(drawDrip);
   enemies.forEach(drawTell);
   blasts.forEach(drawBlast);                  // 바닥에서 퍼지므로, 적과 탄은 그 위로 그대로 보입니다

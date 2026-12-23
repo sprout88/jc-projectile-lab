@@ -138,13 +138,8 @@ function person(g, s, { fill = pen.ink, hat, tool }) {
   paint(g, HEAD, fill, hat ? 0 : 3.6);        // 표지판처럼 머리가 몸에서 떨어져 보입니다
 }
 
+const FOE_TOOLS = { stabber: 'knife', batter: 'bat', gunner: 'pistol', scatter: 'shotgun', sniper: 'sniper' };   // 적이 손에 든 것. 주먹은 맨손입니다
 const FOE_ART = {
-  rusher: (g, s) => person(g, s, {}),
-  stabber: (g, s) => person(g, s, { tool: 'knife' }),
-  batter: (g, s) => person(g, s, { tool: 'bat' }),
-  gunner: (g, s) => person(g, s, { tool: 'pistol' }),
-  scatter: (g, s) => person(g, s, { tool: 'shotgun' }),
-  sniper: (g, s) => person(g, s, { tool: 'sniper', hat: CAP }),
   dummy(g) {                                  // 무기 연구실의 표적
     paint(g, disc(0, 0, 20));
     paint(g, disc(0, 0, 11), pen.paper, 0);
@@ -154,7 +149,7 @@ const FOE_ART = {
 
 function foeArt(g, type, s) {
   g.save();
-  FOE_ART[type](g, { ...POSE, ...s });
+  if (FOE_ART[type]) FOE_ART[type](g); else person(g, { ...POSE, ...s }, { tool: FOE_TOOLS[type], hat: type === 'sniper' && CAP });
   g.restore();
 }
 

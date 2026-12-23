@@ -21,11 +21,11 @@ function shuffle(list) {
 /* ───────── 색 ─────────
    흑백이 기본이고, 색은 뜻이 있을 때만 씁니다.
    주황은 나(내 몸, 내 탄, 탄약, 고른 것), 빨강은 위험(적의 탄, 공격 예고, 내가 다침, 바닥난 탄약과 체력)입니다. */
-const DAY = {                                 // 흰 종이에 먹. shade는 나오는 중인 적과 엄폐물, grey는 맞은 적입니다
-  ink: '#2e2e2e', white: '#ffffff', shade: '#cfcfcf', grey: '#8c8c8c',
+const DAY = {                                 // 흰 종이에 먹. shade는 나오는 중인 적과 엄폐물, dead는 시체, grey는 맞은 적입니다
+  ink: '#2e2e2e', white: '#ffffff', shade: '#cfcfcf', dead: '#b9b9b9', grey: '#8c8c8c',
 };
 const NIGHT = {                               // 검은 종이에 분필
-  ink: '#efefef', white: '#0b0b0b', shade: '#444444', grey: '#8c8c8c',
+  ink: '#efefef', white: '#0b0b0b', shade: '#444444', dead: '#555555', grey: '#8c8c8c',
 };
 const COLOR = { ...DAY, black: '#0b0b0b', orange: '#ff8c00', red: '#f01414' };   // 싸움터를 그릴 때 쓰는 지금의 색
 const mood = { night: false, goal: 0, k: 0 };   // 뒤집기를 켰는지, 뒤집힌 정도(0~1)

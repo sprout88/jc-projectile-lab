@@ -103,7 +103,7 @@ function touch(b) {
     if (b.blast) { burstBullet(b); return; }
     score(b);
     if (b.thrown) sound.thud(b.look);
-    wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun });
+    wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun, by: b.by, stopped: !b.pierce && !b.back });
     if (b.pierce > 0) { b.pierce--; continue; }
     if (b.back) continue;
     b.dead = true;

@@ -6,7 +6,7 @@ function clearEffects() {
   bits = []; blasts = []; traces = []; drips = [];
 }
 
-// 쓰러지거나, 부서지거나, 다쳤을 때: 반지름 body인 몸이 작은 네모 n개로 갈라져, angle에서 좌우로 wide까지 흩어집니다.
+// 부서지거나 다쳤을 때: 반지름 body인 몸이 작은 네모 n개로 갈라져, angle에서 좌우로 wide까지 흩어집니다.
 function scatter(x, y, body, { n = 10, color = COLOR.ink, angle = 0, wide = TAU / 2 } = {}) {
   if (calm.matches) n = Math.ceil(n / 3);
   for (let i = 0; i < n && bits.length < BIT_LIMIT; i++) {

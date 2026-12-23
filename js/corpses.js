@@ -1,0 +1,106 @@
+// 시체: 쓰러진 적은 맞은 쪽으로 밀려나 바닥에 널브러진 채 남습니다. 무엇에 맞았는지에 따라 자세와 흔적이 다릅니다
+
+/* 누운 몸을 위에서 본 그림입니다. 몸통은 (-10, 0)에서 (8, 0)까지, 머리는 +x 쪽이고, 맞은 방향으로 넘어갑니다.
+     arms, legs   왼쪽과 오른쪽 팔다리의 [팔꿈치, 손], [무릎, 발]
+     head         머리의 자리        slide  밀려나는 거리        spin  밀려나며 도는 각도
+     holes        뚫린 자리들        stuck  몸에 박힌 무기의 자리와 각도 (무기가 거기서 멈췄을 때만) */
+const FALLS = {
+  knife: {                                    // 가슴의 칼을 움켜쥠
+    arms: [[[6, -17], [-3, -7]], [[14, 15], [22, 20]]], legs: [[[-20, -10], [-29, -5]], [[-22, 5], [-32, 9]]],
+    head: [18, 2], slide: 26, spin: 0.2, stuck: { x: 2, y: 0, angle: 2.5 },
+  },
+  spear: {                                    // 몸이 꿰뚫려 곧게 뻗음
+    arms: [[[-1, -13], [-11, -15]], [[-1, 13], [-11, 15]]], legs: [[[-21, -5], [-33, -5]], [[-21, 5], [-33, 6]]],
+    head: [19, 0], slide: 70, spin: 0, holes: [[1, 0, 3.4]], stuck: { x: 0, y: 0, angle: Math.PI },
+  },
+  bow: {                                      // 화살이 꽂힌 채 옆으로 무너짐
+    arms: [[[14, -13], [25, -14]], [[8, 14], [17, 11]]], legs: [[[-19, -11], [-22, -22]], [[-20, -2], [-26, -13]]],
+    head: [18, -3], slide: 36, spin: -0.3, stuck: { x: 1, y: 0, angle: 0.25 },
+  },
+  shuriken: {                                 // 두 손으로 목을 감쌈
+    arms: [[[13, -15], [17, -6]], [[13, 15], [18, 7]]], legs: [[[-18, -10], [-27, -14]], [[-19, 8], [-24, 18]]],
+    head: [19, 0], slide: 16, spin: 0.4, stuck: { x: 4, y: 3, angle: 0.5 },
+  },
+  bat: {                                      // 고개가 꺾이고 몸이 돌아감
+    arms: [[[1, -17], [-9, -22]], [[15, 11], [12, 22]]], legs: [[[-16, -13], [-7, -21]], [[-21, 3], [-27, 14]]],
+    head: [14, -9], slide: 80, spin: 2.2, stuck: { x: -6, y: 30, angle: 0.6 },
+  },
+  pistol: {                                   // 그 자리에서 뒤로 넘어감
+    arms: [[[11, -17], [19, -23]], [[3, 17], [-5, 23]]], legs: [[[-21, -8], [-31, -11]], [[-18, 9], [-28, 4]]],
+    head: [18, 0], slide: 30, spin: 0.15, holes: [[3, 1, 2.2]],
+  },
+  machinegun: {                               // 벌집이 되어 비틀림
+    arms: [[[14, -14], [8, -24]], [[-2, 16], [-12, 12]]], legs: [[[-19, -12], [-30, -8]], [[-17, 10], [-20, 21]]],
+    head: [17, 5], slide: 48, spin: -0.7, holes: [[5, -3, 1.9], [0, 3, 1.9], [-5, -2, 1.9], [-9, 2, 1.9], [2, -5, 1.6]],
+  },
+  shotgun: {                                  // 큰대자로 멀리 날아감
+    arms: [[[14, -16], [23, -24]], [[14, 16], [23, 24]]], legs: [[[-19, -12], [-29, -19]], [[-19, 12], [-29, 19]]],
+    head: [19, 0], slide: 130, spin: 0.3, holes: [[4, -4, 1.7], [5, 3, 1.7], [0, 0, 2.4], [-4, 4, 1.7], [-3, -5, 1.7], [1, 6, 1.5], [-8, 0, 1.7]],
+  },
+  sniper: {                                   // 두 팔이 머리 위로 끌려간 채 길게 미끄러짐
+    arms: [[[17, -13], [30, -11]], [[17, 13], [29, 14]]], legs: [[[-22, -4], [-34, -3]], [[-22, 4], [-33, 7]]],
+    head: [19, 1], slide: 170, spin: 0, holes: [[2, 0, 3]],
+  },
+};
+let corpses = [];
+
+function layCorpse(e, angle, by, stopped) {
+  const fall = FALLS[by] ?? FALLS.shotgun, r = e.def.radius;
+  const far = Math.max(0, Math.min(fall.slide * random(0.8, 1.2), sightLine(e.x, e.y, angle) - r));   // 벽이나 엄폐물 앞에서 멈춥니다
+  const c = {
+    x: e.x, y: e.y, k: r / 20, fall, by, angle: angle + random(-0.2, 0.2), side: Math.random() < 0.5 ? -1 : 1, open: 0, alpha: 1,
+    stuck: stopped && fall.stuck, tool: FOE_TOOLS[e.type], toolAt: [random(-14, 10), random(26, 34) * (Math.random() < 0.5 ? -1 : 1), random(0, TAU)],
+  };
+  corpses.push(c);
+  tween(c, { x: e.x + Math.cos(angle) * far, y: e.y + Math.sin(angle) * far, angle: c.angle + fall.spin * c.side }, 0.25 + far / 400, Ease.expoOut);
+  tween(c, { open: 1 }, 0.22, Ease.cubicOut);
+  const limit = room === ROOMS.game ? 80 : 12;   // 연구실에서는 끝없이 쌓이지 않게, 오래된 것부터 치웁니다
+  const old = corpses.filter(o => !o.leaving);
+  if (old.length > limit) {
+    old[0].leaving = true;
+    tween(old[0], { alpha: 0 }, 0.6, Ease.linear, { done: () => { corpses = corpses.filter(o => o !== old[0]); } });
+  }
+}
+
+function drawCorpse(c) {
+  const { fall } = c, limbs = new Path2D(), body = new Path2D('M-10 0H8'), head = disc(...fall.head, 7.5), grow = mix(0.55, 1, c.open);   // 서 있던 몸이 넘어가며 길어집니다
+  for (const [from, pair] of [[[7, 6], fall.arms], [[-10, 4], fall.legs]]) pair.forEach((points, i) => {
+    limbs.moveTo(from[0], from[1] * (i ? 1 : -1));
+    for (const [x, y] of points) limbs.lineTo(x, y);
+  });
+  ctx.save();
+  ctx.globalAlpha = c.alpha;
+  ctx.translate(c.x, c.y);
+  ctx.rotate(c.angle);
+  ctx.scale(c.k, c.k * c.side);
+  withPen({ ink: COLOR.dead, hot: COLOR.dead }, () => {
+    if (c.tool) {                             // 놓친 무기
+      ctx.save();
+      ctx.translate(c.toolAt[0], c.toolAt[1] * c.open);
+      ctx.rotate(c.toolAt[2]);
+      inHand(ctx, c.tool);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.scale(grow, grow);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [edge, color] of [[2.4, pen.paper], [0, pen.ink]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 6 + edge;
+      ctx.stroke(limbs);
+      ctx.lineWidth = 15 + edge;
+      ctx.stroke(body);
+    }
+    paint(ctx, head, pen.ink, 3.4);
+    for (const [x, y, r] of fall.holes ?? []) paint(ctx, disc(x, y, r), pen.paper, 0);
+    ctx.restore();
+  });
+  if (c.stuck) withPen({ ink: COLOR.grey, hot: COLOR.grey }, () => {   // 박힌 무기는 조금 더 진하게
+    ctx.translate(c.stuck.x, c.stuck.y);
+    ctx.rotate(c.stuck.angle);
+    if (c.by === 'bow') { ctx.translate(-9, 0); paint(ctx, ARROW, pen.ink, 2); }
+    else if (c.by === 'shuriken') paint(ctx, STAR, pen.ink, 2);
+    else { ctx.translate(c.by === 'knife' ? -22 : 0, 0); inHand(ctx, c.by); }
+  });
+  ctx.restore();
+}

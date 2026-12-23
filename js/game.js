@@ -21,6 +21,7 @@ function clearRoom() {
   timeline.ui = timeline.ui.filter(t => t.o !== slow);
   enemies = []; covers = []; bullets = [];
   clearEffects();
+  corpses = [];
   clock = 0;
   slow.k = 1;
   over = '';
@@ -71,7 +72,7 @@ function addEnemy(type, spot, { def = ENEMIES[type], born = 0 } = {}) {
 
 /* ───────── 피해 ───────── */
 // 적이 맞습니다. 체력을 3분의 1 잃을 때마다 잠깐 경직되고, stun이 있으면 그만큼 기절합니다. 어느 쪽이든 하던 일을 멈추고, 붙잡고 있었다면 떨어집니다.
-function wound(e, damage, angle, { knock = 0, mine = true, stun = 0 } = {}) {
+function wound(e, damage, angle, { knock = 0, mine = true, stun = 0, by = '', stopped = false } = {}) {
   if (e.dead || e.born < 1) return;
   e.hp -= damage;
   e.hurt = 1;
@@ -81,7 +82,7 @@ function wound(e, damage, angle, { knock = 0, mine = true, stun = 0 } = {}) {
     e.ky += Math.sin(angle) * knock / weight;
   }
   if (mine) tally.log.push({ t: clock, damage });
-  if (e.hp <= 0) { kill(e); return; }
+  if (e.hp <= 0) { kill(e, angle, by, stopped); return; }
   sound.wound();
   e.poise += damage;
   const flinch = e.poise >= e.full / 3 && e.def.stagger;
@@ -93,12 +94,13 @@ function wound(e, damage, angle, { knock = 0, mine = true, stun = 0 } = {}) {
   e.wind = 0;
 }
 
-function kill(e) {
+// by는 쓰러뜨린 무기, stopped는 날아온 것이 몸에 박혀 멈췄는지입니다. 시체의 모습이 달라집니다(js/corpses.js).
+function kill(e, angle, by, stopped) {
   if (e.dead) return;
   e.dead = true;
   enemies = enemies.filter(other => other !== e);
   sound.kill();
-  scatter(e.x, e.y, e.def.radius);
+  if (e.type === 'dummy') scatter(e.x, e.y, e.def.radius); else layCorpse(e, angle, by, stopped);
   tally.kills++;
   tally.lives.push(clock - e.since);
   room.killed?.(e);

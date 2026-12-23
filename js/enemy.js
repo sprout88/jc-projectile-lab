@@ -110,7 +110,7 @@ function volley(e) {
   const d = e.def, n = d.pellets, gaps = d.fan >= 360 ? n : Math.max(1, n - 1);
   for (let i = 0; i < n; i++) castRay({
     x: e.x, y: e.y, angle: e.angle + (n > 1 ? (i / gaps - 0.5) * d.fan * DEG : 0), muzzle: d.radius * 1.9,
-    range: d.far, damage: d.damage, knock: 60, owner: e, mine: false,
+    range: d.far, damage: d.damage, knock: 60, owner: e, mine: false, by: FOE_TOOLS[e.type],
   });
   e.jolt.v += 170;
   sound.enemyShot(n > 1 || d.damage > 1);
