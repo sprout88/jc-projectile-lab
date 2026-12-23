@@ -115,6 +115,7 @@ const sound = {
   shot(id) { VOICES[id](); },
   thud(id) { THUDS[id]?.(); },
   swing() { VOICES.bat(); },
+  punch() { air(0.1, 900, 0.45, { to: 1300, kind: 'bandpass', rise: 0.03 }); },
   grip() { thump(85, 0.2, 0.7); air(0.16, 600, 0.6, { to: 250 }); },                      // 붙잡힘
   snap() { knock(WOOD, 420, 0.05, 0.5); air(0.05, 2200, 0.4, { kind: 'bandpass' }); thump(90, 0.12, 0.5, 0.05); },   // 목이나 팔이 꺾임
   enemyShot(big) { air(0.025, 4000, 0.3); air(big ? 0.35 : 0.15, 1300, big ? 0.7 : 0.5, { to: 240 }); thump(100, 0.12, 0.4); },

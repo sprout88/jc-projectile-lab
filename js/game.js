@@ -74,7 +74,7 @@ function addEnemy(type, spot, { def = ENEMIES[type], born = 0 } = {}) {
 }
 
 /* ───────── 피해 ───────── */
-// 적이 맞습니다. 체력을 3분의 1 잃을 때마다 잠깐 경직되고, stun이 있으면 그만큼 기절합니다. 어느 쪽이든 하던 일을 멈추고, 붙잡고 있었다면 떨어집니다.
+// 적이 맞습니다. 체력을 3분의 1 잃을 때마다 잠깐 경직되고, stun이 있으면 그만큼 기절합니다. 어느 쪽이든 하던 일을 멈춥니다.
 function wound(e, damage, angle, { knock = 0, mine = true, stun = 0, by = '', stopped = false } = {}) {
   if (e.dead || e.born < 1) return;
   e.hp -= damage;
@@ -94,7 +94,6 @@ function wound(e, damage, angle, { knock = 0, mine = true, stun = 0, by = '', st
   if (flinch) e.poise = 0;
   if (stun > e.stun) Object.assign(e, { daze: stun, dazeAngle: angle });
   e.stun = Math.max(e.stun, stun, flinch ? e.def.stagger : 0);
-  if (e.mode === 'hold') letGo(e);
   e.mode = '';
   e.wind = 0;
 }

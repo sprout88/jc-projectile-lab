@@ -208,7 +208,7 @@ const FACTS = {                               // 여러 슬라이더를 합친 �
     return [
       [ro(w.name), w === BARE ? '붙잡기' : w.damage ? `${Math.ceil(e.hp / (w.damage * (w.pellets ?? 1)))}번` : '못 죽임'],
       ['걸음', e.speed ? `나의 ${+(e.speed / Math.max(1, RULES.speed)).toFixed(1)}배` : '제자리'],
-      e.aim ? ['겨누는 시간', seconds(e.aim)] : ['공격', e.hold ? '붙잡기' : e.charge ? '찌르기' : '휘두르기'],
+      e.aim ? ['겨누는 시간', seconds(e.aim)] : e.windup ? ['준비 시간', seconds(e.windup)] : ['공격', '찌르기'],
     ];
   },
   rule: () => [

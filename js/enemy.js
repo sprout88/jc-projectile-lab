@@ -31,16 +31,11 @@ const ATTACK = {
     return 1;
   },
 
-  charge(e, dt, s) {                          // 움츠렸다가(coil) 곧장 달립니다(dash). 닿으면 붙잡거나(hold) 찌르고, 빗나가면 숨을 고릅니다(tired)
+  charge(e, dt, s) {                          // 움츠렸다가(coil) 곧장 달립니다(dash). 닿으면 찌르고, 빗나가면 숨을 고릅니다(tired)
     const d = e.def;
-    if (e.mode === 'hold') {
-      if ((e.clock -= dt) <= 0) letGo(e);
-      return 0;
-    }
     if (e.mode === 'dash') {
       e.clock -= dt;
       if (s.gap < d.radius + BODY + 7 && Math.abs(s.off) < 1.2) {
-        if (d.hold) { grip(e); return 0; }
         if (hurtPlayer(e.angle, d.damage, 200, FOE_TOOLS[e.type])) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
         e.clock = 0;
       }
@@ -58,15 +53,19 @@ const ATTACK = {
     return s.gap < d.radius + BODY + 30 ? 0 : 1;
   },
 
-  swing(e, dt, s) {                           // 몽둥이를 뒤로 뺐다가 휘두릅니다
+  swing(e, dt, s) {                           // 주먹이나 몽둥이를 뒤로 당겼다가 때립니다
     const reach = e.def.radius + BODY + e.def.reach - 18;
     if (resting(e, dt)) return 0;
     if (e.mode === 'coil') {
-      e.wind += dt / 0.5;
+      e.wind += dt / e.def.windup;
       if (e.wind < 1) return 0.25;
       rest(e);
-      sound.swing();
-      if (s.gap < reach + 12 && Math.abs(s.off) < SWEEP && s.clear) hurtPlayer(e.angle, e.def.damage, 700, FOE_TOOLS[e.type]);
+      if (FOE_TOOLS[e.type]) sound.swing(); else {   // 주먹은 한 걸음 내디디며 뻗습니다
+        sound.punch();
+        e.kx += Math.cos(e.angle) * 150;
+        e.ky += Math.sin(e.angle) * 150;
+      }
+      if (s.gap < reach + 12 && Math.abs(s.off) < e.def.sweep * DEG / 2 && s.clear) hurtPlayer(e.angle, e.def.damage, e.def.push, FOE_TOOLS[e.type] ?? 'bat');
       return 0;
     }
     e.wait -= dt;
@@ -75,34 +74,12 @@ const ATTACK = {
   },
 };
 const LOCK = 0.68;                            // 총을 겨누다가 방향을 굳히는 때(조준 시간의 비율)
-const SWEEP = 1;                              // 적의 몽둥이가 좌우로 닿는 각도(라디안)
 
 function rest(e) { Object.assign(e, { mode: 'tired', clock: e.def.rest, wind: 0 }); }
 function resting(e, dt) {
   if (e.mode !== 'tired') return false;
   if ((e.clock -= dt) <= 0) Object.assign(e, { mode: '', wait: e.def.fireEvery * random(0.6, 1) });
   return true;
-}
-
-/* ───────── 붙잡기 ───────── */
-const holders = () => enemies.filter(e => e.mode === 'hold');
-function grip(e) {
-  let side = Math.atan2(e.y - player.y, e.x - player.x);
-  for (const o of holders()) if (Math.abs(wrap(side - o.side2)) < 1.3) side = o.side2 + (wrap(side - o.side2) < 0 ? -1.3 : 1.3);   // 이미 매달린 적의 옆자리를 잡습니다
-  Object.assign(e, { mode: 'hold', clock: e.def.hold, side2: side, wind: 0 });
-  sound.grip();
-}
-function cling(e) {                           // 플레이어에게 매달려 끌려다닙니다
-  const far = e.def.radius + BODY - 8;
-  e.x = player.x + Math.cos(e.side2) * far;
-  e.y = player.y + Math.sin(e.side2) * far;
-  e.angle = e.side2 + Math.PI;
-  e.vx = e.vy = e.kx = e.ky = 0;
-}
-function letGo(e) {
-  rest(e);
-  e.kx = Math.cos(e.side2) * 320;
-  e.ky = Math.sin(e.side2) * 320;
 }
 
 // 총을 쏩니다. 여러 발이면 fan도의 부채꼴에 고르게 나눕니다.
@@ -122,10 +99,10 @@ function act(e, dt) {
   s.off = wrap(s.toward - e.angle);
   // 아군이 사선을 막고 있으면 쏘지 않고 옆으로 비켜섭니다
   s.clear = d.attack === 'none' || canSee(e, player);
-  s.blocked = d.attack === 'shoot' && RULES.friendly && d.move !== 'still'   // 붙잡고 매달린 적은 신경 쓰지 않고 쏩니다
-    && enemies.some(o => o !== e && o.born >= 1 && o.mode !== 'hold' && dist(o, e) < gap && offLine(o, e, player) < o.def.radius + 4);
+  s.blocked = d.attack === 'shoot' && RULES.friendly && d.move !== 'still'
+    && enemies.some(o => o !== e && o.born >= 1 && dist(o, e) < gap && offLine(o, e, player) < o.def.radius + 4);
 
-  const locked = e.mode === 'dash' || e.mode === 'hold' || e.mode === 'tired' || (e.mode === 'coil' && e.wind > 0.55) || (e.mode === 'aim' && e.wind > LOCK);
+  const locked = e.mode === 'dash' || e.mode === 'tired' || (e.mode === 'coil' && e.wind > 0.55) || (e.mode === 'aim' && e.wind > LOCK);
   if (!locked) e.angle += clamp(s.off, -d.turn * dt, d.turn * dt);
 
   const pace = ATTACK[d.attack](e, dt, s);
@@ -169,10 +146,6 @@ function moveEnemy(e, dt) {
     }
   } else if (!over && !room.frozen?.()) act(e, dt);
   else e.vx = e.vy = 0;
-  if (e.mode === 'hold') {
-    if (over) letGo(e);
-    else { cling(e); stride(e, dt); return; }
-  }
   stride(e, dt);
   e.kx *= Math.exp(-8 * dt);
   e.ky *= Math.exp(-8 * dt);

@@ -7,8 +7,8 @@
    그 밖의 값은 아래 ENEMY_KNOBS에 하나씩 설명이 있습니다. 적은 값만 그 적의 슬라이더로 나옵니다. */
 const ENEMIES = {
   rusher: {
-    name: '주먹', note: '멀리서 곧장 달려와 붙잡고 매달립니다. 때리면 떨어집니다.', move: 'chase', attack: 'charge', from: 0,
-    count: 10, hp: 10, speed: 125, radius: 23, turn: 5, stagger: 0.5, fireEvery: 0.8, charge: 360, dash: 430, rest: 0.9, hold: 3,
+    name: '주먹', note: '걸어와서 주먹을 뒤로 당겼다가 내지릅니다.', move: 'chase', attack: 'swing', from: 0,
+    count: 10, hp: 10, speed: 150, radius: 23, turn: 5, stagger: 0.5, damage: 1, fireEvery: 0.4, windup: 0.45, reach: 28, sweep: 40, push: 240, rest: 0.6,
   },
   stabber: {
     name: '칼잡이', note: '식칼을 내밀고 돌진합니다. 찔리면 피가 나 느려집니다.', move: 'chase', attack: 'charge', from: 0.2,
@@ -16,7 +16,7 @@ const ENEMIES = {
   },
   batter: {
     name: '몽둥이', note: '덩치가 커서 약한 무기는 두 번 버팁니다. 맞으면 멀리 밀려납니다.', move: 'chase', attack: 'swing', from: 0.2,
-    count: 5, hp: 20, speed: 130, radius: 23, turn: 4, stagger: 0.4, damage: 1, fireEvery: 0.5, reach: 46, rest: 0.8,
+    count: 5, hp: 20, speed: 130, radius: 23, turn: 4, stagger: 0.4, damage: 1, fireEvery: 0.5, windup: 0.5, reach: 46, sweep: 115, push: 700, rest: 0.8,
   },
   gunner: {
     name: '총잡이', note: '붉은 선이 굵어지면 곧 쏩니다. 옆으로 움직이세요.', move: 'keep', attack: 'shoot', from: 0,
@@ -57,9 +57,11 @@ const ENEMY_KNOBS = [
     { key: 'far', label: '사거리', min: 100, max: 1600, step: 10, tip: '총알이 닿는 거리입니다. 총알은 쏘는 즉시 맞습니다.' },
     { key: 'charge', label: '돌진 시작 거리', min: 80, max: 700, step: 10, tip: '이 거리 안에서 앞이 트이면 곧장 달려듭니다.' },
     { key: 'dash', label: '돌진 속도', min: 150, max: 1000, step: 10, tip: '달려드는 속도입니다. 플레이어는 280으로 걷습니다.' },
-    { key: 'reach', label: '닿는 거리', min: 15, max: 150, step: 1, tip: '몽둥이가 닿는 거리입니다.' },
+    { key: 'reach', label: '닿는 거리', min: 15, max: 150, step: 1, tip: '주먹이나 몽둥이가 닿는 거리입니다.' },
+    { key: 'windup', label: '준비 시간 (초)', min: 0.1, max: 2, step: 0.05, tip: '때리기 전에 뒤로 당기는 시간입니다. 이때 피하거나 먼저 붙잡으세요.' },
+    { key: 'sweep', label: '때리는 폭 (도)', min: 10, max: 360, step: 5, tip: '앞쪽으로 이 각도 안에 있으면 맞습니다.' },
+    { key: 'push', label: '밀어내기', min: 0, max: 1200, step: 20, tip: '맞은 내가 밀려나는 세기입니다.' },
     { key: 'rest', label: '빗나간 뒤 빈틈 (초)', min: 0, max: 3, step: 0.05, tip: '공격이 끝난 뒤 숨을 고르는 시간입니다. 이때가 기회입니다.' },
-    { key: 'hold', label: '붙잡는 시간 (초)', min: 0.5, max: 10, step: 0.5, tip: '매달려 있는 동안 내가 느려집니다. 경직시키거나 쓰러뜨리면 떨어집니다.' },
     { key: 'bleed', label: '출혈 시간 (초)', min: 0, max: 10, step: 0.5, tip: '찔린 뒤 이만큼 이동 속도가 느려집니다.' },
   ] },
 ];

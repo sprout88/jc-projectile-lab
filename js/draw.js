@@ -55,10 +55,10 @@ function drawTell(e) {
     ctx.lineTo(e.x + cos * long + sin * half, e.y + sin * long - cos * half);
     ctx.lineTo(e.x + sin * half, e.y - cos * half);
     ctx.fill();
-  } else if (d.attack === 'swing') {          // 몽둥이가 닿을 범위
+  } else if (d.attack === 'swing') {          // 주먹이나 몽둥이가 닿을 범위
     ctx.beginPath();
     ctx.moveTo(e.x, e.y);
-    ctx.arc(e.x, e.y, (d.radius + d.reach) * p, e.angle - SWEEP, e.angle + SWEEP);
+    ctx.arc(e.x, e.y, (d.radius + d.reach) * p, e.angle - d.sweep * DEG / 2, e.angle + d.sweep * DEG / 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -82,12 +82,14 @@ function foePose(e) {
     const jerk = Math.sin(e.t * 15) * 0.6 + Math.sin(e.t * 23 + 1) * 0.4;
     return { angle: e.angle + jerk * 0.24, way: e.angle + Math.sin(e.t * 7) * 0.7, step: e.t * 19, gait: 0.75, turn: Math.sin(e.t * 12 + 2) * 0.55, wind: 0 };
   }
+  if (e.def.attack === 'swing' && !FOE_TOOLS[e.type]) {   // 주먹: 당겼다가 쭉 뻗고, 천천히 거둡니다
+    return { gait: e.mode ? 0 : e.gait, wind: e.mode === 'coil' ? Ease.cubicOut(e.wind) : 0, toss: e.mode === 'tired' ? Math.min(1, e.clock / e.def.rest * 1.4) : 0, thrust: 0 };
+  }
   if (e.def.attack === 'swing') {
     const past = e.def.rest - e.clock;        // 뒤로 뺐던 몽둥이가 순식간에 반대쪽까지 돌고, 천천히 돌아옵니다
     return { turn: e.mode === 'coil' ? -1.5 * e.wind : e.mode === 'tired' ? (past < 0.1 ? mix(-1.5, 1.3, past / 0.1) : 1.3 * e.clock / e.def.rest) : 0, wind: 0 };
   }
-  if (e.mode === 'hold') return { hands: 1, gait: 0 };
-  if (e.mode === 'dash') return e.def.hold ? { punch: 1 } : { thrust: 9 };
+  if (e.mode === 'dash') return { thrust: 9 };
   return {};
 }
 

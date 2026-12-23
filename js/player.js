@@ -23,7 +23,7 @@ function movePlayer(dt) {
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   player.bleed = Math.max(0, player.bleed - dt);
   if (player.bleed && (player.drip = (player.drip ?? 0) - dt) <= 0) { player.drip = 0.18; dripAt(player.x, player.y); }
-  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? 0.5 : 1) * RULES.gripped ** holders().length;
+  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? 0.5 : 1);
   player.vx = mix(player.vx, dx * speed, easeTo(dt, 22));   // 짧게 가속하고 미끄러지듯 멈춥니다
   player.vy = mix(player.vy, dy * speed, easeTo(dt, 22));
   stride(player, dt);
@@ -32,7 +32,7 @@ function movePlayer(dt) {
   player.x += (player.vx + player.kx) * dt;
   player.y += (player.vy + player.ky) * dt;
   for (let i = 0; i < 3; i++) {
-    for (const o of [...enemies.filter(e => e.born >= 1 && e.mode !== 'hold' && e.mode !== 'held'), ...covers]) {   // 적의 몸과 엄폐물은 뚫고 지나갈 수 없습니다
+    for (const o of [...enemies.filter(e => e.born >= 1 && e.mode !== 'held'), ...covers]) {   // 적의 몸과 엄폐물은 뚫고 지나갈 수 없습니다
       const need = BODY + (o.def ? o.def.radius : COVER_RADIUS), gap = dist(player, o) || 1;
       if (gap >= need) continue;
       player.x += (player.x - o.x) / gap * (need - gap);

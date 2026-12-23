@@ -51,7 +51,7 @@ const BIRTH = 1;                              // 적이 나타나는 데 걸리�
 const RULES = {
   hp: 6, speed: 280,                          // 플레이어의 체력(버티는 칸 수)과 이동 속도
   mercy: 0,                                   // 맞은 뒤 잠깐 무적인 시간. 0이면 한꺼번에 여러 번 다칩니다
-  gripped: 0.5, bleeding: 0.65,               // 매달린 적 하나마다, 피가 나는 동안 걸음에 곱하는 배율
+  bleeding: 0.65,                             // 피가 나는 동안 걸음에 곱하는 배율
   waves: 5,                                   // 적을 몇 번에 나누어 내보낼지
   cover: 0, coverHp: 60,                      // 엄폐물의 수와 체력. 지금은 쓰지 않습니다. 판마다 무작위 자리에 놓입니다
   reach: 40, shield: 1.5,                     // 몸에서 이만큼 떨어진 적까지 붙잡고, 이만큼 오래 방패로 쓸 수 있습니다
@@ -65,7 +65,6 @@ const RULE_KNOBS = [
     { key: 'hp', label: '체력', min: 1, max: 20, step: 1, tip: '몇 칸까지 버티는지입니다. 연구실에도 적용됩니다.' },
     { key: 'speed', label: '이동 속도', min: 0, max: 600, step: 10, tip: '걷는 속도입니다. 연구실에도 적용됩니다.' },
     { key: 'mercy', label: '맞은 뒤 무적 시간 (초)', min: 0, max: 3, step: 0.1, tip: '한 번 맞은 뒤 이 시간 동안은 다시 맞지 않습니다. 0이면 한꺼번에 여러 번 맞습니다.' },
-    { key: 'gripped', label: '붙잡혔을 때 속도 (배)', min: 0.1, max: 1, step: 0.05, tip: '매달린 적이 둘이면 두 번 곱해집니다.' },
     { key: 'bleeding', label: '출혈 중 속도 (배)', min: 0.1, max: 1, step: 0.05, tip: '칼에 찔려 피가 나는 동안의 이동 속도입니다.' },
   ] },
   { title: '판', knobs: [

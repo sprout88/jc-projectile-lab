@@ -93,7 +93,7 @@ const WEAPON_KNOBS = [
     { key: 'kick', label: '반동', min: 0, max: 600, step: 10, tip: '쏠 때 내가 뒤로 밀리는 세기입니다.' },
   ] },
   { title: '특수', knobs: [
-    { key: 'stun', label: '기절 시간 (초)', min: 0, max: 5, step: 0.1, tip: '맞은 적이 이만큼 아무것도 못 합니다. 붙잡고 있던 적도 떨어집니다.' },
+    { key: 'stun', label: '기절 시간 (초)', min: 0, max: 5, step: 0.1, tip: '맞은 적이 이만큼 아무것도 못 합니다.' },
     { key: 'pierce', label: '관통', min: 0, max: 20, step: 1, tip: '적을 이만큼 뚫고 지나갑니다.' },
     { key: 'bounce', label: '튕김', min: 0, max: 10, step: 1, tip: '벽이나 엄폐물에 이만큼 튕깁니다.' },
     { key: 'homing', label: '유도 (도/초)', min: 0, max: 720, step: 10, tip: '가까운 적 쪽으로 1초에 이만큼 방향을 틉니다.' },
