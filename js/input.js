@@ -8,6 +8,7 @@ const thumbs = { walk: null, aim: null };     // 터치: 왼쪽 절반에 댄 �
 
 function release() {
   held.clear();
+  player.draw = 0;                            // 당기던 것은 쏘지 않고 거둡니다
   trigger.held = trigger.tap = false;
   Object.assign(stick, { on: false, x: 0, y: 0, aim: null });
   thumbs.walk = thumbs.aim = null;

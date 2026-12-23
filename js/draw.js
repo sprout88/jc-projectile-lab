@@ -115,14 +115,15 @@ function drawPlayer() {
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
-  heroArt(ctx, player.swap || player.toss ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss) });
+  heroArt(ctx, player.swap || player.toss ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, thrust: player.gun === 'spear' ? -12 * player.draw : 5 * player.draw });
   ctx.restore();
-  if (!player.load) return;
-  ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우는 동안: 차오르는 고리
+  const ring = player.load ? 1 - player.load / 0.7 : player.draw;
+  if (!ring) return;
+  ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우거나, 활과 창을 당기는 동안: 차오르는 고리
   ctx.lineWidth = 3;
   ctx.lineCap = 'butt';
   ctx.beginPath();
-  ctx.arc(player.x, player.y, BODY + 11, -TAU / 4, -TAU / 4 + TAU * (1 - player.load / 0.7));
+  ctx.arc(player.x, player.y, BODY + 11, -TAU / 4, -TAU / 4 + TAU * ring);
   ctx.stroke();
 }
 

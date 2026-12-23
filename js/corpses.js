@@ -9,9 +9,9 @@ const FALLS = {
     arms: [[[6, -17], [-3, -7]], [[14, 15], [22, 20]]], legs: [[[-20, -10], [-29, -5]], [[-22, 5], [-32, 9]]],
     head: [18, 2], slide: 26, spin: 0.2, stuck: { x: 2, y: 0, angle: 2.5 },
   },
-  spear: {                                    // 몸이 꿰뚫려 곧게 뻗음
+  spear: {                                    // 창이 박힌 채 곧게 뻗음
     arms: [[[-1, -13], [-11, -15]], [[-1, 13], [-11, 15]]], legs: [[[-21, -5], [-33, -5]], [[-21, 5], [-33, 6]]],
-    head: [19, 0], slide: 70, spin: 0, holes: [[1, 0, 3.4]], stuck: { x: 0, y: 0, angle: Math.PI },
+    head: [19, 0], slide: 70, spin: 0, holes: [[1, 0, 3.4]], stuck: { x: 6, y: 0, angle: 0.3 },
   },
   bow: {                                      // 화살이 꽂힌 채 옆으로 무너짐
     arms: [[[14, -13], [25, -14]], [[8, 14], [17, 11]]], legs: [[[-19, -11], [-22, -22]], [[-20, -2], [-26, -13]]],
@@ -100,7 +100,7 @@ function drawCorpse(c) {
     ctx.rotate(c.stuck.angle);
     if (c.by === 'bow') { ctx.translate(-9, 0); paint(ctx, ARROW, pen.ink, 2); }
     else if (c.by === 'shuriken') paint(ctx, STAR, pen.ink, 2);
-    else { ctx.translate(c.by === 'knife' ? -22 : 0, 0); inHand(ctx, c.by); }
+    else { ctx.translate({ knife: -22, spear: -40 }[c.by] ?? 0, 0); inHand(ctx, c.by); }
   });
   ctx.restore();
 }

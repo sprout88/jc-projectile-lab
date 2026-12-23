@@ -199,9 +199,9 @@ const ro = word => { const end = (word.charCodeAt(word.length - 1) - 0xac00) % 2
 const seconds = v => `${+v.toFixed(v < 1 ? 2 : 1)}초`;
 const FACTS = {                               // 여러 슬라이더를 합친 결과 세 가지
   weapon: w => [
-    ['초당 위력', Math.round(w.damage * (w.pellets ?? 1) / w.fireEvery)],
+    ['초당 위력', Math.round(w.damage * (w.pellets ?? 1) / (w.fireEvery + (w.draw ?? 0)))],
     ['다 쓸 때까지', w.damage * (w.pellets ?? 1) * w.ammo],
-    w.stun ? ['기절', seconds(w.stun)] : ['다 쓰는 시간', seconds(w.ammo * w.fireEvery)],
+    w.stun ? ['기절', seconds(w.stun)] : ['다 쓰는 시간', seconds(w.ammo * (w.fireEvery + (w.draw ?? 0)))],
   ],
   enemy: e => {
     const w = WEAPONS[lab.weapon];

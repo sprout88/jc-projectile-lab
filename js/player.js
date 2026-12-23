@@ -76,11 +76,28 @@ function shootPlayer(dt) {
     player.ammo = WEAPONS[player.gun].ammo;
     sound.ready();
   }
-  while (player.wait <= 0 && firing()) fire();
+  if (WEAPONS[player.gun].draw) drawBack(dt);
+  else while (player.wait <= 0 && firing()) fire();
   player.wait = Math.max(0, player.wait);
 }
 
-function fire() {
+// 활과 창: 누르고 있는 동안 당기고, 떼면 나갑니다. 톡 누르기만 하면 그냥 거둡니다.
+const DRAW_LEAST = 0.35;                      // 이만큼은 당겨야 나갑니다
+function drawBack(dt) {
+  trigger.tap = false;
+  if (firing()) {
+    if (player.wait > 0 || player.draw >= 1) return;
+    player.draw = Math.min(1, player.draw + dt / WEAPONS[player.gun].draw);
+    if (player.draw >= 1) sound.drawn();
+    return;
+  }
+  const pull = player.draw;
+  player.draw = 0;
+  if (pull >= DRAW_LEAST && !trigger.held && !over && !player.swap && !player.load) fire((pull - DRAW_LEAST) / (1 - DRAW_LEAST));
+}
+
+// pull은 당긴 정도(0~1)입니다. 당기지 않는 무기는 언제나 1입니다.
+function fire(pull = 1) {
   const id = player.gun, w = WEAPONS[id], half = spread(), cos = Math.cos(player.angle), sin = Math.sin(player.angle);
   trigger.tap = false;
   player.wait += w.fireEvery;
@@ -93,8 +110,8 @@ function fire() {
       if (castRay({ ...w, by: id, x: player.x, y: player.y, angle, muzzle: BODY * 1.9, mine: true })) tally.hit++;
     } else launch({
       x: player.x + cos * (BODY + w.size * 0.5), y: player.y + sin * (BODY + w.size * 0.5), angle,
-      speed: w.bulletSpeed * (w.pellets > 1 ? random(0.88, 1.12) : 1),
-      r: w.size, size: w.size, look: w.look, by: id, damage: w.damage, range: w.range, knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown',
+      speed: w.bulletSpeed * mix(0.6, 1, pull) * (w.pellets > 1 ? random(0.88, 1.12) : 1),
+      r: w.size, size: w.size, look: w.look, by: id, damage: w.damage, range: w.range * mix(0.4, 1, pull), knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown',
       pierce: w.pierce, bounce: w.bounce, homing: w.homing, blast: w.blast, returns: w.returns,
     });
   }
@@ -111,12 +128,14 @@ function equip(id) {
   player.ammo = WEAPONS[id].ammo;
   player.load = 0;
   player.wait = 0;
+  player.draw = 0;
 }
 
 // 룰렛을 돌려 to에서 멈춥니다. 도는 동안에는 쏠 수 없습니다.
 function startSwap(to) {
   const others = shuffle(WEAPON_IDS.filter(id => id !== to && id !== player.gun));
   player.ammo = 0;
+  player.draw = 0;
   player.swap = { t: 0, time: Math.max(0.05, RULES.swap), to, reel: [player.gun, ...others.slice(0, 3), to], tick: 0 };
 }
 const reelAt = s => Ease.cubicOut(clamp(s.t / s.time, 0, 1)) * (s.reel.length - 1);   // 처음에 빠르고 끝에서 느려집니다

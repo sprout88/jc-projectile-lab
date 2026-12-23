@@ -16,13 +16,13 @@ const WEAPONS = {
     spreadStill: 0, spreadMove: 4, firePace: 0.9,
   }),
   spear: thrown({
-    name: '창', note: '늘어선 적을 모두 꿰뚫습니다.', look: 'spear',
-    damage: 100, ammo: 1, fireEvery: 0.6, bulletSpeed: 1150, size: 7, range: 340, knock: 220, pierce: 10,
+    name: '창', note: '꾹 눌러 힘을 모았다가, 떼면 던집니다.', look: 'spear',
+    damage: 100, ammo: 1, fireEvery: 0.3, bulletSpeed: 1150, size: 7, range: 340, knock: 220, draw: 0.5,
     spreadStill: 0, spreadMove: 5, firePace: 0.7,
   }),
   bow: shot({
-    name: '활', note: '조용하고 묵직합니다. 날아가는 시간을 재고 쏘세요.', look: 'arrow',
-    damage: 16, ammo: 4, fireEvery: 0.7, bulletSpeed: 900, size: 5, range: 900, knock: 130,
+    name: '활', note: '꾹 눌러 당겼다가, 떼면 쏩니다. 던지는 무기보다 멀리 갑니다.', look: 'arrow',
+    damage: 16, ammo: 4, fireEvery: 0.25, draw: 0.55, bulletSpeed: 900, size: 5, range: 900, knock: 130,
     spreadStill: 0, spreadMove: 6, firePace: 0.6,
   }),
   shuriken: thrown({
@@ -68,6 +68,7 @@ const WEAPON_KNOBS = [
     { key: 'damage', label: '위력', min: 0, max: 100, step: 1, tip: '한 번 맞을 때 깎이는 체력입니다. 적은 대부분 체력이 10이라, 10이면 한 번에 쓰러집니다.' },
     { key: 'ammo', label: '탄약, 개수', min: 1, max: 200, step: 1, tip: '다 쓰면 본 게임에서는 다른 무기로 바뀝니다.' },
     { key: 'fireEvery', label: '공격 간격 (초)', min: 0.03, max: 1.5, step: 0.005, tip: '한 번 공격한 뒤 다음 공격까지 기다리는 시간입니다.' },
+    { key: 'draw', label: '당기는 시간 (초)', min: 0.1, max: 2, step: 0.05, tip: '꾹 눌러 끝까지 당기는 데 걸리는 시간입니다. 덜 당기고 떼면 짧고 느리게 날아갑니다.' },
     { key: 'pellets', label: '한 번에 나가는 수', min: 1, max: 16, step: 1, tip: '방아쇠 한 번에 탄이 이만큼 나갑니다. 탄약은 하나만 줄어듭니다.' },
   ] },
   { title: '날아가기', knobs: [
