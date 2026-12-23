@@ -11,6 +11,7 @@ const player = {
   bleed: 0, toss: 0, draw: 0,                 // 피가 멎기까지 남은 시간, 방금 던진 팔을 뻗은 정도(0~1), 활을 당긴 정도(0~1)
   swing: 0,                                   // 몽둥이를 휘두르기 시작한 지 지난 시간. 0이면 휘두르지 않습니다
   act: {},                                    // 제압 동작이 끝나고 풀리는 중인 자세 (js/moves.js)
+  hold: null,                                 // 끌고 있는 적 (js/hands.js)
   box: null, combo: null, slip: 0, lean: 1,   // 뻗는 중인 주먹, 이어질 다음 주먹, 숙여 피하는 남은 시간과 기울인 쪽 (js/boxing.js)
   roll: 0, rollTo: 0, winded: 0,              // 구르는 진행(0이면 구르지 않음, 1이면 끝), 구르는 방향, 다시 구르기까지 남은 시간
   born: 1, jolt: spring(),                    // 나타난 정도(0~1), 총이 뒤로 밀린 거리
@@ -35,7 +36,7 @@ function clearRoom() {
   Object.assign(tally, { time: 0, fired: 0, hit: 0, kills: 0, guns: 0, hurt: 0, log: [], lives: [] });
   Object.assign(player, {
     x: world.w / 2, y: world.h / 2, vx: 0, vy: 0, kx: 0, ky: 0, hp: RULES.hp, mercy: 0,
-    wait: 0, loose: 0, grab: null, load: 0, born: 0, bleed: 0, toss: 0, draw: 0, swing: 0, roll: 0, winded: 0, box: null, combo: null, slip: 0, act: { ...MY_POSE },
+    wait: 0, loose: 0, grab: null, load: 0, born: 0, bleed: 0, toss: 0, draw: 0, swing: 0, roll: 0, winded: 0, box: null, combo: null, hold: null, slip: 0, act: { ...MY_POSE },
   });
   tween(player, { born: 1 }, 0.4, Ease.cubicOut, { delay: 0.2 });
 }

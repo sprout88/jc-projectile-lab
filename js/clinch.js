@@ -12,11 +12,12 @@ function closeKind() {
 // 지금 클릭하면 붙잡힐 적. 겨눈 쪽으로 팔이 닿는 적 가운데 가장 가까운 하나입니다.
 function clinchTarget() {
   const kind = closeKind();
-  if (!kind || over || player.grab || player.swing || player.roll || player.box || player.load || player.born < 1 || (kind !== 'bare' && player.ammo <= 0)) return null;
+  if (!kind || over || player.grab || player.swing || player.roll || player.box || player.hold || player.load || player.born < 1 || (kind !== 'bare' && player.ammo <= 0)) return null;
   let best = null, least = RULES.reach + BODY + 30;
   for (const e of enemies) {
-    const gap = dist(e, player) - e.def.radius;
+    let gap = dist(e, player) - e.def.radius;
     if (gap > RULES.reach + BODY + (e.mode === 'dash' ? 30 : 0)) continue;   // 달려드는 적은 조금 먼저 손을 뻗어도 잡힙니다
+    if (handsOn()) gap += lying(e) ? 40 : attacking(e) ? -30 : 0;   // 서서 덤비는 적부터 잡습니다
     if (e.born < 1 || e.type === 'dummy' || gap >= least) continue;
     if (Math.abs(wrap(Math.atan2(e.y - player.y, e.x - player.x) - player.angle)) > 1.1 || !canSee(player, e)) continue;
     least = gap;

@@ -31,12 +31,13 @@ function runPunch(dt) {
     if (alive && dist(e, player) < e.def.radius + BODY + 26 && canSee(player, e)) {
       sound.thud(p.down ? 'slam' : 'fist');
       wound(e, 0, at, { knock: p.knock, stun: p.down ? p.stun : 0 });
+      e.rocked = clock + 0.7;
       if (!p.down) {                          // 휘청일 뿐, 아직 서 있습니다
         e.stun = Math.max(e.stun, p.stun);
         Object.assign(e, { mode: '', wind: 0 });
       }
       player.combo = { e, n: (n + 1) % PUNCHES.length, until: clock + COMBO };
-      if (trigger.held && !p.down) { player.box = null; clinch(e); return; }   // 누르고 있으면 그대로 붙잡습니다
+      if (trigger.held && !p.down && !handsOn()) { player.box = null; clinch(e); return; }   // 누르고 있으면 그대로 붙잡습니다
     }
   }
   if (t >= 1) player.box = null;
@@ -59,6 +60,7 @@ function runSlip(dt) {
   Object.assign(player.act, { bend: 0.9 * Math.max(0, k), lean: player.lean * Math.max(0, k) });
 }
 function slipped(e) {                         // 적 e의 공격이 닿는 순간, 피했는지
+  if (shielded(e)) return true;
   if (!player.slip) return false;
   e.open = clock + SLIP.open;
   return true;
