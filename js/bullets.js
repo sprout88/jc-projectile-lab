@@ -1,4 +1,4 @@
-// 화살과 표창처럼 눈에 보이게 날아가는 것: 날아가고, 튕기고, 꿰뚫고, 따라가고, 터집니다. 내가 쏜 것뿐입니다. 총은 js/rays.js에 있습니다
+// 화살과 던진 무기처럼 눈에 보이게 날아가는 것: 날아가고, 튕기고, 꿰뚫고, 따라가고, 터집니다. 내가 쏜 것뿐입니다. 총은 js/rays.js에 있습니다
 
 const BULLET_LIMIT = 1500;                    // 슬라이더를 끝까지 올려도 멈추지 않게, 넘치면 가장 오래된 것부터 지웁니다
 function launch(o) {
@@ -69,6 +69,7 @@ function strike(b, nx, ny) {
   }
   if (b.returns) { b.back = true; b.hit.clear(); sound.ping(); return; }
   if (b.blast) { burstBullet(b); return; }
+  if (b.thrown) sound.thud(b.look);
   b.dead = true;
 }
 
@@ -91,7 +92,7 @@ function touch(b) {
     const a = Math.atan2(b.y - cover.y, b.x - cover.x), far = COVER_RADIUS + b.r + 0.5;
     b.x = cover.x + Math.cos(a) * far;
     b.y = cover.y + Math.sin(a) * far;
-    if (!b.blast) hitCover(cover, b.damage);
+    if (!b.blast) hitCover(cover, b.thrown ? Math.min(20, b.damage) : b.damage);
     strike(b, Math.cos(a), Math.sin(a));
     return;
   }
@@ -101,6 +102,7 @@ function touch(b) {
     b.hit.add(e);
     if (b.blast) { burstBullet(b); return; }
     score(b);
+    if (b.thrown) sound.thud(b.look);
     wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun });
     if (b.pierce > 0) { b.pierce--; continue; }
     if (b.back) continue;

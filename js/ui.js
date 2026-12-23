@@ -104,7 +104,7 @@ function hud() {
     withPen({ ink: DAY.white, paper: DAY.ink }, () => gunSide(g, player.gun));
   });
   put($('gunName'), s ? '교체' : w.name);
-  put($('ammoName'), w.kind === 'melee' ? '내구' : '탄약');
+  put($('ammoName'), w.kind === 'thrown' ? '개수' : '탄약');
 
   const endless = room.endless?.();
   $('ammoBar').classList.toggle('busy', !!busy);

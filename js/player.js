@@ -17,11 +17,12 @@ function movePlayer(dt) {
   settle(player.jolt, dt);
   player.mercy = Math.max(0, player.mercy - dt);
   player.got += dt;
+  player.toss = Math.max(0, player.toss - dt * 5);
   if (over === 'lost') return;
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   player.bleed = Math.max(0, player.bleed - dt);
   if (player.bleed && (player.drip = (player.drip ?? 0) - dt) <= 0) { player.drip = 0.18; dripAt(player.x, player.y); }
-  const speed = RULES.speed * (firing() || player.swing ? WEAPONS[player.gun].firePace : 1) * (player.bleed ? RULES.bleeding : 1) * RULES.gripped ** holders().length;
+  const speed = RULES.speed * (firing() ? WEAPONS[player.gun].firePace : 1) * (player.bleed ? RULES.bleeding : 1) * RULES.gripped ** holders().length;
   player.vx = mix(player.vx, dx * speed, easeTo(dt, 22));   // 짧게 가속하고 미끄러지듯 멈춥니다
   player.vy = mix(player.vy, dy * speed, easeTo(dt, 22));
   stride(player, dt);
@@ -55,7 +56,7 @@ function aim() {
 // 지금의 탄퍼짐(라디안). 총알은 겨눈 방향에서 좌우로 이 각도 안의 아무 데로나 나갑니다.
 function spread() {
   const w = WEAPONS[player.gun];
-  return w.kind === 'melee' ? 0 : mix(w.spreadStill, w.spreadMove, player.loose) * DEG;
+  return mix(w.spreadStill, w.spreadMove, player.loose) * DEG;
 }
 
 // 조준이 흐트러지는 정도는 실제로 움직인 속도를 따라갑니다. 그래서 연사하느라 느려지면 덜 퍼지고, 벽에 막혀 서 있으면 모입니다.
@@ -71,12 +72,11 @@ const firing = () => (trigger.held || trigger.tap) && !over && !player.swap && !
 function shootPlayer(dt) {
   player.wait -= dt;
   if (player.swap) runSwap(dt);
-  if (player.swing) runSwing(dt);
   if (player.load && (player.load = Math.max(0, player.load - dt)) === 0) {
     player.ammo = WEAPONS[player.gun].ammo;
     sound.ready();
   }
-  while (player.wait <= 0 && firing() && !player.swing) fire();
+  while (player.wait <= 0 && firing()) fire();
   player.wait = Math.max(0, player.wait);
 }
 
@@ -85,13 +85,7 @@ function fire() {
   trigger.tap = false;
   player.wait += w.fireEvery;
   sound.shot(id);
-  if (w.kind === 'melee') {
-    tally.fired++;
-    player.swing = { t: 0, time: Math.min(0.16, w.fireEvery * 0.6), hit: new Set(), way: player.flip, struck: false };
-    player.flip *= -1;                        // 한 번은 오른쪽에서, 한 번은 왼쪽에서
-    runSwing(0);
-    return;
-  }
+  if (w.kind === 'thrown') player.toss = 1;
   if (!room.endless?.()) player.ammo--;
   for (let i = 0; i < w.pellets; i++) {       // 여러 발은 부채꼴을 고르게 나눈 칸마다 하나씩 나갑니다
     const angle = player.angle + ((i + Math.random()) / w.pellets * 2 - 1) * half;
@@ -100,7 +94,7 @@ function fire() {
     } else launch({
       x: player.x + cos * (BODY + w.size * 0.5), y: player.y + sin * (BODY + w.size * 0.5), angle,
       speed: w.bulletSpeed * (w.pellets > 1 ? random(0.88, 1.12) : 1),
-      r: w.size, size: w.size, look: w.look, damage: w.damage, range: w.range, knock: w.knock, stun: w.stun,
+      r: w.size, size: w.size, look: w.look, damage: w.damage, range: w.range, knock: w.knock, stun: w.stun, thrown: w.kind === 'thrown',
       pierce: w.pierce, bounce: w.bounce, homing: w.homing, blast: w.blast, returns: w.returns,
     });
   }
@@ -111,50 +105,18 @@ function fire() {
   if (player.ammo <= 0) room.dry();
 }
 
-/* ───────── 휘두르기 ─────────
-   휘두르는 짧은 동안 닿는 범위에 들어온 것을 한 번씩 때립니다. 헛치면 닳지 않습니다. */
-function runSwing(dt) {
-  const s = player.swing, w = WEAPONS[player.gun], half = w.arc * DEG / 2;
-  s.t += dt;
-  const inside = (o, r) => {
-    const gap = dist(o, player);
-    return gap - r < BODY + w.reach && Math.abs(wrap(Math.atan2(o.y - player.y, o.x - player.x) - player.angle)) < half + Math.asin(Math.min(1, r / Math.max(gap, r)));
-  };
-  if (!over) {
-    for (const e of [...enemies]) {
-      if (e.born < 1 || s.hit.has(e) || !inside(e, e.def.radius) || !canSee(player, e)) continue;
-      s.hit.add(e);
-      if (!s.struck) tally.hit++;
-      s.struck = true;
-      sound.thud(player.gun);
-      wound(e, w.damage, Math.atan2(e.y - player.y, e.x - player.x), { knock: w.knock, stun: w.stun });
-    }
-    for (const o of [...covers]) if (!s.hit.has(o) && inside(o, COVER_RADIUS)) {
-      s.hit.add(o);
-      sound.thud(player.gun);
-      hitCover(o, w.damage);
-    }
-  }
-  if (s.t < s.time) return;
-  player.swing = null;
-  if (s.struck && !room.endless?.()) player.ammo--;
-  if (player.ammo <= 0) room.dry();
-}
-
 /* ───────── 무기 바꾸기 ───────── */
 function equip(id) {
   player.gun = id;
   player.ammo = WEAPONS[id].ammo;
   player.load = 0;
   player.wait = 0;
-  player.swing = null;
 }
 
 // 룰렛을 돌려 to에서 멈춥니다. 도는 동안에는 쏠 수 없습니다.
 function startSwap(to) {
   const others = shuffle(WEAPON_IDS.filter(id => id !== to && id !== player.gun));
   player.ammo = 0;
-  player.swing = null;
   player.swap = { t: 0, time: Math.max(0.05, RULES.swap), to, reel: [player.gun, ...others.slice(0, 3), to], tick: 0 };
 }
 const reelAt = s => Ease.cubicOut(clamp(s.t / s.time, 0, 1)) * (s.reel.length - 1);   // 처음에 빠르고 끝에서 느려집니다

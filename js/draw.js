@@ -1,12 +1,11 @@
 // 그리기. 크기와 위치는 트윈과 용수철이 정해 둔 값을 읽기만 합니다. 그림은 모두 무늬 없는 실루엣입니다
 
 /* ───────── 바닥 ───────── */
-// 탄이 날아갈 부채꼴: 두 변이 탄퍼짐, 호가 사거리입니다. 휘두르는 무기는 닿는 범위입니다. 무기 연구실에서, 그리고 조준원이 없는 터치에서만 보입니다.
+// 탄이 날아갈 부채꼴: 두 변이 탄퍼짐, 호가 사거리입니다. 무기 연구실에서, 그리고 조준원이 없는 터치에서만 보입니다.
 function drawAim() {
   const testing = room === ROOMS.weapons;
   if (!(testing || pointer.touch) || player.swap || over) return;
-  const w = WEAPONS[player.gun], blade = w.kind === 'melee';
-  const half = Math.min(blade ? w.arc * DEG / 2 : spread(), TAU / 2), r = BODY + (blade ? w.reach : testing ? w.range : 130);
+  const half = Math.min(spread(), TAU / 2), r = BODY + (testing ? WEAPONS[player.gun].range : 130);
   ctx.strokeStyle = COLOR.shade;
   ctx.lineWidth = 1.5;
   ctx.lineJoin = 'round';
@@ -109,34 +108,14 @@ function gauge(x, y, w, h, now) {
 }
 
 /* ───────── 플레이어 ───────── */
-function swingPose() {
-  const s = player.swing;
-  if (!s) return {};
-  const w = WEAPONS[player.gun], p = Ease.cubicOut(clamp(s.t / s.time, 0, 1));
-  return w.arc < 40 ? { thrust: w.reach * 0.5 * Math.sin(p * Math.PI) } : { turn: s.way * w.arc * DEG * (p - 0.5) };   // 좁으면 내지르고, 넓으면 가로지릅니다
-}
-function drawSwoosh() {                       // 휘두른 자리: 무기가 지나간 만큼만 칠합니다
-  const s = player.swing, w = WEAPONS[player.gun];
-  if (!s || w.arc < 40) return;
-  const half = w.arc * DEG / 2, to = player.angle + swingPose().turn, from = player.angle - s.way * half, r = BODY + w.reach;
-  ctx.globalAlpha = 0.25;
-  ctx.fillStyle = COLOR.orange;
-  ctx.beginPath();
-  ctx.arc(player.x, player.y, r, from, to, s.way < 0);
-  ctx.arc(player.x, player.y, r * 0.6, to, from, s.way > 0);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-}
-
 function drawPlayer() {
   if (over === 'lost') return;
-  drawSwoosh();
   const k = BODY / 20 * player.born;
   ctx.save();
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
-  heroArt(ctx, player.swap ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, ...swingPose() });
+  heroArt(ctx, player.swap || player.toss ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss) });
   ctx.restore();
   if (!player.load) return;
   ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우는 동안: 차오르는 고리
@@ -187,7 +166,21 @@ function figure(b, size, shape, fill) {       // size일 때 제 크기인 그�
   ctx.restore();
 }
 const ARROW = shapeOf('M-26-1.2H6V-5L17 0 6 5V1.2H-26zM-30-4.5h9l4 4.5-4 4.5h-9l3-4.5z');
+// 던진 무기: 손에 들었던 그림 그대로, spin의 빠르기로 돌며 날아갑니다.
+const tossed = (id, size, spin) => b => {
+  const k = b.size / size * Math.min(1, left(b) / 30);
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.angle + b.age * spin);
+  ctx.scale(k * HELD[id].k, k * HELD[id].k);
+  withPen({ ink: COLOR.orange, hot: COLOR.orange }, () => gunSide(ctx, id));
+  ctx.restore();
+};
 const SHOTS = {                               // 무기의 look마다 다른 모양
+  knife: tossed('knife', 7, 24),
+  spear: tossed('spear', 7, 0),
+  bat: tossed('bat', 17, 17),
+  chair: tossed('chair', 24, 10),
   arrow: b => figure(b, 5, ARROW, COLOR.orange),
   star(b) {
     ctx.save();

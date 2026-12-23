@@ -104,7 +104,7 @@ const VOICES = {                              // 무기마다 다른 발사음
   bow() { thump(150, 0.09, 0.4); knock(WOOD, 190, 0.07, 0.2); air(0.2, 2200, 0.25, { to: 1200, kind: 'bandpass', rise: 0.02 }); },
   shuriken() { air(0.13, 3000, 0.35, { to: 2200, kind: 'bandpass', q: 2, rise: 0.02 }); },
 };
-const THUDS = {                               // 휘두른 무기가 닿는 소리
+const THUDS = {                               // 던진 무기가 부딪히는 소리
   knife() { air(0.05, 1800, 0.4, { to: 700 }); thump(110, 0.06, 0.3); },
   spear() { air(0.06, 1300, 0.5, { to: 500 }); thump(100, 0.09, 0.4); },
   bat() { knock(WOOD, 170, 0.1, 0.5); thump(90, 0.14, 0.7); },
@@ -112,7 +112,7 @@ const THUDS = {                               // 휘두른 무기가 닿는 소�
 };
 const sound = {
   shot(id) { VOICES[id](); },
-  thud(id) { THUDS[id](); },
+  thud(id) { THUDS[id]?.(); },
   swing() { VOICES.bat(); },
   grip() { thump(85, 0.2, 0.7); air(0.16, 600, 0.6, { to: 250 }); },                      // 붙잡힘
   enemyShot(big) { air(0.025, 4000, 0.3); air(big ? 0.35 : 0.15, 1300, big ? 0.7 : 0.5, { to: 240 }); thump(100, 0.12, 0.4); },

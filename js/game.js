@@ -8,7 +8,7 @@ const player = {
   loose: 0,                                   // 조준이 흐트러진 정도(0~1)
   swap: null, load: 0,                        // 무기가 바뀌는 중이면 그 진행, 연구실에서 탄약을 채우는 중이면 남은 시간
   way: 0, step: 0, gait: 0,                   // 걷는 방향, 걸음의 위상, 걷는 정도(0~1). 그림의 팔다리에만 쓰입니다
-  bleed: 0, swing: null, flip: 1,             // 피가 멎기까지 남은 시간, 휘두르는 중이면 그 진행, 다음에 휘두를 방향
+  bleed: 0, toss: 0,                          // 피가 멎기까지 남은 시간, 방금 던진 팔을 뻗은 정도(0~1)
   got: 9, born: 1, jolt: spring(),            // 무기를 쥔 지 지난 시간, 나타난 정도(0~1), 총이 뒤로 밀린 거리
 };
 let enemies = [], covers = [], bullets = [];
@@ -27,7 +27,7 @@ function clearRoom() {
   Object.assign(tally, { time: 0, fired: 0, hit: 0, kills: 0, guns: 0, hurt: 0, log: [], lives: [] });
   Object.assign(player, {
     x: world.w / 2, y: world.h / 2, vx: 0, vy: 0, kx: 0, ky: 0, hp: RULES.hp, mercy: 0,
-    wait: 0, loose: 0, swap: null, load: 0, got: 9, born: 0, bleed: 0, swing: null,
+    wait: 0, loose: 0, swap: null, load: 0, got: 9, born: 0, bleed: 0, toss: 0,
   });
   tween(player, { born: 1 }, 0.4, Ease.cubicOut, { delay: 0.2 });
 }

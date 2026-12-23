@@ -1,39 +1,44 @@
 // 무기. 같은 종류끼리는 같은 부품(값)으로 만들어지고, 값의 조합이 곧 그 무기의 성격입니다. 무기 연구실의 슬라이더가 이 값들을 바로 바꿉니다
 
 /* 종류(kind)는 셋입니다.
-     melee  휘두르거나 찌릅니다. 맞혔을 때만 닳습니다
-     shot   날아가는 것을 쏘거나 던집니다. look은 그 모양 (js/draw.js의 SHOTS)
-     gun    총. 날아가는 시간 없이 겨눈 곳에 즉시 맞습니다 (js/rays.js). 강한 대신 탄이 적습니다
+     thrown 손에 든 것을 던집니다. 맞으면 한 번에 쓰러지지만, 던지면 손에서 떠납니다. 의자만 기절시킵니다
+     shot   활처럼 날아가는 것을 쏩니다
+     gun    총. 날아가는 시간 없이 겨눈 곳에 즉시 맞습니다 (js/rays.js)
+   look은 날아가는 모양입니다 (js/draw.js의 SHOTS).
    그 밖의 값은 아래 WEAPON_KNOBS에 하나씩 설명이 있습니다. 그 무기에 없는 값은 슬라이더도 나오지 않습니다. */
-const melee = values => ({ kind: 'melee', pool: true, stun: 0, kick: 0, ...values });
 const shot = values => ({ kind: 'shot', pool: true, stun: 0, kick: 0, pellets: 1, spreadTime: 0.3, pierce: 0, bounce: 0, homing: 0, blast: 0, returns: false, ...values });
+const thrown = values => ({ ...shot(values), kind: 'thrown' });
 const gun = values => ({ kind: 'gun', pool: true, stun: 0, pellets: 1, spreadTime: 0.3, pierce: 0, bounce: 0, blast: 0, ...values });
 const WEAPONS = {
-  knife: melee({
-    name: '식칼', note: '짧고 빠릅니다. 바짝 붙어야 합니다.',
-    damage: 10, ammo: 5, fireEvery: 0.3, reach: 32, arc: 100, knock: 60, firePace: 0.9,
+  knife: thrown({
+    name: '식칼', note: '빠르고 곧게 날아갑니다.', look: 'knife',
+    damage: 100, ammo: 3, fireEvery: 0.35, bulletSpeed: 950, size: 7, range: 700, knock: 120,
+    spreadStill: 0, spreadMove: 4, firePace: 0.9,
   }),
-  spear: melee({
-    name: '창', note: '멀리서 곧게 찌릅니다. 늘어선 적을 함께 꿰뚫습니다.',
-    damage: 14, ammo: 4, fireEvery: 0.5, reach: 80, arc: 16, knock: 160, firePace: 0.6,
+  spear: thrown({
+    name: '창', note: '늘어선 적을 모두 꿰뚫고 날아갑니다.', look: 'spear',
+    damage: 100, ammo: 2, fireEvery: 0.6, bulletSpeed: 1150, size: 7, range: 1200, knock: 220, pierce: 10,
+    spreadStill: 0, spreadMove: 5, firePace: 0.7,
   }),
   bow: shot({
     name: '활', note: '조용하고 묵직합니다. 날아가는 시간을 재고 쏘세요.', look: 'arrow',
     damage: 16, ammo: 4, fireEvery: 0.7, bulletSpeed: 900, size: 5, range: 900, knock: 130,
     spreadStill: 0, spreadMove: 6, firePace: 0.6,
   }),
-  shuriken: shot({
+  shuriken: thrown({
     name: '표창', note: '빠르게 뿌립니다. 두 개는 맞혀야 쓰러집니다.', look: 'star',
     damage: 5, ammo: 8, fireEvery: 0.17, bulletSpeed: 740, size: 7, range: 480, knock: 40,
     spreadStill: 2, spreadMove: 7, firePace: 0.9,
   }),
-  bat: melee({
-    name: '몽둥이', note: '크게 휘둘러 여럿을 밀어냅니다.',
-    damage: 12, ammo: 4, fireEvery: 0.55, reach: 46, arc: 120, knock: 320, firePace: 0.7,
+  bat: thrown({
+    name: '몽둥이', note: '빙글빙글 돌며 넓게 쓸고 지나갑니다. 둘까지 쓰러뜨립니다.', look: 'bat',
+    damage: 100, ammo: 2, fireEvery: 0.6, bulletSpeed: 640, size: 17, range: 480, knock: 380, pierce: 1,
+    spreadStill: 0, spreadMove: 5, firePace: 0.7,
   }),
-  chair: melee({
-    name: '의자', note: '죽이지는 못하지만, 맞으면 기절합니다.',
-    damage: 0, ammo: 2, fireEvery: 0.7, reach: 40, arc: 130, knock: 380, stun: 2, firePace: 0.6,
+  chair: thrown({
+    name: '의자', note: '죽이지는 못하지만, 부딪힌 적이 모두 기절합니다.', look: 'chair',
+    damage: 0, ammo: 1, fireEvery: 0.7, bulletSpeed: 560, size: 24, range: 440, knock: 400, stun: 2.5, pierce: 3,
+    spreadStill: 0, spreadMove: 4, firePace: 0.6,
   }),
   pistol: gun({
     name: '권총', note: '한 발에 한 명. 곧고 정확합니다.',
@@ -61,15 +66,11 @@ const WEAPON_IDS = Object.keys(WEAPONS);
 const WEAPON_KNOBS = [
   { title: '기본', knobs: [
     { key: 'damage', label: '위력', min: 0, max: 100, step: 1, tip: '한 번 맞을 때 깎이는 체력입니다. 적은 대부분 체력이 10이라, 10이면 한 번에 쓰러집니다.' },
-    { key: 'ammo', label: '탄약, 내구도', min: 1, max: 200, step: 1, tip: '다 쓰면 본 게임에서는 다른 무기로 바뀝니다. 휘두르는 무기는 맞혔을 때만 닳습니다.' },
+    { key: 'ammo', label: '탄약, 개수', min: 1, max: 200, step: 1, tip: '다 쓰면 본 게임에서는 다른 무기로 바뀝니다.' },
     { key: 'fireEvery', label: '공격 간격 (초)', min: 0.03, max: 1.5, step: 0.005, tip: '한 번 공격한 뒤 다음 공격까지 기다리는 시간입니다.' },
     { key: 'pellets', label: '한 번에 나가는 수', min: 1, max: 16, step: 1, tip: '방아쇠 한 번에 탄이 이만큼 나갑니다. 탄약은 하나만 줄어듭니다.' },
   ] },
-  { title: '휘두르기', knobs: [
-    { key: 'reach', label: '닿는 거리', min: 10, max: 200, step: 2, tip: '내 몸에서 이만큼 떨어진 적까지 맞습니다.' },
-    { key: 'arc', label: '휘두르는 각도 (도)', min: 6, max: 360, step: 2, tip: '좁으면 찌르고, 넓으면 여럿을 한꺼번에 때립니다.' },
-  ] },
-  { title: '탄', knobs: [
+  { title: '날아가기', knobs: [
     { key: 'bulletSpeed', label: '탄속', min: 100, max: 3000, step: 10, tip: '초당 날아가는 거리입니다. 방의 짧은 변이 640입니다.' },
     { key: 'size', label: '탄 크기', min: 2, max: 24, step: 1, tip: '탄의 반지름입니다. 클수록 잘 맞습니다.' },
     { key: 'range', label: '사거리', min: 80, max: 1600, step: 10, tip: '이만큼 날아가면 사라집니다. 바닥의 호가 그 거리입니다.' },
