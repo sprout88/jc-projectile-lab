@@ -26,7 +26,7 @@ const WEAPONS = {
     spreadStill: 0, spreadMove: 6, firePace: 0.6,
   }),
   shuriken: thrown({
-    name: '표창', note: '세 개가 앞에 떠 있습니다. 하나씩 빠르게 던집니다.', look: 'star',
+    name: '표창', note: '세 개를 겹쳐 쥐고, 하나씩 빠르게 던집니다.', look: 'star',
     damage: 100, ammo: 3, fireEvery: 0.2, bulletSpeed: 740, size: 7, range: 320, knock: 40,
     spreadStill: 2, spreadMove: 7, firePace: 0.9,
   }),

@@ -90,10 +90,21 @@ const STAR = shapeOf('M0-11Q1.500-3 3-3 3-1.500 11 0 3 1.500 3 3 1.500 3 0 11-1.
    k 크기, x·y 옆모습에서 손이 쥐는 자리, turn 눕힌 각도 */
 const HELD = {
   knife: { k: 0.2, x: 40, y: 31 }, spear: { k: 0.42, x: 52, y: 32 }, bat: { k: 0.25, x: 26, y: 32 }, chair: { k: 0.42, x: 76, y: 4, turn: -TAU / 4 },
-  bow: { k: 0.42, x: 74, y: 32 }, shuriken: { k: 0.2, x: 70, y: 32 },
+  bow: { k: 0.42, x: 74, y: 32 },
   pistol: { k: 0.27, x: 54, y: 22 }, machinegun: { k: 0.25, x: 66, y: 25 }, shotgun: { k: 0.25, x: 62, y: 23 }, sniper: { k: 0.3, x: 62, y: 28 },
 };
-function inHand(g, id) {                      // (0, 0)이 손입니다
+function inHand(g, id, count = 1) {           // (0, 0)이 손입니다
+  if (id === 'shuriken') {                    // 남은 만큼 앞으로 나란히 겹쳐 쥡니다
+    const n = Math.min(count, 5);
+    for (let i = 0; i < n; i++) {
+      g.save();
+      g.translate(4 + i * 8.5, 0);
+      g.scale(0.9, 0.9);
+      paint(g, STAR, pen.ink, 3.6);
+      g.restore();
+    }
+    return;
+  }
   const h = HELD[id];
   g.save();
   g.rotate(h.turn ?? 0);
@@ -105,9 +116,9 @@ function inHand(g, id) {                      // (0, 0)이 손입니다
 
 /* s: angle 바라보는 각도, way 걷는 방향, step 걸음의 위상, gait 걷는 정도(0 서 있음 ~ 1 달림)
       wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리
-      turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도(0~1), punch 번갈아 내지르는지, toss 방금 던진 팔을 뻗은 정도
+      turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도(0~1), punch 번갈아 내지르는지, toss 방금 던진 팔을 뻗은 정도, count 겹쳐 쥔 개수
    서 있을 때는 그림도 가만히 있습니다. 아무것도 주지 않으면 표지판처럼 달리는 자세로 멈춰 있습니다. */
-const POSE = { angle: 0, way: 0, step: TAU / 4, gait: 1, wind: 0, jolt: 0, turn: 0, thrust: 0, hands: 0, punch: 0, toss: 0 };
+const POSE = { angle: 0, way: 0, step: TAU / 4, gait: 1, wind: 0, jolt: 0, turn: 0, thrust: 0, hands: 0, punch: 0, toss: 0, count: 1 };
 const pulled = s => s.wind * 5 + s.jolt;      // 쏘기 전에는 총을 뒤로 당겼다가, 쏘는 순간 튕겨 나갑니다
 
 function person(g, s, { fill = pen.ink, hat, tool }) {
@@ -133,7 +144,7 @@ function person(g, s, { fill = pen.ink, hat, tool }) {
     g.lineWidth = 10 + edge;
     g.stroke(shoulders);
   }
-  if (tool) { g.save(); g.translate(...hand); g.rotate(s.turn); inHand(g, tool); g.restore(); }
+  if (tool) { g.save(); g.translate(...hand); g.rotate(s.turn); inHand(g, tool, s.count); g.restore(); }
   if (hat) { paint(g, HEAD, fill, 3.6); paint(g, hat, fill); }
   paint(g, HEAD, fill, hat ? 0 : 3.6);        // 표지판처럼 머리가 몸에서 떨어져 보입니다
 }
