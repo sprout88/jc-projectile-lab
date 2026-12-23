@@ -22,6 +22,7 @@ function movePlayer(dt) {
   const speed = RULES.speed * (firing() ? WEAPONS[player.gun].firePace : 1);
   player.vx = mix(player.vx, dx * speed, easeTo(dt, 22));   // 짧게 가속하고 미끄러지듯 멈춥니다
   player.vy = mix(player.vy, dy * speed, easeTo(dt, 22));
+  stride(player, dt);
   player.kx *= Math.exp(-8 * dt);
   player.ky *= Math.exp(-8 * dt);
   player.x += (player.vx + player.kx) * dt;

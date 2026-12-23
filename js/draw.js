@@ -82,7 +82,7 @@ function drawEnemy(e) {
   ctx.translate(e.x, e.y);
   ctx.scale(k, k);
   withPen(!born ? { ink: COLOR.shade, danger: COLOR.shade } : e.hurt > 0 || e.stun > 0 ? { ink: COLOR.grey } : {},
-    () => foeArt(ctx, e.type, { angle: e.angle, wind: e.wind, jolt: e.jolt.x }));
+    () => foeArt(ctx, e.type, { angle: e.angle, way: e.way, step: e.step, gait: e.gait, wind: e.wind, jolt: e.jolt.x }));
   ctx.restore();
   if (born && e.hp < e.full) gauge(e.x, e.y - d.radius - 12, d.radius * 2, 4, e.shown / e.full);
 }
@@ -102,7 +102,7 @@ function drawPlayer() {
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
-  heroArt(ctx, player.swap ? '' : player.gun, { angle: player.angle, back: player.jolt.x });
+  heroArt(ctx, player.swap ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x });
   ctx.restore();
   if (!player.load) return;
   ctx.strokeStyle = COLOR.orange;             // 연구실에서 탄약을 채우는 동안: 차오르는 고리

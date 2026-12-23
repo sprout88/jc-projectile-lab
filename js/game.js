@@ -7,6 +7,7 @@ const player = {
   gun: 'pistol', ammo: 0, wait: 0,            // 든 무기, 남은 탄약, 다음 발까지 남은 시간
   loose: 0,                                   // 조준이 흐트러진 정도(0~1)
   swap: null, load: 0,                        // 무기가 바뀌는 중이면 그 진행, 연구실에서 탄약을 채우는 중이면 남은 시간
+  way: 0, step: 0, gait: 0,                   // 걷는 방향, 걸음의 위상, 걷는 정도(0~1). 그림의 팔다리에만 쓰입니다
   got: 9, born: 1, jolt: spring(),            // 무기를 쥔 지 지난 시간, 나타난 정도(0~1), 총이 뒤로 밀린 거리
 };
 let enemies = [], covers = [], bullets = [];
@@ -60,6 +61,7 @@ function addEnemy(type, spot, { def = ENEMIES[type], born = 0 } = {}) {
     born, since: clock,                       // born이 1이 되어야 움직이고, 맞습니다
     wait: (def.fireEvery ?? 1) * random(0.5, 1), wind: 0, mode: '', clock: 0,
     stun: 0, poise: 0, hurt: 0, side: Math.random() < 0.5 ? -1 : 1,
+    way: 0, step: random(0, TAU), gait: 0,
     jolt: spring(), t: random(0, 9),
   };
   enemies.push(e);
@@ -142,6 +144,14 @@ function fall() {
   sound.fall();
   scatter(player.x, player.y, BODY, { n: 20, color: COLOR.orange });
   room.fell?.();
+}
+
+// 움직인 만큼 팔다리를 젓습니다. 멈추면 곧 모읍니다.
+function stride(o, dt) {
+  const speed = Math.hypot(o.vx, o.vy), walking = speed > 12;
+  if (walking) o.way = Math.atan2(o.vy, o.vx);
+  o.step = (o.step + speed * 0.07 * dt) % TAU;
+  o.gait = mix(o.gait, walking ? Math.min(1, 0.45 + speed / 250) : 0, easeTo(dt, 14));
 }
 
 /* ───────── 한 걸음 ───────── */

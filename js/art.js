@@ -60,40 +60,63 @@ function gunSide(g, id, edge = 0) {
   g.restore();
 }
 
-/* ───────── 위에서 본 모습 ─────────
-   아래 그림들은 모두 반지름 20인 칸에 그리고, 앞은 +x입니다. 그 원이 곧 맞는 범위입니다.
-   몸은 도형 하나, 총은 막대 하나입니다. 누구인지는 몸의 모양과 총의 길이로만 구별합니다. */
-const BODY_ART = disc(0, 0, 20);
-const DART = shapeOf('M23 0L-15 19-8 0-15-19z');
-const KITE = shapeOf('M20 0L0 17-20 0 0-17z');
-const bar = (long, half) => shapeOf(`M18 ${-half}H${long}V${half}H18z`);
-const RIFLE = bar(34, 4), LONG_GUN = bar(48, 2.5);
+/* ───────── 위에서 본 비상구 사람 ─────────
+   비상구 표지의 달리는 사람을 위에서 본 모습입니다. 둥근 머리, 굵고 끝이 둥근 팔다리가 전부입니다.
+   반지름 20인 칸에 그리고, 앞은 +x입니다. 그 원이 곧 맞는 범위입니다.
+   저마다 머리의 특징이 하나씩 있습니다: 돌격은 뿔, 저격은 뾰족한 두건, 총잡이와 플레이어는 맨머리. */
+const HEAD = disc(2, 0, 7.5);
+const HATS = {
+  rusher: shapeOf('M1-6Q5-12 14-10 9-7 8-2zM1 6Q5 12 14 10 9 7 8 2z'),
+  sniper: shapeOf('M4-7.5Q-5-8-17 0-5 8 4 7.5z'),
+};
+const bar = (long, half) => shapeOf(`M12 ${-half}H${long}V${half}H12z`);
+const RIFLE = bar(34, 3.5), LONG_GUN = bar(48, 2.5);
 const TOP = {                                 // 무기마다 길이와 굵기가 다릅니다
-  pistol: bar(31, 3.5), machinegun: bar(38, 4.5), shotgun: bar(36, 6.5), sniper: bar(50, 2.5),
-  tesla: shapeOf('M18-3H28V-8H38V-4H32V4H38V8H28V3H18z'),
+  pistol: bar(31, 3), machinegun: bar(38, 4), shotgun: bar(36, 5.5), sniper: bar(50, 2.5),
+  tesla: shapeOf('M12-3H28V-8H38V-4H32V4H38V8H28V3H12z'),
 };
 
-/* s: angle 바라보는 각도, wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리
-   가만히 있을 때는 그림도 가만히 있습니다. 쏘기 전에는 총을 뒤로 당겼다가, 쏘는 순간 튕겨 나갑니다. */
-const pulled = s => s.wind * 5 + s.jolt;
-function armed(g, s, body, gun) {
+/* s: angle 바라보는 각도, way 걷는 방향, step 걸음의 위상, gait 걷는 정도(0 서 있음 ~ 1 달림)
+      wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리
+   서 있을 때는 그림도 가만히 있습니다. 아무것도 주지 않으면 표지판처럼 달리는 자세로 멈춰 있습니다. */
+const POSE = { angle: 0, way: 0, step: TAU / 4, gait: 1, wind: 0, jolt: 0 };
+const pulled = s => s.wind * 5 + s.jolt;      // 쏘기 전에는 총을 뒤로 당겼다가, 쏘는 순간 튕겨 나갑니다
+
+function person(g, s, { fill = pen.ink, hat, gun }) {
+  const swing = Math.sin(s.step) * s.gait, back = pulled(s), limbs = new Path2D();
+  const line = (...points) => points.forEach(([x, y], i) => i ? limbs.lineTo(x, y) : limbs.moveTo(x, y));
+  const arm = (side, w) => line([0, side * 10], [w * 8, side * 15], [w * 17 + (1 - Math.abs(w)) * 4, side * (15 - 4 * Math.abs(w))]);
   g.rotate(s.angle);
-  g.save(); g.translate(-pulled(s), 0); paint(g, gun); g.restore();
-  paint(g, body);
+
+  const turn = s.way - s.angle, cos = Math.cos(turn), sin = Math.sin(turn);   // 다리는 겨누는 쪽이 아니라 걷는 쪽으로 뻗습니다
+  for (const side of [-1, 1]) line([0, side * 5], [side * swing * 19 * cos - side * 5 * sin * s.gait, side * swing * 19 * sin + side * mix(5, 5 * cos, s.gait)]);
+  arm(1, mix(-swing, -1, s.wind));            // 덮치기 전에는 주먹을 뒤로 당깁니다
+  if (gun) line([0, -10], [9, -12], [17 - back, -2]);
+  else arm(-1, mix(swing, -1, s.wind));
+
+  const shoulders = new Path2D('M0-9V9');
+  g.lineCap = g.lineJoin = 'round';
+  for (const [edge, color] of [[2.6, pen.paper], [0, fill]]) {   // 테를 먼저 모두 두르고 안을 칠해, 몸이 한 덩이로 이어집니다
+    g.strokeStyle = color;
+    g.lineWidth = 6 + edge;
+    g.stroke(limbs);
+    g.lineWidth = 10 + edge;
+    g.stroke(shoulders);
+  }
+  if (gun) { g.save(); g.translate(-back, 0); paint(g, gun); g.restore(); }
+  if (hat) { paint(g, HEAD, fill, 3.6); paint(g, hat, fill); }
+  paint(g, HEAD, fill, hat ? 0 : 3.6);        // 표지판처럼 머리가 몸에서 떨어져 보입니다
 }
+
 const FOE_ART = {
   gunner(g, s) {
-    armed(g, s, BODY_ART, RIFLE);
+    person(g, s, { gun: RIFLE });
     glint(g, 34 - pulled(s), s.wind);
   },
-  rusher(g, s) {                              // 총이 없습니다. 덮치기 전에 몸을 뒤로 움츠립니다
-    g.rotate(s.angle);
-    g.translate(s.jolt - s.wind * 7, 0);
-    paint(g, DART);
-  },
-  sniper: (g, s) => armed(g, s, KITE, LONG_GUN),
+  rusher: (g, s) => person(g, s, { hat: HATS.rusher }),
+  sniper: (g, s) => person(g, s, { hat: HATS.sniper, gun: LONG_GUN }),
   dummy(g) {                                  // 무기 연구실의 표적
-    paint(g, BODY_ART);
+    paint(g, disc(0, 0, 20));
     paint(g, disc(0, 0, 11), pen.paper, 0);
     paint(g, disc(0, 0, 5), pen.ink, 0);
   },
@@ -107,15 +130,13 @@ function glint(g, x, wind) {
 
 function foeArt(g, type, s) {
   g.save();
-  FOE_ART[type](g, { angle: 0, wind: 0, jolt: 0, ...s });
+  FOE_ART[type](g, { ...POSE, ...s });
   g.restore();
 }
 
-// 플레이어: 주황색 원 하나와 손에 든 총. 먹색 적들 사이에서 바로 찾을 수 있습니다.
-function heroArt(g, id, { angle = 0, back = 0 } = {}) {
+// 플레이어: 온몸이 주황색이라, 먹색 적들 사이에서 바로 찾을 수 있습니다.
+function heroArt(g, id, s) {
   g.save();
-  g.rotate(angle);
-  if (id) { g.save(); g.translate(-back, 0); paint(g, TOP[id]); g.restore(); }
-  paint(g, BODY_ART, pen.hot);
+  person(g, { ...POSE, ...s }, { fill: pen.hot, gun: TOP[id] });
   g.restore();
 }

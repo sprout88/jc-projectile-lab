@@ -127,6 +127,7 @@ function moveEnemy(e, dt) {
     if ((e.stun -= dt) <= 0 && RULES.staggerReset) e.wait = d.fireEvery;
   } else if (!over && !room.frozen?.()) act(e, dt);
   else e.vx = e.vy = 0;
+  stride(e, dt);
   e.kx *= Math.exp(-8 * dt);
   e.ky *= Math.exp(-8 * dt);
   e.x += (e.kx + (still ? 0 : e.vx)) * dt;
