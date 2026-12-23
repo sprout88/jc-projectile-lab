@@ -68,7 +68,7 @@ const WEAPON_KNOBS = [
     { key: 'pellets', label: '한 번에 나가는 수', min: 1, max: 16, step: 1, tip: '방아쇠 한 번에 탄이 이만큼 나갑니다. 탄약은 하나만 줄어듭니다.' },
   ] },
   { title: '날아가기', knobs: [
-    { key: 'bulletSpeed', label: '탄속', min: 100, max: 3000, step: 10, tip: '초당 날아가는 거리입니다. 방의 짧은 변이 640입니다.' },
+    { key: 'bulletSpeed', label: '탄속', min: 100, max: 3000, step: 10, tip: '초당 날아가는 거리입니다. 방의 짧은 변이 500입니다.' },
     { key: 'size', label: '탄 크기', min: 2, max: 24, step: 1, tip: '탄의 반지름입니다. 클수록 잘 맞습니다.' },
     { key: 'range', label: '사거리', min: 40, max: 1600, step: 10, tip: '이만큼까지 닿습니다. 바닥의 호가 그 거리입니다.' },
     { key: 'arc', label: '휘두르는 각도 (도)', min: 20, max: 360, step: 5, tip: '앞쪽으로 이 각도 안에 있는 적이 모두 맞습니다.' },

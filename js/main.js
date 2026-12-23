@@ -1,6 +1,6 @@
 // 화면 크기와 루프, 그리고 시작
 
-// 짧은 변이 언제나 640이 되도록 배율을 맞춥니다. 크기가 바뀌면 나와 있던 것들도 같은 비율의 자리로 옮깁니다.
+// 짧은 변이 언제나 500이 되도록 배율을 맞춥니다. 크기가 바뀌면 나와 있던 것들도 같은 비율의 자리로 옮깁니다.
 function resize() {
   const { width, height } = $('stage').getBoundingClientRect();
   if (!width || !height) return;

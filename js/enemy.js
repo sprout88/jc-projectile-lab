@@ -8,8 +8,8 @@ const MOVE = {
     const sway = s.open && s.gap > 120 ? Math.sin(e.t * 1.7) * 0.4 : 0;
     return [s.mx - s.my * sway, s.my + s.mx * sway];
   },
-  keep(e, s) {                                // 보이는 곳까지 나와 알맞은 거리를 두고, 그 안에서는 옆걸음을 칩니다
-    const want = s.gap > e.def.range || !s.clear ? 1 : s.gap < e.def.range * 0.6 ? -1 : 0, side = e.side * (want ? (s.open ? 0.25 : 0) : 0.5), [x, y] = want > 0 ? [s.mx, s.my] : [s.nx, s.ny];
+  keep(e, s) {                                // 보이는 곳까지 나와 알맞은 거리를 두고, 그 안에서는 옆걸음을 칩니다. 문틈으로 겨우 보일 때는 옆걸음에 놓치지 않게 서 있습니다
+    const want = s.gap > e.def.range || !s.clear ? 1 : s.gap < e.def.range * 0.6 ? -1 : 0, side = s.open ? e.side * (want ? 0.25 : 0.5) : 0, [x, y] = want > 0 ? [s.mx, s.my] : [s.nx, s.ny];
     return [x * want - s.ny * side, y * want + s.nx * side];
   },
 };
