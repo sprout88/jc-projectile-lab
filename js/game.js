@@ -22,6 +22,7 @@ function clearRoom() {
   enemies = []; covers = []; bullets = [];
   clearEffects();
   corpses = [];
+  litter = [];
   clock = 0;
   slow.k = 1;
   over = '';
@@ -168,6 +169,7 @@ function update(dt) {
   shootPlayer(dt);
   for (const e of enemies) moveEnemy(e, dt);
   moveBullets(dt);
+  pickUp();
   updateEffects(dt);
   room.tick?.(dt);
 }

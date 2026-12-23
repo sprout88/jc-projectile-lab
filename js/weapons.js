@@ -1,7 +1,7 @@
 // 무기. 같은 종류끼리는 같은 부품(값)으로 만들어지고, 값의 조합이 곧 그 무기의 성격입니다. 무기 연구실의 슬라이더가 이 값들을 바로 바꿉니다
 
 /* 종류(kind)는 셋입니다.
-     thrown 손에 든 것을 던집니다. 맞으면 한 번에 쓰러지지만, 하나뿐이라 던지면 끝입니다. 의자만 기절시킵니다
+     thrown 손에 든 것을 던집니다. 맞으면 한 번에 쓰러지지만, 하나뿐이고 멀리 가지 못합니다. 빗나가면 바닥에 남습니다 (js/litter.js). 의자만 기절시킵니다
      shot   활처럼 날아가는 것을 쏩니다
      gun    총. 날아가는 시간 없이 겨눈 곳에 즉시 맞습니다 (js/rays.js)
    look은 날아가는 모양입니다 (js/draw.js의 SHOTS).
@@ -12,12 +12,12 @@ const gun = values => ({ kind: 'gun', pool: true, stun: 0, pellets: 1, spreadTim
 const WEAPONS = {
   knife: thrown({
     name: '식칼', note: '빠르고 곧게 날아갑니다.', look: 'knife',
-    damage: 100, ammo: 1, fireEvery: 0.35, bulletSpeed: 950, size: 7, range: 700, knock: 120,
+    damage: 100, ammo: 1, fireEvery: 0.35, bulletSpeed: 950, size: 7, range: 300, knock: 120,
     spreadStill: 0, spreadMove: 4, firePace: 0.9,
   }),
   spear: thrown({
-    name: '창', note: '늘어선 적을 모두 꿰뚫고 날아갑니다.', look: 'spear',
-    damage: 100, ammo: 1, fireEvery: 0.6, bulletSpeed: 1150, size: 7, range: 1200, knock: 220, pierce: 10,
+    name: '창', note: '늘어선 적을 모두 꿰뚫습니다.', look: 'spear',
+    damage: 100, ammo: 1, fireEvery: 0.6, bulletSpeed: 1150, size: 7, range: 340, knock: 220, pierce: 10,
     spreadStill: 0, spreadMove: 5, firePace: 0.7,
   }),
   bow: shot({
@@ -27,17 +27,17 @@ const WEAPONS = {
   }),
   shuriken: thrown({
     name: '표창', note: '벽에 두 번까지 튕깁니다. 모퉁이 너머를 노리세요.', look: 'star',
-    damage: 100, ammo: 1, fireEvery: 0.17, bulletSpeed: 740, size: 7, range: 900, knock: 40, bounce: 2,
+    damage: 100, ammo: 1, fireEvery: 0.17, bulletSpeed: 740, size: 7, range: 360, knock: 40, bounce: 2,
     spreadStill: 2, spreadMove: 7, firePace: 0.9,
   }),
   bat: thrown({
     name: '몽둥이', note: '빙글빙글 돌며 넓게 쓸고 지나갑니다. 둘까지 쓰러뜨립니다.', look: 'bat',
-    damage: 100, ammo: 1, fireEvery: 0.6, bulletSpeed: 640, size: 17, range: 480, knock: 380, pierce: 1,
+    damage: 100, ammo: 1, fireEvery: 0.6, bulletSpeed: 640, size: 17, range: 240, knock: 380, pierce: 1,
     spreadStill: 0, spreadMove: 5, firePace: 0.7,
   }),
   chair: thrown({
     name: '의자', note: '죽이지는 못하지만, 부딪힌 적이 모두 기절합니다.', look: 'chair',
-    damage: 0, ammo: 1, fireEvery: 0.7, bulletSpeed: 560, size: 24, range: 440, knock: 400, stun: 2.5, pierce: 3,
+    damage: 0, ammo: 1, fireEvery: 0.7, bulletSpeed: 560, size: 24, range: 210, knock: 400, stun: 2.5, pierce: 3,
     spreadStill: 0, spreadMove: 4, firePace: 0.6,
   }),
   pistol: gun({

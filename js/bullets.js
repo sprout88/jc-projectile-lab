@@ -11,7 +11,7 @@ function moveBullets(dt) {
     b.age += dt;
     b.pop = Math.max(0, b.pop - dt * 5);
     steerBullet(b, dt);
-    const steps = Math.max(1, Math.ceil(b.speed * dt / clamp(b.r, 3, 9))), hop = b.speed * dt / steps;   // 빠른 것이 적을 건너뛰지 않게 나눠서 움직입니다
+    const steps = Math.max(1, Math.ceil(b.speed * dt / clamp(b.r, 3, 9))), hop = b.speed * dt / steps * (b.thrown && !b.back ? mix(0.4, 1, Math.min(1, (b.range - b.gone) / 90)) : 1);   // 빠른 것이 적을 건너뛰지 않게 나눠서 움직입니다. 던진 것은 떨어지기 전에 느려집니다
     for (let i = 0; i < steps && !b.dead; i++) {
       b.x += Math.cos(b.angle) * hop;
       b.y += Math.sin(b.angle) * hop;
@@ -44,6 +44,7 @@ function steerBullet(b, dt) {
 function finish(b) {
   if (b.returns) { b.back = true; b.hit.clear(); return; }
   if (b.blast) { burstBullet(b); return; }
+  if (b.thrown) dropWeapon(b);
   b.dead = true;
 }
 
@@ -69,7 +70,10 @@ function strike(b, nx, ny) {
   }
   if (b.returns) { b.back = true; b.hit.clear(); sound.ping(); return; }
   if (b.blast) { burstBullet(b); return; }
-  if (b.thrown) sound.thud(b.look);
+  if (b.thrown) {                             // 부딪힌 면에서 조금 튕겨 떨어집니다
+    sound.thud(b.look);
+    dropWeapon(b, Math.atan2(ny, nx) + random(-0.7, 0.7), 34);
+  }
   b.dead = true;
 }
 
@@ -106,6 +110,7 @@ function touch(b) {
     wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun, by: b.by, stopped: !b.pierce && !b.back });
     if (b.pierce > 0) { b.pierce--; continue; }
     if (b.back) continue;
+    if (b.thrown && !e.dead) dropWeapon(b, b.angle + Math.PI, 26);   // 쓰러뜨렸으면 시체에 박혀 있습니다
     b.dead = true;
     return;
   }

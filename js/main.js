@@ -8,7 +8,7 @@ function resize() {
   const kx = width / scale / world.w, ky = height / scale / world.h;
   if (kx === 1 && ky === 1 && world.scale === scale && world.dpr === dpr) return;
   Object.assign(world, { w: width / scale, h: height / scale, scale, dpr });
-  for (const o of [player, ...enemies, ...covers, ...bullets, ...corpses]) { o.x *= kx; o.y *= ky; }
+  for (const o of [player, ...enemies, ...covers, ...bullets, ...corpses, ...litter]) { o.x *= kx; o.y *= ky; }
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
 }

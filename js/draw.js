@@ -166,31 +166,8 @@ function figure(b, size, shape, fill) {       // size일 때 제 크기인 그�
   ctx.restore();
 }
 const ARROW = shapeOf('M-26-1.2H6V-5L17 0 6 5V1.2H-26zM-30-4.5h9l4 4.5-4 4.5h-9l3-4.5z');
-// 던진 무기: 손에 들었던 그림 그대로, spin의 빠르기로 돌며 날아갑니다.
-const tossed = (id, size, spin) => b => {
-  const k = b.size / size * Math.min(1, left(b) / 30);
-  ctx.save();
-  ctx.translate(b.x, b.y);
-  ctx.rotate(b.angle + b.age * spin);
-  ctx.scale(k * HELD[id].k, k * HELD[id].k);
-  withPen({ ink: COLOR.orange, hot: COLOR.orange }, () => gunSide(ctx, id));
-  ctx.restore();
-};
 const SHOTS = {                               // 무기의 look마다 다른 모양
-  knife: tossed('knife', 7, 24),
-  spear: tossed('spear', 7, 0),
-  bat: tossed('bat', 17, 17),
-  chair: tossed('chair', 24, 10),
   arrow: b => figure(b, 5, ARROW, COLOR.orange),
-  star(b) {
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    const k = b.size / 10 * Math.min(1, left(b) / 40);
-    ctx.scale(k, k);
-    ctx.rotate(b.age * 24);
-    paint(ctx, STAR, COLOR.orange, 0);
-    ctx.restore();
-  },
 };
 
 /* ───────── 조준원 ─────────
@@ -246,6 +223,7 @@ function drawWorld(dt) {
   ctx.fillRect(0, 0, world.w, world.h);
   drawAim();
   corpses.forEach(drawCorpse);
+  for (const o of litter) drawTossed(o.id, o.x, o.y, o.angle, 1, o.alpha);
   drips.forEach(drawDrip);
   enemies.forEach(drawTell);
   blasts.forEach(drawBlast);                  // 바닥에서 퍼지므로, 적과 탄은 그 위로 그대로 보입니다
@@ -253,7 +231,7 @@ function drawWorld(dt) {
   covers.forEach(drawCover);
   enemies.forEach(drawEnemy);
   drawPlayer();
-  for (const b of bullets) SHOTS[b.look](b);
+  for (const b of bullets) b.thrown ? drawTossed(b.by, b.x, b.y, b.angle + b.age * SPIN[b.by], b.size / BASE.weapon[b.by].size) : SHOTS[b.look](b);
   bits.forEach(drawBit);
   drawWalls();
   drawReel();
