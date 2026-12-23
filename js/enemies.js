@@ -24,9 +24,9 @@ const ENEMIES = {
     damage: 1, range: 260, fireEvery: 1.4, aim: 0.65, pellets: 1, fan: 0, far: 1000,
   },
   scatter: {
-    name: '산탄', note: '가까이 와서 넓게 쏩니다. 붉은 부채꼴에서 벗어나세요.', move: 'keep', attack: 'shoot', from: 0.6,
+    name: '산탄', note: '넓게 쏩니다. 가까이서 맞을수록 여러 발이 박힙니다.', move: 'keep', attack: 'shoot', from: 0.6,
     count: 3, hp: 20, speed: 95, radius: 24, turn: 2.8, stagger: 0.5,
-    damage: 2, range: 170, fireEvery: 1.8, aim: 0.8, pellets: 6, fan: 40, far: 330,
+    damage: 1, range: 170, fireEvery: 1.8, aim: 0.8, pellets: 6, fan: 40, far: 330,
   },
   sniper: {
     name: '저격', note: '멀리서 오래 겨눕니다. 한 발이 아픕니다.', move: 'keep', attack: 'shoot', from: 0.4,
