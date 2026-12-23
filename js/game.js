@@ -169,7 +169,6 @@ function update(dt) {
   shootPlayer(dt);
   for (const e of enemies) moveEnemy(e, dt);
   moveBullets(dt);
-  pickUp();
   updateEffects(dt);
   room.tick?.(dt);
 }

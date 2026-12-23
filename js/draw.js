@@ -224,7 +224,7 @@ function drawWorld(dt) {
   ctx.fillRect(0, 0, world.w, world.h);
   drawAim();
   corpses.forEach(drawCorpse);
-  for (const o of litter) drawTossed(o.id, o.x, o.y, o.angle, 1, o.alpha);
+  for (const o of litter) drawTossed(o.id, o.x, o.y, o.angle, 1, o.alpha, COLOR.dead);
   drips.forEach(drawDrip);
   enemies.forEach(drawTell);
   blasts.forEach(drawBlast);                  // 바닥에서 퍼지므로, 적과 탄은 그 위로 그대로 보입니다

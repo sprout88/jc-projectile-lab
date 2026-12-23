@@ -110,7 +110,7 @@ function touch(b) {
     wound(e, b.damage, b.angle, { knock: b.knock, stun: b.stun, by: b.by, stopped: !b.pierce && !b.back });
     if (b.pierce > 0) { b.pierce--; continue; }
     if (b.back) continue;
-    if (b.breaks) scatter(b.x, b.y, 20, { n: 12, color: COLOR.orange, angle: b.angle });   // 박살 나서 다시 주울 수 없습니다
+    if (b.breaks) scatter(b.x, b.y, 20, { n: 12, color: COLOR.orange, angle: b.angle });   // 박살 나서 바닥에 남지 않습니다
     else if (b.thrown && !e.dead) dropWeapon(b, b.angle + Math.PI, 26);   // 쓰러뜨렸으면 시체에 박혀 있습니다
     b.dead = true;
     return;
