@@ -35,7 +35,7 @@ addEventListener('hashchange', () => { const name = location.hash.slice(1); if (
 const glyphs = '대장' + WEAPON_IDS.map(id => WEAPONS[id].name).join('');   // 캔버스에 쓰는 글자
 Promise.race([Promise.all([document.fonts.ready, document.fonts.load(`20px ${DISPLAY}`, glyphs)]), wait(1500)]).catch(() => {}).then(() => {
   const asked = location.hash.slice(1);
-  enter(asked !== 'game' && ROOMS[asked] ? asked : 'title');
+  enter(asked !== 'game' && ROOMS[asked] ? asked : 'weapons');
   requestAnimationFrame(frame);
   openShutter();
 });

@@ -1,6 +1,6 @@
 // 화면: 방 사이의 문, 지시서, 상태 띠, 웨이브 알림, 일시정지, 결과
 
-let room = ROOMS.title, scene = 'title', paused = false;
+let room = ROOMS.weapons, scene = 'weapons', paused = false;
 const wait = ms => new Promise(done => setTimeout(done, ms));
 function remember(key, value) {
   try { localStorage.setItem(key, value); } catch {}
@@ -40,7 +40,7 @@ function enter(name) {
   icons = [];
   for (const b of $('tabs').children) b.dataset.go === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   resize();
-  if (room.backdrop) playShow(); else { clearRoom(); room.open(); }
+  if (!room.backdrop) { clearRoom(); room.open(); }
   if (DESKS[name]) {
     if (DESKS[name].shelf !== 'rule') buildList(DESKS[name].shelf);
     openDesk(name);
@@ -49,10 +49,6 @@ function enter(name) {
   if (name === 'weapons' || name === 'enemies') showTools();
   try { history.replaceState(null, '', '#' + (name === 'game' ? 'brief' : name)); } catch {}   // 새로고침해도 같은 방으로 돌아옵니다
 }
-
-/* ───────── 타이틀 ───────── */
-$('hint').textContent = $('title').querySelector('menu button').dataset.hint;
-for (const b of $('title').querySelectorAll('menu button')) for (const type of ['pointerenter', 'focus']) b.addEventListener(type, () => put($('hint'), b.dataset.hint));
 
 /* ───────── 지시서 ───────── */
 function buildBrief() {

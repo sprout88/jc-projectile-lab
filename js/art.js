@@ -1,4 +1,4 @@
-// 그림: 무기와 플레이어와 적의 실루엣. 게임 화면, 목록의 아이콘, 타이틀의 선화가 모두 같은 그림을 씁니다
+// 그림: 무기와 플레이어와 적의 실루엣. 게임 화면과 목록의 아이콘이 모두 같은 그림을 씁니다
 
 const shapeOf = d => new Path2D(d);
 const disc = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, TAU); return p; };

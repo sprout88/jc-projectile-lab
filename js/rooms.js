@@ -1,11 +1,11 @@
-// 방: 타이틀, 본 게임 준비, 본 게임, 무기 연구실, 적 연구실. 싸움의 규칙은 어디서나 같고, 방마다 다른 일만 여기에 적습니다
+// 방: 무기 연구실(처음 뜨는 방), 본 게임 준비, 본 게임, 적 연구실. 싸움의 규칙은 어디서나 같고, 방마다 다른 일만 여기에 적습니다
 
 /* 방이 가질 수 있는 것
      open     들어왔을 때와 다시 시작할 때        tick(dt)    걸음마다
      dry      탄약이 떨어졌을 때                  killed(e)   적이 쓰러졌을 때
      fell     플레이어가 쓰러졌을 때              tuned       슬라이더를 움직였을 때
      endless, immortal, frozen   탄약 무한, 무적, 적 멈춤
-     backdrop 싸우지 않고 선화만 그리는 방 */
+     backdrop 싸우지 않는 방 */
 
 /* ───────── 본 게임 ───────── */
 const battle = {
@@ -77,7 +77,6 @@ function addDummy(home, born = 0.5) {
 }
 
 const ROOMS = {
-  title: { backdrop: true },
   brief: { backdrop: true },
 
   game: {

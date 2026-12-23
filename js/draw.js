@@ -247,7 +247,12 @@ function drawThumbs() {
 
 /* ───────── 한 장면 ───────── */
 function draw(dt = 0) {
-  if (room.backdrop) { drawBackdrop(); return; }
+  if (room.backdrop) {                        // 지시서 뒤는 검게 비워 둡니다
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = COLOR.black;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
   const goal = mood.night ? 1 : 0;
   if (goal !== mood.goal) {                   // 흑백이 뒤집힙니다
     mood.goal = goal;
@@ -276,36 +281,4 @@ function drawWorld(dt) {
   drawBoss();
   drawReticle(dt);
   drawThumbs();
-}
-
-/* ───────── 타이틀의 선화 ─────────
-   검은 바탕에 무기 한 자루가 선을 긋듯 나타났다가, 한참 뒤 지워지고 다음 무기가 나타납니다. 타이틀에서 움직이는 것은 이것뿐입니다. */
-const show = { at: Math.floor(Math.random() * WEAPON_IDS.length), line: 0 };
-function playShow() {
-  timeline.ui = timeline.ui.filter(t => t.o !== show);
-  if (room !== ROOMS.title) return;
-  show.at = (show.at + 1) % WEAPON_IDS.length;
-  show.line = 0;
-  tween(show, { line: 1 }, 1.4, Ease.cubicOut, { line: 'ui', done: () => tween(show, { line: 0 }, 0.6, Ease.cubicOut, { line: 'ui', delay: 5, done: playShow }) });
-}
-
-function drawBackdrop() {
-  const w = canvas.width, h = canvas.height, tall = h > w, k = 3.5 * Math.min(w / (tall ? 640 : 1300), h / 760);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = COLOR.black;
-  ctx.fillRect(0, 0, w, h);
-  if (room !== ROOMS.title) return;           // 지시서 뒤는 비워 둡니다
-  const s = SIDE[WEAPON_IDS[show.at]], dash = 1100;   // 가장 긴 윤곽보다 긴 점선 하나를 밀어 넣으면, 선이 그어지는 것처럼 보입니다
-  ctx.setTransform(k, 0, 0, k, w * (tall ? 0.5 : 0.29) - 80 * k, h * (tall ? 0.46 : 0.66) - 32 * k);
-  ctx.setLineDash([dash, dash]);
-  ctx.lineDashOffset = dash * (1 - show.line);
-  ctx.lineWidth = 0.9;
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = DAY.white;
-  ctx.stroke(s.body);
-  if (s.hot) {
-    ctx.strokeStyle = COLOR.orange;
-    ctx.stroke(s.hot);
-  }
-  ctx.setLineDash([]);
 }

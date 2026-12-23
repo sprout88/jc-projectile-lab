@@ -15,8 +15,8 @@ function release() {
 const fighting = () => !room.backdrop && !paused && !going && $('result').hidden;
 
 /* ───────── 키보드 ───────── */
-// 지금 떠 있는 메뉴. 화살표로 오르내립니다.
-const menuButtons = () => paused || scene === 'title' ? [...$(paused ? 'pause' : 'title').querySelectorAll('menu button')] : [];
+// 일시정지 메뉴. 화살표로 오르내립니다.
+const menuButtons = () => paused ? [...$('pause').querySelectorAll('menu button')] : [];
 
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || going) return;
@@ -38,12 +38,11 @@ addEventListener('keydown', e => {
   const inLab = scene === 'weapons' || scene === 'enemies';
   if (code === 'Escape') {
     if (scene === 'game' && $('result').hidden) setPaused(!paused);
-    else if (scene !== 'title') go(scene === 'game' ? 'brief' : 'title');
+    else if (scene === 'game') go('brief');
   } else if (code === 'KeyM') ACTS.sound();
   else if (code === 'KeyI') ACTS.night();
   else if (code === 'KeyR' && fighting()) dropGun();
   else if (code === 'Enter' && !control) {
-    if (scene === 'title') go('brief');
     if (scene === 'brief' && !$('start').disabled) go('game');
     if (!$('result').hidden && !$('result').inert) go('game');
   } else if (inLab && (code === 'KeyQ' || code === 'KeyE')) nextGun(code === 'KeyE' ? 1 : -1);
