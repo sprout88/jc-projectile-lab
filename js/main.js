@@ -8,10 +8,9 @@ function resize() {
   const kx = width / scale / world.w, ky = height / scale / world.h;
   if (kx === 1 && ky === 1 && world.scale === scale && world.dpr === dpr) return;
   Object.assign(world, { w: width / scale, h: height / scale, scale, dpr });
-  for (const o of [player, ...player.scarf, ...enemies, ...covers, ...bullets]) { o.x *= kx; o.y *= ky; }
+  for (const o of [player, ...enemies, ...covers, ...bullets]) { o.x *= kx; o.y *= ky; }
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-  resizeGround(canvas.width, canvas.height);
 }
 new ResizeObserver(() => { resize(); draw(); }).observe($('stage'));
 
@@ -21,10 +20,7 @@ function frame(now) {
   const real = clamp((now - before) / 1000, 0, 0.05);
   before = now;
   runTweens('ui', real);
-  if (!room.backdrop && !paused) {
-    if (hold > 0) hold -= real;               // 큰 타격 뒤의 짧은 멈춤
-    else for (let left = real * RULES.pace * slow.k; left > 1e-6; left -= 1 / 60) update(Math.min(left, 1 / 60));
-  }
+  if (!room.backdrop && !paused) for (let rest = real * RULES.pace * slow.k; rest > 1e-6; rest -= 1 / 60) update(Math.min(rest, 1 / 60));
   draw(real);
   drawIcons();
   drawPlate(real);
@@ -36,7 +32,7 @@ setNight(recall('jc-projectile-lab.night') === '1');
 addEventListener('hashchange', () => { const name = location.hash.slice(1); if (ROOMS[name] && name !== scene) go(name); });
 
 // 문을 닫은 채로 시작해서, 글꼴이 오면 엽니다. 오지 않아도 1초 반 뒤에는 엽니다.
-const glyphs = '0123456789+!격파연속체력대장표적' + WEAPON_IDS.map(id => WEAPONS[id].name).join('');   // 캔버스에 쓰는 글자
+const glyphs = '대장' + WEAPON_IDS.map(id => WEAPONS[id].name).join('');   // 캔버스에 쓰는 글자
 Promise.race([Promise.all([document.fonts.ready, document.fonts.load(`20px ${DISPLAY}`, glyphs)]), wait(1500)]).catch(() => {}).then(() => {
   const asked = location.hash.slice(1);
   enter(asked !== 'game' && ROOMS[asked] ? asked : 'title');

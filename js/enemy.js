@@ -41,8 +41,6 @@ const ATTACK = {
     if (e.wait > 0 || (!ringNext && Math.abs(s.off) > 0.3)) return e.wind > 0 ? 0.25 : 1;
     if (ringNext) volley(e, Math.round(e.def.pellets * 2.2), 360); else volley(e, e.def.pellets, e.def.fan);
     e.volleys++;
-    e.squash.v += 10;
-    shake(5);
     e.wait = e.def.fireEvery * rage;
     return 1;
   },
@@ -63,7 +61,6 @@ const ATTACK = {
       e.wind += dt / 0.45;
       if (e.wind < 1) return 0.05;
       Object.assign(e, { mode: 'dash', clock: 0.26, wind: 0 });
-      e.squash.v += 12;
       sound.dash();
       return 0;
     }
@@ -88,7 +85,7 @@ const ATTACK = {
     return s.gap < reach + 6 ? 0 : 1;
   },
 
-  fuse(e, dt, s) {                            // 달라붙으면 불이 붙고, 점점 빨리 깜빡이다가 터집니다
+  fuse(e, dt, s) {                            // 달라붙으면 불이 붙고, 붉은 원이 다 차면 터집니다
     if (e.mode !== 'lit') {
       if (s.gap < e.def.radius + BODY + 44) { e.mode = 'lit'; e.clock = e.def.fuse; sound.fuse(); }
       return 1;
@@ -106,7 +103,6 @@ const ATTACK = {
     if (e.wind < 1) return touching ? 0.2 : 1;
     e.wind = 0;
     e.wait = e.def.fireEvery;
-    e.squash.v += 12;
     sound.dash();
     hurtPlayer(s.toward, e.def.damage, 300);
     return 0;
@@ -138,8 +134,6 @@ function volley(e, n, fan) {
     });
   }
   e.jolt.v += 170;
-  e.squash.v -= 4;
-  ring(e.x + Math.cos(e.angle) * tip, e.y + Math.sin(e.angle) * tip, { from: 3, to: 16 + n, width: 6, life: 0.2, color: COLOR.red });
   sound.enemyShot(d.boss);
 }
 
@@ -179,18 +173,13 @@ function moveEnemy(e, dt) {
   if (e.dead) return;
   e.t += dt;
   settle(e.jolt, dt);
-  settle(e.squash, dt);
   e.hurt = Math.max(0, e.hurt - dt * 8);
-  e.shown = mix(e.shown, Math.max(0, e.hp), easeTo(dt, 5));
+  e.shown = mix(e.shown, Math.max(0, e.hp), easeTo(dt, 14));
   if (e.born < 1) {
     if ((e.born += dt / BIRTH) < 1) return;
-    e.born = 1;                               // 쿵 하고 내려앉습니다
-    e.squash.v -= 12;
-    sound.land(d.boss);
-    shake(d.boss ? 12 : 1.5);
-    burst(e.x, e.y + d.radius * 0.5, { n: 6, far: [d.radius, d.radius * 2.2], r: [3, 6], life: [0.25, 0.45], shape: 'puff', colors: [COLOR.shade] });
+    e.born = 1;
   }
-  const fromX = e.x, fromY = e.y, still = d.move === 'still';
+  const still = d.move === 'still';
   if (e.stun > 0) {                           // 경직: 움직이지도 쏘지도 못하고, 발사 대기도 멈춥니다
     e.vx = e.vy = 0;
     if ((e.stun -= dt) <= 0 && RULES.staggerReset) e.wait = d.fireEvery;
@@ -212,7 +201,6 @@ function moveEnemy(e, dt) {
   const edge = WALL + d.radius;
   e.x = clamp(e.x, edge, world.w - edge);
   e.y = clamp(e.y, edge, world.h - edge);
-  e.step += Math.hypot(e.x - fromX, e.y - fromY) / 9;
 }
 
 function pushOut(e, o, need, k) {

@@ -15,11 +15,8 @@ function steer() {
 
 function movePlayer(dt) {
   settle(player.jolt, dt);
-  settle(player.squash, dt);
-  player.hurt = Math.max(0, player.hurt - dt * 5);
   player.mercy = Math.max(0, player.mercy - dt);
   player.got += dt;
-  player.flash += dt;
   if (over === 'lost') return;
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   const speed = RULES.speed * (firing() ? WEAPONS[player.gun].firePace : 1);
@@ -40,14 +37,7 @@ function movePlayer(dt) {
     player.y = clamp(player.y, WALL + BODY, world.h - WALL - BODY);
   }
   aim();
-  const moved = Math.hypot(player.x - fromX, player.y - fromY);
-  settleAim(moved, dt);
-  const planted = Math.floor(player.step / Math.PI);
-  player.step += moved / 13;
-  if (Math.floor(player.step / Math.PI) !== planted) {   // 발을 디딜 때마다 먼지가 입니다
-    sound.step();
-    if (moved > 1) bit({ x: player.x, y: player.y + 8, shape: 'puff', to: Math.atan2(-player.vy, -player.vx) + random(-0.6, 0.6), far: random(10, 24), r: random(2.5, 4.5), life: 0.35, color: COLOR.shade });
-  }
+  settleAim(Math.hypot(player.x - fromX, player.y - fromY), dt);
 }
 
 /* ───────── 조준 ───────── */
@@ -81,11 +71,9 @@ function shootPlayer(dt) {
   if (player.load && (player.load = Math.max(0, player.load - dt)) === 0) {
     player.ammo = WEAPONS[player.gun].ammo;
     sound.ready();
-    player.squash.v += 5;
   }
   while (player.wait <= 0 && firing()) fire();
   player.wait = Math.max(0, player.wait);
-  player.brace = mix(player.brace, firing() ? 1 : 0, easeTo(dt, 14));
 }
 
 function fire() {
@@ -106,14 +94,7 @@ function fire() {
   player.kx -= cos * w.kick;
   player.ky -= sin * w.kick;
   player.jolt.v += 120 + Math.min(200, w.kick);
-  player.squash.v -= Math.min(7, 1.5 + w.kick * 0.025);
-  player.flash = 0;
-  shake(Math.min(7, w.kick * 0.03));
   sound.shot(id);
-  if (/slug|pellet|rail/.test(w.look)) bit({ // 튀어 나가는 탄피
-    x: player.x + cos * 14, y: player.y + sin * 14, shape: 'shell', to: player.angle + Math.PI / 2 + random(-0.4, 0.4), far: random(24, 56), lift: random(14, 26),
-    r: w.look === 'slug' ? 3 : 4.5, life: random(0.35, 0.5), spin: random(8, 16), curve: Ease.quadOut, color: COLOR.orange, bake: true,
-  });
   if (player.ammo <= 0) room.dry();
 }
 
@@ -123,22 +104,13 @@ function equip(id) {
   player.ammo = WEAPONS[id].ammo;
   player.load = 0;
   player.wait = 0;
-  player.out = 0;
-  tween(player, { out: 1 }, 0.35, Ease.backOut);
-}
-
-// 다 쓴 총을 집어 던집니다. 빙글빙글 날아가 바닥에 남습니다.
-function toss(id, angle = player.angle + Math.PI + random(-0.7, 0.7)) {
-  bit({ x: player.x, y: player.y, shape: 'gun', gun: id, to: angle, far: random(70, 120), lift: 46, r: 0.42, life: 0.6, angle: random(0, TAU), spin: random(7, 12), curve: Ease.quadOut, bake: true });
 }
 
 // 룰렛을 돌려 to에서 멈춥니다. 도는 동안에는 쏠 수 없습니다.
-function startSwap(to, first = false) {
-  const others = shuffle(WEAPON_IDS.filter(id => id !== to));
-  if (!first) toss(player.gun);
-  player.out = 0;
+function startSwap(to) {
+  const others = shuffle(WEAPON_IDS.filter(id => id !== to && id !== player.gun));
   player.ammo = 0;
-  player.swap = { t: 0, time: Math.max(0.05, RULES.swap), to, reel: [player.gun, ...others.slice(0, 7), to], tick: 0 };
+  player.swap = { t: 0, time: Math.max(0.05, RULES.swap), to, reel: [player.gun, ...others.slice(0, 3), to], tick: 0 };
 }
 const reelAt = s => Ease.cubicOut(clamp(s.t / s.time, 0, 1)) * (s.reel.length - 1);   // 처음에 빠르고 끝에서 느려집니다
 
@@ -153,7 +125,4 @@ function runSwap(dt) {
   player.got = 0;
   tally.guns++;
   sound.grab();
-  player.squash.v += 8;
-  ring(player.x, player.y, { from: 20, to: 70, width: 8, life: 0.4, color: COLOR.orange });
-  say(player.x, player.y - 78, WEAPONS[s.to].name + '!', { size: 30, life: 1.1, rise: 22, color: COLOR.yellow });
 }

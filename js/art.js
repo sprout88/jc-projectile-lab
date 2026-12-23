@@ -105,27 +105,20 @@ const SAW = shapeOf(Array.from({ length: 20 }, (_, i) => {   // 원반의 톱니
   return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
 }).join('') + 'z');
 
-function saw(g, spin, fill = pen.ink) {
+function saw(g, spin = 0) {
   g.save();
   g.rotate(spin);
-  paint(g, SAW, fill);
-  paint(g, disc(0, 0, 5.5), pen.hot, 0);
-  paint(g, disc(0, 0, 2), pen.paper, 0);
+  paint(g, SAW, pen.hot);
+  paint(g, disc(0, 0, 4), pen.paper, 0);
   g.restore();
 }
 
-function gunTop(g, id, { out = 1, back = 0, ready = true, spin = 0 } = {}) {   // out은 꺼내 든 정도, back은 뒤로 밀린 거리
+function gunTop(g, id, back) {                // back은 뒤로 밀린 거리
   const s = TOP[id];
   g.save();
-  g.translate(8 - back, 0);
-  g.scale(out, out);
-  g.translate(-8, 0);
-  if (id === 'disc') {
-    if (ready) { g.translate(22, 0); saw(g, spin); }
-  } else {
-    paint(g, s.body);
-    if (s.hot && ready) paint(g, s.hot, pen.hot, 1.5);
-  }
+  g.translate(-back, 0);
+  if (id === 'disc') { g.translate(22, 0); saw(g); } else paint(g, s.body);
+  if (s.hot) paint(g, s.hot, pen.hot, 0);
   g.restore();
 }
 
@@ -160,7 +153,8 @@ const PART = {
 // 조준과 발사: 쏘기 전에는 총을 뒤로 당겼다가(wind), 쏘는 순간 튕겨 나갑니다(jolt).
 const pulled = s => s.wind * 5 + s.jolt;
 
-/* s: angle 바라보는 각도, wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리, step 걸음의 위상, t 시간, guard 방패 너비(라디안) */
+/* s: angle 바라보는 각도, wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리, guard 방패 너비(라디안)
+   가만히 있을 때는 그림도 가만히 있습니다. 공격을 준비할 때만 총이나 주먹을 뒤로 당깁니다 */
 const FOE_ART = {
   gunner(g, s) {
     g.rotate(s.angle);
@@ -173,17 +167,17 @@ const FOE_ART = {
   },
   rusher(g, s) {
     g.rotate(s.angle);
-    const swing = Math.sin(s.step) * 4 * (1 - s.wind), cock = s.wind * 9 - s.jolt;
+    const cock = s.wind * 9 - s.jolt;
     paint(g, PART.horns);
     paint(g, disc(-4, 0, 8));
-    paint(g, disc(14 + swing - cock, -12.5, 6.5));
-    paint(g, disc(14 - swing - cock, 12.5, 6.5));
-    paint(g, PART.visor, s.wind > 0.05 ? pen.danger : pen.paper, 0);
+    paint(g, disc(14 - cock, -12.5, 6.5));
+    paint(g, disc(14 - cock, 12.5, 6.5));
+    paint(g, PART.visor, pen.paper, 0);
   },
   flanker(g, s) {
     g.rotate(s.angle);
     g.save(); g.translate(-pulled(s), 0); paint(g, PART.stub); g.restore();
-    g.save(); g.scale(1, 1 + Math.sin(s.step) * 0.05); paint(g, PART.wing); g.restore();
+    paint(g, PART.wing);
     paint(g, disc(-1, 0, 6.5));
     g.save(); g.scale(0.75, 0.75); paint(g, PART.visor, pen.paper, 0); g.restore();
     glint(g, 28 - pulled(s), s.wind);
@@ -211,14 +205,13 @@ const FOE_ART = {
     paint(g, PART.shoulders);
     paint(g, PART.arms);
     paint(g, PART.head);
-    paint(g, PART.visor, s.wind > 0.05 ? pen.danger : pen.paper, 0);
+    paint(g, PART.visor, pen.paper, 0);
     if (!s.guard) return;
     g.save();
     g.translate(-s.wind * 6 - s.jolt, 0);     // 방패를 당겼다가 내지릅니다
     g.beginPath();
     g.arc(0, 0, 25, -s.guard / 2, s.guard / 2);
-    for (const [width, fill, dash] of [[10.5, pen.paper, []], [7.5, pen.ink, []], [1.8, pen.paper, [3, 7]]]) {
-      g.setLineDash(dash);
+    for (const [width, fill] of [[10.5, pen.paper], [7.5, pen.ink]]) {
       g.lineWidth = width;
       g.strokeStyle = fill;
       g.stroke();
@@ -229,20 +222,13 @@ const FOE_ART = {
     g.rotate(s.angle);
     paint(g, PART.cap);
     paint(g, disc(0, 0, 19));
-    const beat = s.wind > 0 ? 0.5 + 0.5 * Math.sin(s.wind * s.wind * 60) : 0.5 + 0.5 * Math.sin(s.t * 5);   // 터질 때가 가까울수록 빨리 깜빡입니다
-    g.lineWidth = 2;
-    g.strokeStyle = pen.paper;
-    g.stroke(disc(0, 0, 13));
-    paint(g, disc(0, 0, 5 + beat * 2 + s.wind * 6), pen.danger, 0);
+    paint(g, disc(0, 0, 7), pen.danger, 0);
   },
   splitter(g, s) {
-    g.rotate(s.angle * 0.5 + s.t * 0.4);
-    const lobes = [0, 1, 2].map(i => {        // 세 덩이가 젤리처럼 따로 출렁입니다
-      const a = i * TAU / 3, far = 9 + Math.sin(s.t * 4 + i * 2) * 1.2;
-      return [Math.cos(a) * far, Math.sin(a) * far, 11 + Math.sin(s.t * 4 + i * 2 + 1) * 0.8, a];
-    });
-    for (const [x, y, r] of lobes) paint(g, disc(x, y, r), pen.ink, 5);
-    for (const [x, y, r] of lobes) paint(g, disc(x, y, r), pen.ink, 0);
+    g.rotate(s.angle);
+    const lobes = [0, 1, 2].map(i => [Math.cos(i * TAU / 3) * 9, Math.sin(i * TAU / 3) * 9]);
+    for (const [x, y] of lobes) paint(g, disc(x, y, 11), pen.ink, 5);
+    for (const [x, y] of lobes) paint(g, disc(x, y, 11), pen.ink, 0);
     paint(g, disc(0, 0, 9), pen.ink, 0);
     for (const [x, y] of lobes) {
       paint(g, disc(x, y, 4), pen.paper, 0);
@@ -264,22 +250,20 @@ const FOE_ART = {
   },
   boss(g, s) {
     g.rotate(s.angle);
-    for (const y of [-14.5, 14.5]) {      // 무한궤도: 흰 마디가 걸음에 맞춰 흐릅니다
+    for (const y of [-14.5, 14.5]) {          // 무한궤도
       paint(g, shapeOf(`M-17 ${y - 5}h31q4 5 0 10h-31q-4-5 0-10z`), pen.ink, 1.4);
       g.strokeStyle = pen.paper;
       g.lineWidth = 1;
       g.beginPath();
-      for (let x = -15 + (s.step * 1.5 % 4 + 4) % 4; x < 14; x += 4) { g.moveTo(x, y - 3); g.lineTo(x, y + 3); }
+      for (let x = -15; x < 14; x += 4) { g.moveTo(x, y - 3); g.lineTo(x, y + 3); }
       g.stroke();
     }
     paint(g, PART.hull, pen.ink, 1.4);
     g.save(); g.translate(-pulled(s) * 0.7, 0); paint(g, PART.barrels, pen.ink, 1.4); g.restore();
     paint(g, disc(-3, 0, 9.5), pen.ink, 1.4);
-    paint(g, PART.star, s.wind > 0.05 ? pen.danger : pen.paper, 0);
-    glint(g, 28 - pulled(s), s.wind * 0.7);
+    paint(g, PART.star, pen.paper, 0);
   },
   dummy(g, s) {                               // 무기 연구실의 표적
-    g.rotate(Math.sin(s.t * 1.5) * 0.06);
     paint(g, disc(0, 0, 20));
     for (const [r, width] of [[14.5, 2.4], [8.5, 2.4]]) {
       g.lineWidth = width;
@@ -296,25 +280,20 @@ function glint(g, x, wind) {
   paint(g, disc(x, 0, 1.5 + wind * 4), pen.danger, 1.5);
 }
 
-const STILL = { angle: 0, wind: 0, jolt: 0, step: 0, t: 0, guard: 0 };
-function foeArt(g, type, s = {}) {
+function foeArt(g, type, s) {
   g.save();
-  FOE_ART[type](g, { ...STILL, ...s });
+  FOE_ART[type](g, { angle: 0, wind: 0, jolt: 0, guard: 0, ...s });
   g.restore();
 }
 
-// 플레이어: 먹색 적들 사이에서 바로 찾을 수 있게 머리가 희고, 주황색 띠를 둘렀습니다.
-function heroArt(g, id, s = {}) {
+// 플레이어: 먹색 적들 사이에서 바로 찾을 수 있게 몸 전체가 주황색 한 가지입니다.
+function heroArt(g, id, { angle = 0, back = 0 } = {}) {
   g.save();
-  g.rotate(s.angle ?? 0);
+  g.rotate(angle);
   if (id === 'flamer') for (const y of [-7, 7]) paint(g, disc(-15, y, 7));   // 등에 멘 연료통
-  paint(g, PART.shoulders);
-  paint(g, PART.arms);
-  if (id) gunTop(g, id, s);
-  paint(g, PART.head, pen.paper, 0);
-  g.lineWidth = 3.2;
-  g.strokeStyle = pen.ink;
-  g.stroke(PART.head);
-  paint(g, PART.visor, pen.hot, 0);
+  paint(g, PART.shoulders, pen.hot);
+  paint(g, PART.arms, pen.hot);
+  if (id) gunTop(g, id, back);
+  paint(g, PART.head, pen.hot);
   g.restore();
 }

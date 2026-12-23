@@ -53,7 +53,6 @@ const ENEMIES = {
     damage: 1, range: 200, fireEvery: 2.1, bulletSpeed: 270, bulletSize: 8, pellets: 7, fan: 110, homing: 0,
   },
 };
-const ENEMY_IDS = Object.keys(ENEMIES);
 const DUMMY = { name: '표적', move: 'still', attack: 'none', hp: 100, speed: 0, radius: 22, turn: 0, stagger: 0 };   // 무기 연구실의 표적
 const miniOf = d => ({ ...d, hp: Math.max(5, d.hp / 4), speed: d.speed * 2.2, radius: d.radius * 0.5, turn: 7, split: 0, mini: true });   // 분열이 갈라져 나온 작은 것
 

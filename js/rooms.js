@@ -3,8 +3,8 @@
 /* 방이 가질 수 있는 것
      open     들어왔을 때와 다시 시작할 때        tick(dt)    걸음마다
      dry      탄약이 떨어졌을 때                  killed(e)   적이 쓰러졌을 때
-     hit      적이 맞았을 때                      fell        플레이어가 쓰러졌을 때
-     tuned    슬라이더를 움직였을 때              endless, immortal, frozen   탄약 무한, 무적, 적 멈춤
+     fell     플레이어가 쓰러졌을 때              tuned       슬라이더를 움직였을 때
+     endless, immortal, frozen   탄약 무한, 무적, 적 멈춤
      backdrop 싸우지 않고 선화만 그리는 방 */
 
 /* ───────── 본 게임 ───────── */
@@ -46,7 +46,6 @@ function nextWave() {
   battle.rush = 3 + battle.at;                // 처음 몇은 한꺼번에, 나머지는 하나씩 나옵니다
   const fresh = [...new Set(battle.queue)].filter(type => !battle.met.has(type)), boss = battle.queue.some(type => ENEMIES[type].boss);
   fresh.forEach(type => battle.met.add(type));
-  mood.boss = boss;                           // 대장이 나오면 흑백이 뒤집힙니다
   sound.wave(boss);
   banner(boss ? '대장 등장' : `웨이브 ${battle.at + 1}`, fresh.length ? fresh.map(type => ENEMIES[type].name).join(' · ') + ' 등장' : `적 ${battle.queue.length}명`, boss ? 'alarm' : '');
 }
@@ -54,10 +53,8 @@ function nextWave() {
 function win() {
   over = 'won';
   tally.time = clock;
-  slow.k = calm.matches ? 1 : 0.18;
-  tween(slow, { k: 1 }, 1.3, Ease.expoIn, { line: 'ui' });
-  for (const b of bullets) if (!b.mine) { b.dead = true; ring(b.x, b.y, { from: b.r, to: 30, width: 4, life: 0.5, color: COLOR.grey }); }
-  after(1.7, showResult, 'ui');
+  for (const b of bullets) if (!b.mine) b.dead = true;
+  after(1.2, showResult, 'ui');
 }
 
 /* ───────── 연구실 ───────── */
@@ -79,18 +76,6 @@ function addDummy(home, born = 0.5) {
   e.home = home;
 }
 
-// 피해 숫자. 불길처럼 잘게 여러 번 맞는 것은 잠깐 모아서 한 번에 띄웁니다.
-function count(e, damage) {
-  if (!e.sum) e.sumAt = clock;
-  e.sum = (e.sum ?? 0) + damage;
-  if (e.hp <= 0) flushCount(e);
-}
-function flushCount(e) {
-  if (!e.sum) return;
-  say(e.x + random(-10, 10), e.y - e.def.radius - 12, String(e.sum), { size: 17 + Math.min(17, e.sum * 0.5), life: 0.7 });
-  e.sum = 0;
-}
-
 const ROOMS = {
   title: { backdrop: true },
   brief: { backdrop: true },
@@ -101,12 +86,11 @@ const ROOMS = {
       Object.assign(battle, { waves: planWaves(), at: -1, met: new Set() });
       battle.total = battle.left = battle.waves.flat().reduce((n, type) => n + worth(type), 0);
       bag = [];
-      startSwap(nextWeapon(), true);          // 첫 무기도 룰렛이 정합니다
+      startSwap(nextWeapon());          // 첫 무기도 룰렛이 정합니다
       nextWave();
     },
     tick(dt) {
       if (over) return;
-      if (!enemies.some(e => e.born >= 1)) tally.last += dt;   // 쓰러뜨릴 적이 없는 동안에는 연속이 끊기지 않습니다
       if (battle.rest > 0) { battle.rest -= dt; return; }
       if (battle.clear) { nextWave(); return; }
       battle.drip -= dt;
@@ -118,25 +102,12 @@ const ROOMS = {
       if (battle.queue.length || enemies.length || battle.at >= battle.waves.length - 1) return;
       battle.clear = true;
       battle.rest = 0.6;
-      if (player.hp < RULES.hp) {             // 웨이브를 넘기면 한 칸 회복합니다
-        player.hp++;
-        say(player.x, player.y - 44, '체력 +1', { size: 22, life: 1 });
-      }
+      player.hp = Math.min(RULES.hp, player.hp + 1);   // 웨이브를 넘기면 한 칸 회복합니다
       sound.clear();
     },
     dry() { startSwap(nextWeapon()); },
-    killed(e) {
-      battle.left--;
-      popCount();
-      const streak = tally.combo > 1 && tally.last === clock;
-      say(e.x, e.y - e.def.radius - 10, streak ? `${tally.combo}연속!` : '격파!', { size: e.def.boss ? 54 : streak ? 24 + Math.min(16, tally.combo * 2) : 24, color: streak ? COLOR.yellow : COLOR.orange });
-      if (battle.left <= 0 && !over) win();
-    },
-    fell() {
-      slow.k = calm.matches ? 1 : 0.3;
-      tween(slow, { k: 1 }, 1, Ease.expoIn, { line: 'ui' });
-      after(1.4, showResult, 'ui');
-    },
+    killed() { if (--battle.left <= 0 && !over) win(); },
+    fell() { after(1.2, showResult, 'ui'); },
   },
 
   weapons: {
@@ -151,10 +122,8 @@ const ROOMS = {
         const sway = lab.moving ? Math.sin(clock * 1.6 + e.home[0] * 20) * 74 : 0;
         e.x = mix(e.x, e.home[0] * world.w, easeTo(dt, 4));
         e.y = mix(e.y, e.home[1] * world.h + sway, easeTo(dt, lab.moving ? 9 : 4));
-        if (e.sum && clock - e.sumAt > 0.12) flushCount(e);
       }
     },
-    hit: count,
     dry: refill,
     killed(e) { after(0.6, () => addDummy(e.home)); },
     endless: () => lab.endless,
@@ -167,10 +136,6 @@ const ROOMS = {
       equip(lab.weapon);
       callEnemies();
     },
-    tick() {
-      for (const e of enemies) if (e.sum && clock - e.sumAt > 0.12) flushCount(e);
-    },
-    hit: count,
     dry: refill,
     killed(e) {
       if (!e.def.mini) after(0.9, () => {
@@ -181,7 +146,7 @@ const ROOMS = {
       after(1.3, () => {
         over = '';
         Object.assign(player, { hp: RULES.hp, mercy: 1.5, born: 0, kx: 0, ky: 0 });
-        tween(player, { born: 1 }, 0.5, Ease.bounceOut);
+        tween(player, { born: 1 }, 0.4, Ease.cubicOut);
         equip(player.gun);
       });
     },

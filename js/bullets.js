@@ -3,7 +3,7 @@
 const BULLET_LIMIT = 1500;                    // 슬라이더를 끝까지 올려도 멈추지 않게, 넘치면 가장 오래된 탄부터 지웁니다
 function launch(o) {
   if (bullets.length >= BULLET_LIMIT) bullets.shift();
-  bullets.push({ age: 0, gone: 0, damage: 1, knock: 0, pierce: 0, bounce: 0, homing: 0, blast: 0, chain: 0, returns: false, back: false, hit: new Set(), trail: [], pop: 0, ...o });
+  bullets.push({ age: 0, gone: 0, damage: 1, knock: 0, pierce: 0, bounce: 0, homing: 0, blast: 0, chain: 0, returns: false, back: false, hit: new Set(), pop: 0, ...o });
 }
 
 function moveBullets(dt) {
@@ -12,9 +12,6 @@ function moveBullets(dt) {
     b.pop = Math.max(0, b.pop - dt * 5);
     steerBullet(b, dt);
     if (b.look === 'flame') b.r = b.size * (0.5 + 1.7 * Math.min(1, b.gone / b.range));   // 불길은 나아가며 부풉니다
-    if (b.look === 'seeker' || b.look === 'missile' || b.look === 'disc') { b.trail.push(b.x, b.y); if (b.trail.length > 20) b.trail.splice(0, 2); }
-    if ((b.look === 'rocket' || b.look === 'missile') && Math.random() < dt * 45)
-      bit({ x: b.x - Math.cos(b.angle) * 12, y: b.y - Math.sin(b.angle) * 12, shape: 'puff', to: b.angle + Math.PI + random(-0.5, 0.5), far: random(6, 26), r: random(3, 6), life: random(0.25, 0.5), color: Math.random() < 0.3 ? COLOR.grey : COLOR.shade });
     const speed = b.speed * (b.look === 'rocket' ? Math.min(1.2, 0.4 + b.age * 2.6) : 1);   // 로켓은 천천히 떠나 빨라집니다
     const steps = Math.max(1, Math.ceil(speed * dt / clamp(b.r, 3, 9))), hop = speed * dt / steps;   // 빠른 탄이 적을 건너뛰지 않게 나눠서 움직입니다
     for (let i = 0; i < steps && !b.dead; i++) {
@@ -32,7 +29,7 @@ function moveBullets(dt) {
 function steerBullet(b, dt) {
   if (b.back) {
     b.angle = Math.atan2(player.y - b.y, player.x - b.x);
-    if (dist(b, player) < BODY + b.r) { b.dead = true; sound.grab(); player.squash.v += 4; }
+    if (dist(b, player) < BODY + b.r) { b.dead = true; sound.grab(); }
     return;
   }
   if (!b.homing) return;
@@ -54,7 +51,6 @@ function finish(b) {
   if (b.returns) { b.back = true; b.hit.clear(); return; }
   if (b.blast) { burstBullet(b); return; }
   b.dead = true;
-  if (b.look !== 'flame') ring(b.x, b.y, { from: 2, to: b.r * 2.2, width: 3, life: 0.2, color: b.mine ? COLOR.orange : COLOR.red });
 }
 
 function burstBullet(b) {
@@ -72,15 +68,11 @@ function strike(b, nx, ny) {
     b.hit.clear();
     b.pop = 1;
     sound.ping();
-    ring(b.x, b.y, { from: 3, to: 20, width: 5, life: 0.25, color: COLOR.orange });
     return;
   }
   if (b.returns) { b.back = true; b.hit.clear(); sound.ping(); return; }
   if (b.blast) { burstBullet(b); return; }
   b.dead = true;
-  if (b.look === 'flame') return;
-  sound.wall();
-  burst(b.x, b.y, { n: 4, angle: Math.atan2(ny, nx), wide: 1.1, far: [10, 44], r: [2, 5], life: [0.15, 0.35], shape: 'spark', colors: [b.mine ? COLOR.orange : COLOR.red, COLOR.ink] });
 }
 
 const near = (b, o, r) => Math.hypot(b.x - o.x, b.y - o.y) < r;
@@ -92,7 +84,6 @@ function touch(b) {
     b.x = clamp(b.x, edge, world.w - edge);
     b.y = clamp(b.y, edge, world.h - edge);
     if (b.back) return;
-    if (!b.bounce && !b.blast && b.look !== 'flame' && !b.returns) onGround(g => paint(g, disc(b.x, b.y, 3), COLOR.grey, 0));   // 총알 자국
     if (nx) strike(b, nx, 0);
     if (ny && !b.dead && !b.back) strike(b, 0, ny);
     return;
@@ -103,7 +94,7 @@ function touch(b) {
     const a = Math.atan2(b.y - cover.y, b.x - cover.x), far = COVER_RADIUS + b.r + 0.5;
     b.x = cover.x + Math.cos(a) * far;
     b.y = cover.y + Math.sin(a) * far;
-    if (!b.blast) hitCover(cover, b.mine ? b.damage : b.damage * 10, b.angle);
+    if (!b.blast) hitCover(cover, b.mine ? b.damage : b.damage * 10);
     strike(b, Math.cos(a), Math.sin(a));
     return;
   }
@@ -112,8 +103,7 @@ function touch(b) {
     if (m.mine || !m.homing || m.dead || !near(b, m, m.r + b.r + 4)) continue;
     m.dead = true;
     sound.crack();
-    ring(m.x, m.y, { from: 4, to: 34, width: 8, life: 0.3, color: COLOR.red });
-    burst(m.x, m.y, { n: 8, far: [16, 60], r: [3, 6], colors: [COLOR.ink, COLOR.red] });
+    scatter(m.x, m.y, m.r * 2, { n: 5, color: COLOR.red });
     if (b.blast) burstBullet(b); else if (b.pierce > 0) b.pierce--; else if (!b.back) b.dead = true;
     if (b.dead) return;
   }
@@ -144,7 +134,6 @@ function touch(b) {
 
   if (!b.mine && !over && player.mercy <= 0 && near(b, player, BODY + b.r * 0.8)) {
     b.dead = true;
-    if (b.homing) blastAt(b.x, b.y, 34);
     hurtPlayer(b.angle, b.damage);
   }
 }
@@ -157,7 +146,7 @@ function zap(from, left, damage, seen) {
     for (const e of enemies) if (!seen.has(e) && e.born >= 1 && dist(e, from) - e.def.radius < least) { least = dist(e, from) - e.def.radius; next = e; }
     if (!next) return;
     seen.add(next);
-    arcs.push({ x1: from.x, y1: from.y, x2: next.x, y2: next.y, age: 0, life: 0.2 });
+    arcTo(from, next);
     sound.zap();
     zap(next, left - 1, damage, seen);
     wound(next, damage, Math.atan2(next.y - from.y, next.x - from.x), { knock: 30 });

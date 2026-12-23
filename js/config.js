@@ -8,7 +8,7 @@ const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const mix = (a, b, t) => a + (b - a) * t;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const wrap = a => a - Math.round(a / TAU) * TAU;            // 각도 차이를 -π~π로 접습니다
-const calm = matchMedia('(prefers-reduced-motion: reduce)');   // 움직임을 줄여 달라고 한 사람에게는 흔들림과 번쩍임을 뺍니다
+const calm = matchMedia('(prefers-reduced-motion: reduce)');   // 움직임을 줄여 달라고 한 사람인지
 function shuffle(list) {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) {
@@ -20,20 +20,15 @@ function shuffle(list) {
 
 /* ───────── 색 ─────────
    흑백이 기본이고, 색은 뜻이 있을 때만 씁니다.
-   노랑과 주황은 나(내 총알, 탄약, 고른 것), 빨강은 위험(적의 총알, 공격 예고, 바닥난 체력)입니다. */
-const DAY = {                                 // 흰 종이에 먹
-  ink: '#2e2e2e', paper: '#f4f4f4', white: '#ffffff', black: '#0b0b0b',
-  faint: '#e8e8e8', line: '#dfdfdf', shade: '#d3d3d3', mark: '#d8d8d8', grey: '#8c8c8c',   // 바닥의 숫자, 격자, 연기, 흔적
+   주황은 나(내 몸, 내 탄, 탄약, 고른 것), 빨강은 위험(적의 탄, 공격 예고, 내가 다침, 바닥난 탄약과 체력)입니다. */
+const DAY = {                                 // 흰 종이에 먹. shade는 나오는 중인 적과 엄폐물, grey는 맞은 적입니다
+  ink: '#2e2e2e', white: '#ffffff', shade: '#cfcfcf', grey: '#8c8c8c',
 };
 const NIGHT = {                               // 검은 종이에 분필
-  ink: '#efefef', paper: '#101010', white: '#000000', black: '#f6f6f6',
-  faint: '#1e1e1e', line: '#292929', shade: '#3d3d3d', mark: '#2d2d2d', grey: '#868686',
+  ink: '#efefef', white: '#0b0b0b', shade: '#444444', grey: '#8c8c8c',
 };
-const COLOR = {                               // 싸움터를 그릴 때 쓰는 지금의 색
-  ...DAY, light: '#ffffff',                   // light는 불꽃과 섬광의 흰색이라 뒤집히지 않습니다
-  yellow: '#ffc800', orange: '#ff8c00', deep: '#ff5a00', red: '#f01414',
-};
-const mood = { night: false, boss: false, goal: 0, k: 0 };   // 뒤집기를 켰는지, 대장이 나왔는지(나오면 한 번 더 뒤집힙니다), 뒤집힌 정도(0~1)
+const COLOR = { ...DAY, black: '#0b0b0b', orange: '#ff8c00', red: '#f01414' };   // 싸움터를 그릴 때 쓰는 지금의 색
+const mood = { night: false, goal: 0, k: 0 };   // 뒤집기를 켰는지, 뒤집힌 정도(0~1)
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 function dye(k) {                             // 흑백만 DAY와 NIGHT 사이로 옮깁니다. 색은 그대로입니다
   for (const key in DAY) {
@@ -51,7 +46,7 @@ const WALL = 18;                              // 화면 끝에서 벽까지
 const BODY = 22;                              // 플레이어의 반지름. 그림과 모든 충돌 판정이 이 값 하나를 씁니다
 const COVER_RADIUS = 22;                      // 엄폐물의 반지름
 const TELL = 0.4;                             // 적이 쏘기 이만큼 전부터 총을 뒤로 당겨, 곧 쏜다는 것을 보여 줍니다
-const BIRTH = 1;                              // 적이 나타나는 데 걸리는 시간. 앞의 절반은 자리만 보여 주고, 뒤의 절반에 떨어집니다
+const BIRTH = 1;                              // 적이 나타나는 데 걸리는 시간. 그동안은 옅은 회색으로 자라며, 움직이지도 맞지도 않습니다
 
 /* ───────── 판의 규칙 ─────────
    본 게임 화면의 오른쪽 슬라이더가 바꾸는 값들입니다. */
