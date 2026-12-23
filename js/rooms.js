@@ -12,7 +12,6 @@ const battle = {
   rest: 0, clear: false,                      // 쉬는 시간, 웨이브를 다 비웠는지
   standing: true, setting: false, shots: 0,   // 적이 서서 기다리는 중인지, 아직 자리를 잡는 중인지, 그때까지 쏜 수
   total: 0, left: 0, met: new Set(),          // 전체 수, 남은 수, 이미 소개한 종류
-  coming: [],                                 // 다음과 다다음에 쥘 무기
   fresh: true, plan: '', hp: 0,               // 아직 시작하지 않았는지, 이 판을 짠 조건, 이 판의 최대 체력
 };
 const planKey = () => [RULES.waves, ...Object.values(ENEMIES).map(d => d.count)].join();   // 이것이 달라지면 판을 새로 짜야 합니다
@@ -41,23 +40,11 @@ function pullWeapon(held) {
   if (bag.at(-1) === held) bag.unshift(bag.pop());   // 방금 쓴 무기는 뒤로 미룹니다
   return bag.pop();
 }
-// 화면 아래에 보여 줄 두 개를 채웁니다. held는 그 앞에 쥐는 무기입니다. 그사이 꺼진 무기는 뺍니다.
-function lineUp(held) {
-  const pool = weaponPool();
-  battle.coming = battle.coming.filter(id => pool.includes(id));
-  if (battle.coming[0] === held && pool.length > 1) battle.coming.shift();
-  while (battle.coming.length < 2) battle.coming.push(pullWeapon(battle.coming.at(-1) ?? held));
-}
-function nextWeapon() {
-  const now = battle.coming.shift();
-  lineUp(now);
-  startSwap(now);
-}
-
 // 웨이브의 적이 한꺼번에 자리를 잡고 섭니다. 내가 움직이거나 쏘기 전에는 아무도 움직이지 않아, 둘러보고 계획할 수 있습니다.
 function nextWave() {
   const types = battle.waves[++battle.at];
   for (const type of types) addEnemy(type, freeSpot(ENEMIES[type].radius, 260), { born: 0.3 });
+  layProps();
   Object.assign(battle, { clear: false, standing: true, setting: true, shots: tally.fired });
   release();                                  // 누르고 있던 것은 놓은 것으로 칩니다. 새로 눌러야 시작합니다
   const fresh = [...new Set(types)].filter(type => !battle.met.has(type));
@@ -96,6 +83,7 @@ function addDummy(home, born = 0.5) {
 const ROOMS = {
   weapons: {
     open() {
+      lab.weapon ||= 'knife';
       player.x = world.w * 0.13;
       player.angle = 0;
       equip(lab.weapon);
@@ -120,7 +108,7 @@ const ROOMS = {
       equip(lab.weapon);
       callEnemies();
     },
-    dry: refill,
+    dry: () => lab.weapon ? refill() : goBare(),   // 빈손으로 고르면 빼앗은 것을 다 쓰고 다시 빈손이 됩니다
     killed() {
       after(0.9, () => {
         if (enemies.filter(o => o.type === lab.enemy).length < lab.n && enemies.length < 30) addEnemy(lab.enemy, freeSpot(ENEMIES[lab.enemy].radius, 220), { born: 0.4 });
@@ -148,8 +136,7 @@ const ROOMS = {
       Object.assign(battle, { waves: planWaves(), at: -1, rest: 0, clear: false, standing: true, setting: false, met: new Set(), fresh: true, plan: planKey(), hp: RULES.hp });
       battle.total = battle.left = battle.waves.flat().length;
       bag = [];
-      battle.coming = [pullWeapon()];
-      nextWeapon();
+      equip(pullWeapon());
       if (battle.total) nextWave();
     },
     tick(dt) {
@@ -168,7 +155,7 @@ const ROOMS = {
       sound.clear();
     },
     frozen: () => battle.standing,
-    dry: nextWeapon,
+    dry: goBare,
     killed() { if (--battle.left <= 0 && !over) win(); },
     fell() { after(1.2, showResult, 'ui'); },
     tuned(key) {                              // 대부분은 싸우는 도중에도 바로 적용되고, 적의 수나 웨이브 수가 바뀌면 판을 새로 짭니다
@@ -176,7 +163,8 @@ const ROOMS = {
         if (over !== 'lost') player.hp = clamp(player.hp + RULES.hp - battle.hp, 1, RULES.hp);
         battle.hp = RULES.hp;
       }
-      if (key === 'pool') lineUp(player.swap?.to ?? player.gun);
+      if (key === 'pool') props = props.filter(o => WEAPONS[o.id].pool);
+      if (key === 'props' && battle.total) { props.length = Math.min(props.length, RULES.props); layProps(); }
       if (key === 'coverHp') for (const o of covers) { o.hp *= RULES.coverHp / o.full; o.full = RULES.coverHp; }
       if (key === 'cover') { covers.length = Math.min(covers.length, RULES.cover); addCovers(RULES.cover - covers.length, 1); }
       clearTimeout(battle.timer);

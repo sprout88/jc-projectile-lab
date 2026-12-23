@@ -116,6 +116,7 @@ const sound = {
   thud(id) { THUDS[id]?.(); },
   swing() { VOICES.bat(); },
   grip() { thump(85, 0.2, 0.7); air(0.16, 600, 0.6, { to: 250 }); },                      // 붙잡힘
+  snap() { knock(WOOD, 420, 0.05, 0.5); air(0.05, 2200, 0.4, { kind: 'bandpass' }); thump(90, 0.12, 0.5, 0.05); },   // 목이나 팔이 꺾임
   enemyShot(big) { air(0.025, 4000, 0.3); air(big ? 0.35 : 0.15, 1300, big ? 0.7 : 0.5, { to: 240 }); thump(100, 0.12, 0.4); },
   wound() { air(0.05, 700, 0.35); knock(WOOD, 150, 0.05, 0.12); },                       // 적이 맞았지만 버팀
   kill() {                                                                               // 쓰러지고, 부스러기가 흩어짐

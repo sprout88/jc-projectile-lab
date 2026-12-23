@@ -72,7 +72,7 @@ function pick(id) {
 /* ───────── 오른쪽 패널 ───────── */
 const ROSTER = [                              // 본 게임의 패널에만 있는 묶음: 연구실의 값 가운데 판을 짜는 데 쓰는 것
   { title: '나오는 적', knobs: Object.entries(ENEMIES).map(([id, d]) => ({ ...ENEMY_KNOBS.flatMap(g => g.knobs).find(k => k.key === 'count'), from: 'enemy', id, label: d.name, tip: '한 판에 나오는 수입니다. 바꾸면 처음부터 다시 시작합니다.' })) },
-  { title: '나오는 무기', knobs: WEAPON_IDS.map(id => ({ key: 'pool', from: 'weapon', id, label: WEAPONS[id].name, tip: '끄면 이 무기는 뽑히지 않습니다. 다음 무기부터 적용됩니다.' })) },
+  { title: '나오는 무기', knobs: WEAPON_IDS.map(id => ({ key: 'pool', from: 'weapon', id, label: WEAPONS[id].name, tip: '끄면 방에 놓이지 않습니다. 적이 든 것은 그대로 빼앗을 수 있습니다.' })) },
 ];
 const racks = {};                             // 슬라이더 묶음. 한 번 만들어 두고 값만 바꿔 끼워서, 다른 것을 고르면 막대가 새 값으로 미끄러집니다
 function buildRack(shelf) {
@@ -204,9 +204,9 @@ const FACTS = {                               // 여러 슬라이더를 합친 �
     w.stun ? ['기절', seconds(w.stun)] : ['다 쓰는 시간', seconds(w.ammo * (w.fireEvery + (w.draw ?? 0)))],
   ],
   enemy: e => {
-    const w = WEAPONS[lab.weapon];
+    const w = WEAPONS[lab.weapon] ?? BARE;
     return [
-      [ro(w.name), w.damage ? `${Math.ceil(e.hp / (w.damage * (w.pellets ?? 1)))}번` : '못 죽임'],
+      [ro(w.name), w === BARE ? '붙잡기' : w.damage ? `${Math.ceil(e.hp / (w.damage * (w.pellets ?? 1)))}번` : '못 죽임'],
       ['걸음', e.speed ? `나의 ${+(e.speed / Math.max(1, RULES.speed)).toFixed(1)}배` : '제자리'],
       e.aim ? ['겨누는 시간', seconds(e.aim)] : ['공격', e.hold ? '붙잡기' : e.charge ? '찌르기' : '휘두르기'],
     ];

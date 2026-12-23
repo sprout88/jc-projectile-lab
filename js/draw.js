@@ -4,8 +4,8 @@
 // 탄이 날아갈 부채꼴: 두 변이 탄퍼짐, 호가 사거리입니다. 무기 연구실에서, 그리고 조준원이 없는 터치에서만 보입니다.
 function drawAim() {
   const testing = room === ROOMS.weapons;
-  if (!(testing || pointer.touch) || player.swap || over) return;
-  const w = WEAPONS[player.gun], half = w.arc ? w.arc * DEG / 2 : Math.min(spread(), TAU / 2), r = w.arc ? w.range : BODY + (testing ? w.range : 130);
+  if (!(testing || pointer.touch) || over) return;
+  const w = armed(), half = w.arc ? w.arc * DEG / 2 : Math.min(spread(), TAU / 2), r = w.arc ? w.range : BODY + (testing ? w.range : 130);
   ctx.strokeStyle = COLOR.shade;
   ctx.lineWidth = 1.5;
   ctx.lineJoin = 'round';
@@ -109,6 +109,15 @@ function gauge(x, y, w, h, now) {
   ctx.fillRect(x - w / 2, y - h / 2, w * clamp(now, 0, 1), h);
 }
 
+// 지금 클릭하면 붙잡힐 적의 둘레에 두르는 고리
+function drawInReach() {
+  const e = !battle.standing || scene !== 'game' ? clinchTarget() : null;
+  if (!e) return;
+  ctx.strokeStyle = COLOR.orange;
+  ctx.lineWidth = 2.4;
+  ctx.stroke(disc(e.x, e.y, e.def.radius + 7));
+}
+
 /* ───────── 플레이어 ───────── */
 function drawPlayer() {
   if (over === 'lost') return;
@@ -117,8 +126,9 @@ function drawPlayer() {
   ctx.translate(player.x, player.y);
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
-  const stack = player.gun === 'shuriken', empty = !player.swing && (player.swap || (stack ? !player.ammo : player.toss));   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
-  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, turn: player.swing ? swingTurn(player.swing) : 0, thrust: player.swing ? 8 : stack ? 7 * player.toss : player.gun === 'spear' ? -12 * player.draw : 5 * player.draw, count: player.ammo });
+  const stack = player.gun === 'shuriken', empty = !player.swing && (stack ? !player.ammo : player.toss);   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
+  const g = player.grab, pull = g ? Math.min(1, g.t / 0.2) * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) : 0;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
+  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, turn: player.swing ? swingTurn(player.swing) : 0, hands: g ? 1 : 0, thrust: g ? pull : player.swing ? 8 : stack ? 7 * player.toss : player.gun === 'spear' ? -12 * player.draw : 5 * player.draw, count: player.ammo });
   ctx.restore();
   const ring = player.load ? 1 - player.load / 0.7 : player.draw;
   if (!ring) return;
@@ -152,7 +162,7 @@ const SHOTS = {                               // 무기의 look마다 다른 모
 let aimGap = 20;
 function drawReticle(dt) {
   if (!pointer.inside || pointer.touch || over || paused) return;
-  const { x, y } = pointer, load = player.swap || player.load ? 0 : player.ammo / WEAPONS[player.gun].ammo;
+  const { x, y } = pointer, load = player.load ? 0 : player.ammo / (armed().ammo || 1);
   aimGap = mix(aimGap, clamp(dist(pointer, player) * Math.tan(Math.min(1.2, spread())), 8, 64), easeTo(dt, 20));
   ctx.strokeStyle = ctx.fillStyle = load && load <= 0.25 ? COLOR.red : COLOR.orange;
   ctx.lineWidth = 2.4;
@@ -201,12 +211,14 @@ function drawWorld(dt) {
   drawAim();
   corpses.forEach(drawCorpse);
   for (const o of litter) drawTossed(o.id, o.x, o.y, o.angle, 1, o.alpha, COLOR.dead);
+  for (const o of props) drawTossed(o.id, o.x, o.y, o.angle, 1.25 * o.size);
   drips.forEach(drawDrip);
   enemies.forEach(drawTell);
   blasts.forEach(drawBlast);                  // 바닥에서 퍼지므로, 적과 탄은 그 위로 그대로 보입니다
   traces.forEach(drawTrace);
   covers.forEach(drawCover);
   enemies.forEach(drawEnemy);
+  drawInReach();
   drawPlayer();
   for (const b of bullets) b.thrown ? drawTossed(b.by, b.x, b.y, b.angle + b.age * SPIN[b.by], b.size / BASE.weapon[b.by].size) : SHOTS[b.look](b);
   bits.forEach(drawBit);

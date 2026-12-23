@@ -58,11 +58,11 @@ addEventListener('keyup', e => {
   if (e.code === 'Space') trigger.held = false;
 });
 
-// R: 본 게임에서는 지금 무기를 버리고 다음 무기를 뽑습니다. 연구실에서는 탄약을 채웁니다.
+// R: 본 게임에서는 무기를 내려놓고 빈손이 됩니다. 연구실에서는 탄약을 채웁니다.
 function dropGun() {
-  if (over || player.swap || player.load) return;
-  if (scene === 'game') { begin(); nextWeapon(); }   // 기다리는 적 앞에서 무기를 골라 가며 버릴 수는 없습니다
-  else if (player.ammo < WEAPONS[player.gun].ammo) refill();
+  if (over || player.load) return;
+  if (scene === 'game') { begin(); setDown(); }
+  else if (player.ammo < armed().ammo) refill();
 }
 $('dropButton').addEventListener('pointerdown', () => { if (fighting()) dropGun(); });   // 걷는 엄지를 떼지 않고도 눌리도록 click을 기다리지 않습니다
 

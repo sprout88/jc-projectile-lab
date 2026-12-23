@@ -158,6 +158,7 @@ function moveEnemy(e, dt) {
     if ((e.born += dt / BIRTH) < 1) return;
     e.born = 1;
   }
+  if (e.mode === 'held') { drag(e, dt); stride(e, dt); return; }
   const still = d.move === 'still';
   if (e.stun > 0) {                           // 경직: 움직이지도 쏘지도 못하고, 발사 대기도 멈춥니다
     e.vx = e.vy = 0;

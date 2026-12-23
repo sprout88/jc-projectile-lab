@@ -40,8 +40,8 @@
     </div>
     <div data-for="game">
       <button class="again" data-act="retry">처음부터</button>
-      <span>적은 내가 움직이거나 쏠 때까지 기다립니다. 모두 쓰러뜨리면 승리.</span>
-      <span class="keys">R 무기 버리기 · Esc 일시정지</span>
+      <span>가까이서 클릭하면 제압, 누르고 있으면 방패. 빈손이면 무기를 빼앗습니다.</span>
+      <span class="keys">R 내려놓기 · Esc 일시정지</span>
     </div>
   </div>
 
@@ -80,8 +80,6 @@
     </div>
     <div class="arms">
       <button class="gun" id="dropButton" tabindex="-1"><canvas id="slot" aria-hidden="true"></canvas><b id="gunName"></b></button>
-      <div class="next" data-for="game"><small>다음</small><canvas id="nextSlot" aria-hidden="true"></canvas><span id="nextName"></span></div>
-      <div class="next later" data-for="game"><small>다다음</small><canvas id="laterSlot" aria-hidden="true"></canvas><span id="laterName"></span></div>
     </div>
     <div class="stats">
       <dl data-for="game">
@@ -128,6 +126,7 @@
 <script src="js/rays.js"></script>
 <script src="js/bullets.js"></script>
 <script src="js/player.js"></script>
+<script src="js/clinch.js"></script>
 <script src="js/enemy.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/draw.js"></script>

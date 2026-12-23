@@ -5,10 +5,11 @@ let litter = [];
 
 // b가 있던 자리에서 angle 쪽으로 far만큼 미끄러지다 멈춥니다.
 function dropWeapon(b, angle = b.angle, far = 22) {
-  const o = { id: b.by, x: b.x, y: b.y, angle: b.angle + b.age * SPIN[b.by], alpha: 1 };
+  const spin = SPIN[b.by] ?? 5;
+  const o = { id: b.by, x: b.x, y: b.y, angle: b.angle + b.age * spin, alpha: 1 };
   litter.push(o);
   far = Math.max(0, Math.min(far, sightLine(b.x, b.y, angle) - 10));
-  tween(o, { x: b.x + Math.cos(angle) * far, y: b.y + Math.sin(angle) * far, angle: o.angle + Math.sign(SPIN[b.by]) * 0.9 }, 0.3, Ease.cubicOut);
+  tween(o, { x: b.x + Math.cos(angle) * far, y: b.y + Math.sin(angle) * far, angle: o.angle + Math.sign(spin) * 0.9 }, 0.3, Ease.cubicOut);
   const limit = room === ROOMS.game ? 60 : 12, old = litter.filter(l => !l.leaving);   // 연구실에서는 끝없이 쌓이지 않게 치웁니다
   if (old.length <= limit) return;
   old[0].leaving = true;

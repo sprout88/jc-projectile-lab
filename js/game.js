@@ -6,7 +6,7 @@ const player = {
   angle: 0, hp: RULES.hp, mercy: 0,           // 바라보는 각도, 체력, 남은 무적 시간
   gun: 'pistol', ammo: 0, wait: 0,            // 든 무기, 남은 탄약, 다음 발까지 남은 시간
   loose: 0,                                   // 조준이 흐트러진 정도(0~1)
-  swap: null, load: 0,                        // 무기가 바뀌는 중이면 그 진행, 연구실에서 탄약을 채우는 중이면 남은 시간
+  grab: null, load: 0,                        // 붙잡은 적과 그 마무리(js/clinch.js), 연구실에서 탄약을 채우는 중이면 남은 시간
   way: 0, step: 0, gait: 0,                   // 걷는 방향, 걸음의 위상, 걷는 정도(0~1). 그림의 팔다리에만 쓰입니다
   bleed: 0, toss: 0, draw: 0,                 // 피가 멎기까지 남은 시간, 방금 던진 팔을 뻗은 정도(0~1), 활이나 창을 당긴 정도(0~1)
   swing: 0,                                   // 몽둥이를 휘두르기 시작한 지 지난 시간. 0이면 휘두르지 않습니다
@@ -24,13 +24,14 @@ function clearRoom() {
   clearEffects();
   corpses = [];
   litter = [];
+  props = [];
   clock = 0;
   slow.k = 1;
   over = '';
   Object.assign(tally, { time: 0, fired: 0, hit: 0, kills: 0, guns: 0, hurt: 0, log: [], lives: [] });
   Object.assign(player, {
     x: world.w / 2, y: world.h / 2, vx: 0, vy: 0, kx: 0, ky: 0, hp: RULES.hp, mercy: 0,
-    wait: 0, loose: 0, swap: null, load: 0, born: 0, bleed: 0, toss: 0, draw: 0, swing: 0,
+    wait: 0, loose: 0, grab: null, load: 0, born: 0, bleed: 0, toss: 0, draw: 0, swing: 0,
   });
   tween(player, { born: 1 }, 0.4, Ease.cubicOut, { delay: 0.2 });
 }
@@ -86,6 +87,7 @@ function wound(e, damage, angle, { knock = 0, mine = true, stun = 0, by = '', st
   if (mine) tally.log.push({ t: clock, damage });
   if (e.hp <= 0) { kill(e, angle, by, stopped); return; }
   sound.wound();
+  if (e.mode === 'held') return;              // 붙잡힌 적은 휘청여도 놓여나지 않습니다
   e.poise += damage;
   const flinch = e.poise >= e.full / 3 && e.def.stagger;
   if (!flinch && !stun) return;
@@ -101,6 +103,7 @@ function wound(e, damage, angle, { knock = 0, mine = true, stun = 0, by = '', st
 function kill(e, angle, by, stopped) {
   if (e.dead) return;
   e.dead = true;
+  e.robbed = player.grab?.e === e && player.grab.kind === 'bare';   // 무기는 내 손에 남습니다
   enemies = enemies.filter(other => other !== e);
   sound.kill();
   if (e.type === 'dummy') scatter(e.x, e.y, e.def.radius); else layCorpse(e, angle, by, stopped);

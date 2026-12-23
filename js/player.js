@@ -1,4 +1,6 @@
-// 플레이어의 동작: 걷기, 조준, 발사, 무기 바꾸기
+// 플레이어의 동작: 걷기, 조준, 발사, 무기 쥐기
+
+const armed = () => WEAPONS[player.gun] ?? BARE;   // 지금 손에 든 것의 값
 
 /* ───────── 걷기 ───────── */
 // 이동 방향입니다. 길이는 1을 넘지 않아 대각선도 같은 속도가 됩니다.
@@ -21,7 +23,7 @@ function movePlayer(dt) {
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   player.bleed = Math.max(0, player.bleed - dt);
   if (player.bleed && (player.drip = (player.drip ?? 0) - dt) <= 0) { player.drip = 0.18; dripAt(player.x, player.y); }
-  const speed = RULES.speed * (firing() ? WEAPONS[player.gun].firePace : 1) * (player.bleed ? RULES.bleeding : 1) * RULES.gripped ** holders().length;
+  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? 0.5 : 1) * RULES.gripped ** holders().length;
   player.vx = mix(player.vx, dx * speed, easeTo(dt, 22));   // 짧게 가속하고 미끄러지듯 멈춥니다
   player.vy = mix(player.vy, dy * speed, easeTo(dt, 22));
   stride(player, dt);
@@ -30,7 +32,7 @@ function movePlayer(dt) {
   player.x += (player.vx + player.kx) * dt;
   player.y += (player.vy + player.ky) * dt;
   for (let i = 0; i < 3; i++) {
-    for (const o of [...enemies.filter(e => e.born >= 1 && e.mode !== 'hold'), ...covers]) {   // 적의 몸과 엄폐물은 뚫고 지나갈 수 없습니다
+    for (const o of [...enemies.filter(e => e.born >= 1 && e.mode !== 'hold' && e.mode !== 'held'), ...covers]) {   // 적의 몸과 엄폐물은 뚫고 지나갈 수 없습니다
       const need = BODY + (o.def ? o.def.radius : COVER_RADIUS), gap = dist(player, o) || 1;
       if (gap >= need) continue;
       player.x += (player.x - o.x) / gap * (need - gap);
@@ -54,29 +56,38 @@ function aim() {
 
 // 지금의 탄퍼짐(라디안). 총알은 겨눈 방향에서 좌우로 이 각도 안의 아무 데로나 나갑니다.
 function spread() {
-  const w = WEAPONS[player.gun];
+  const w = armed();
   return w.arc ? 0 : mix(w.spreadStill, w.spreadMove, player.loose) * DEG;
 }
 
 // 조준이 흐트러지는 정도는 실제로 움직인 속도를 따라갑니다. 그래서 연사하느라 느려지면 덜 퍼지고, 벽에 막혀 서 있으면 모입니다.
 function settleAim(moved, dt) {
-  const goal = RULES.speed ? Math.min(1, moved / dt / RULES.speed) : 0, time = WEAPONS[player.gun].spreadTime;
+  const goal = RULES.speed ? Math.min(1, moved / dt / RULES.speed) : 0, time = armed().spreadTime;
   player.loose += (goal - player.loose) * (time ? easeTo(dt, 4 / time) : 1);   // spreadTime이 지나면 98%가 바뀌어 있습니다
 }
 
 /* ───────── 발사 ───────── */
 // 연사 중인지. 방아쇠를 당기고 있어도 무기를 바꾸거나 탄약을 채우는 동안에는 쏘지 못합니다.
-const firing = () => (trigger.held || trigger.tap) && !over && !player.swap && !player.load && player.ammo > 0 && player.born >= 1;
+const firing = () => (trigger.held || trigger.tap) && !over && !player.load && !player.grab && player.ammo > 0 && player.born >= 1;
 
 function shootPlayer(dt) {
   player.wait -= dt;
-  if (player.swap) runSwap(dt);
+  if (player.grab) runClinch(dt);
+  else if (trigger.tap) {
+    const e = clinchTarget();
+    if (e) clinch(e);
+    else if (!player.gun) {                   // 빈손으로 허공을 움켜쥡니다
+      trigger.tap = false;
+      if (!over && !player.toss) player.toss = 1;
+    }
+  }
+  if (scene === 'game') pickUp();
   if (player.load && (player.load = Math.max(0, player.load - dt)) === 0) {
-    player.ammo = WEAPONS[player.gun].ammo;
+    player.ammo = armed().ammo;
     sound.ready();
   }
   if (player.swing) runSwing(dt);
-  if (WEAPONS[player.gun].draw) drawBack(dt);
+  if (armed().draw) drawBack(dt);
   else while (player.wait <= 0 && firing()) fire();
   player.wait = Math.max(0, player.wait);
 }
@@ -87,22 +98,25 @@ function drawBack(dt) {
   trigger.tap = false;
   if (firing()) {
     if (player.wait > 0 || player.draw >= 1) return;
-    player.draw = Math.min(1, player.draw + dt / WEAPONS[player.gun].draw);
+    player.draw = Math.min(1, player.draw + dt / armed().draw);
     if (player.draw >= 1) sound.drawn();
     return;
   }
   const pull = player.draw;
   player.draw = 0;
-  if (pull >= DRAW_LEAST && !trigger.held && !over && !player.swap && !player.load) fire((pull - DRAW_LEAST) / (1 - DRAW_LEAST));
+  if (pull >= DRAW_LEAST && !trigger.held && !over && !player.load) fire((pull - DRAW_LEAST) / (1 - DRAW_LEAST));
 }
 
 // 몽둥이: 뒤에서 앞으로 돌다가, 정면을 지나는 순간 앞에 있는 적을 모두 때리고 부러집니다. 헛치면 다시 휘두를 수 있습니다.
 const SWING = { hit: 0.07, across: 0.14, time: 0.32 };
 const swingTurn = t => t < SWING.across ? mix(-1.5, 1.3, t / SWING.across) : 1.3 * (1 - Ease.cubicOut(Math.min(1, (t - SWING.across) / (SWING.time - SWING.across))));
 function runSwing(dt) {
-  const before = player.swing, now = player.swing += dt, w = WEAPONS[player.gun];
-  if (now >= SWING.time) player.swing = 0;
-  if (before >= SWING.hit || now < SWING.hit || over || player.swap || player.load) return;
+  const before = player.swing, now = player.swing += dt, w = armed();
+  if (now >= SWING.time) {
+    player.swing = 0;
+    if (player.ammo <= 0 && !player.load) { room.dry(); return; }   // 부러진 것을 끝까지 휘두른 다음에 놓습니다
+  }
+  if (before >= SWING.hit || now < SWING.hit || over || player.load) return;
   const reached = enemies.filter(e => {
     const gap = dist(e, player), off = Math.abs(wrap(Math.atan2(e.y - player.y, e.x - player.x) - player.angle));
     return e.born >= 1 && gap - e.def.radius < w.range && off < w.arc * DEG / 2 + Math.asin(Math.min(1, e.def.radius / gap)) && canSee(e, player);
@@ -112,7 +126,7 @@ function runSwing(dt) {
   sound.thud(player.gun);
   scatter(player.x + Math.cos(player.angle) * 50, player.y + Math.sin(player.angle) * 50, 14, { n: 9, color: COLOR.orange, angle: player.angle, wide: 1.2 });
   for (const e of reached) wound(e, w.damage, Math.atan2(e.y - player.y, e.x - player.x), { knock: w.knock, stun: w.stun, by: player.gun });
-  if (!room.endless?.() && --player.ammo <= 0) room.dry();
+  if (!room.endless?.()) player.ammo--;
 }
 
 // pull은 당긴 정도(0~1)입니다. 당기지 않는 무기는 언제나 1입니다.
@@ -142,29 +156,12 @@ function fire(pull = 1) {
   if (player.ammo <= 0) room.dry();
 }
 
-/* ───────── 무기 바꾸기 ───────── */
+/* ───────── 무기 쥐기 ───────── */
 function equip(id) {
   player.gun = id;
-  player.ammo = WEAPONS[id].ammo;
+  player.ammo = armed().ammo;
   player.load = 0;
   player.wait = 0;
   player.draw = 0;
   player.swing = 0;
-}
-
-// to를 꺼냅니다. 꺼내는 동안에는 빈손입니다.
-function startSwap(to) {
-  player.ammo = 0;
-  player.draw = 0;
-  player.swap = { t: 0, time: Math.max(0.05, RULES.swap), to };
-}
-
-function runSwap(dt) {
-  const s = player.swap;
-  s.t += dt;
-  if (s.t < s.time) return;
-  player.swap = null;
-  equip(s.to);
-  tally.guns++;
-  sound.grab();
 }

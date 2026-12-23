@@ -68,11 +68,12 @@ const WEAPONS = {
   }),
 };
 const WEAPON_IDS = Object.keys(WEAPONS);
+const BARE = { kind: 'bare', name: '빈손', ammo: 0, range: 0, spreadStill: 0, spreadMove: 0, spreadTime: 0.3, firePace: 1 };   // player.gun이 ''일 때
 
 const WEAPON_KNOBS = [
   { title: '기본', knobs: [
     { key: 'damage', label: '위력', min: 0, max: 100, step: 1, tip: '한 번 맞을 때 깎이는 체력입니다. 적은 대부분 체력이 10이라, 10이면 한 번에 쓰러집니다.' },
-    { key: 'ammo', label: '탄약, 개수', min: 1, max: 200, step: 1, tip: '다 쓰면 본 게임에서는 다른 무기로 바뀝니다.' },
+    { key: 'ammo', label: '탄약, 개수', min: 1, max: 200, step: 1, tip: '다 쓰면 본 게임에서는 빈손이 됩니다.' },
     { key: 'fireEvery', label: '공격 간격 (초)', min: 0.03, max: 1.5, step: 0.005, tip: '한 번 공격한 뒤 다음 공격까지 기다리는 시간입니다.' },
     { key: 'draw', label: '당기는 시간 (초)', min: 0.1, max: 2, step: 0.05, tip: '꾹 눌러 끝까지 당기는 데 걸리는 시간입니다. 덜 당기고 떼면 짧고 느리게 날아갑니다.' },
     { key: 'pellets', label: '한 번에 나가는 수', min: 1, max: 16, step: 1, tip: '방아쇠 한 번에 탄이 이만큼 나갑니다. 탄약은 하나만 줄어듭니다.' },
@@ -100,6 +101,6 @@ const WEAPON_KNOBS = [
     { key: 'returns', label: '되돌아옴', tip: '사거리 끝에서 손으로 돌아오며, 길 위의 적을 다시 벱니다.' },
   ] },
   { title: '본 게임', knobs: [
-    { key: 'pool', label: '본 게임에서 나옴', tip: '끄면 이 무기는 본 게임에서 뽑히지 않습니다.' },
+    { key: 'pool', label: '본 게임에서 나옴', tip: '끄면 본 게임의 방에 놓이지 않습니다. 적이 든 것은 그대로 빼앗을 수 있습니다.' },
   ] },
 ];

@@ -34,7 +34,7 @@ function enter(name) {
   room = ROOMS[name];
   paused = false;
   document.body.dataset.scene = name;
-  $('dropButton').title = name === 'game' ? '무기 버리기 (R)' : '장전 (R)';
+  $('dropButton').title = name === 'game' ? '내려놓기 (R)' : '장전 (R)';
   $('pause').hidden = $('result').hidden = true;
   $('banner').replaceChildren();
   icons = [];
@@ -63,7 +63,7 @@ function restart() {
 function showTools() {
   for (const box of document.querySelectorAll('[data-lab]')) box.checked = lab[box.dataset.lab];
   put($('howMany').querySelector('b'), lab.n);
-  put($('whichGun').querySelector('b'), WEAPONS[lab.weapon].name);
+  put($('whichGun').querySelector('b'), (WEAPONS[lab.weapon] ?? BARE).name);
 }
 for (const box of document.querySelectorAll('[data-lab]')) box.addEventListener('change', () => {
   lab[box.dataset.lab] = box.checked;
@@ -80,7 +80,8 @@ $('whichGun').querySelectorAll('button').forEach((b, i) => holdable(b, () => nex
 
 // 연구실에서 앞뒤의 무기로 바꿉니다.
 function nextGun(step) {
-  const id = WEAPON_IDS[(WEAPON_IDS.indexOf(lab.weapon) + step + WEAPON_IDS.length) % WEAPON_IDS.length];
+  const ids = scene === 'enemies' ? [...WEAPON_IDS, ''] : WEAPON_IDS;   // 적 연구실에서는 빈손도 고를 수 있습니다
+  const id = ids[(ids.indexOf(lab.weapon) + step + ids.length) % ids.length];
   if (scene === 'weapons') { pick(id); return; }
   lab.weapon = id;
   equip(id);
@@ -94,30 +95,24 @@ const stamp = (t, digits = 0) => `${Math.floor(t / 60)}:${(digits ? (t % 60).toF
 let dps = 0;                                  // 연구실에서 마지막으로 잰 초당 피해
 
 function hud() {
-  const s = player.swap, id = s ? s.to : player.gun, w = WEAPONS[id];   // 꺼내는 동안에는 곧 쥘 무기를 보여 줍니다
-  const busy = s ? s.t / s.time : player.load ? 1 - player.load / 0.7 : 0;
+  const id = player.gun, w = armed();
+  const busy = player.load ? 1 - player.load / 0.7 : 0;
 
   const side = (box, which, colors) => sketch(box, (g, width, height) => {
     const k = Math.min(width / 160, height / 64);
     g.scale(k, k);
-    withPen(colors, () => gunSide(g, which));
+    if (which) withPen(colors, () => gunSide(g, which));
   });
   side($('slot'), id, { ink: DAY.white, paper: DAY.ink });
-  if (scene === 'game') {                     // 다음 무기는 작고 흐리게
-    ['next', 'later'].forEach((name, i) => {
-      side($(name + 'Slot'), battle.coming[i], { ink: DAY.grey, hot: DAY.grey, paper: DAY.ink });
-      put($(name + 'Name'), WEAPONS[battle.coming[i]].name);
-    });
-  }
   put($('gunName'), w.name);
   put($('ammoName'), w.kind === 'thrown' || w.kind === 'swung' ? '개수' : '탄약');
 
   const endless = room.endless?.();
   $('ammoBar').classList.toggle('busy', !!busy);
-  $('ammoBar').classList.toggle('low', !busy && !endless && player.ammo <= w.ammo * 0.25);
-  vary($('ammoBar'), '--k', busy || player.ammo / w.ammo);
-  vary($('ammoBar'), '--n', w.ammo > 40 ? Math.ceil(w.ammo / 5) : w.ammo);
-  put($('ammo'), s ? '–' : player.load ? '장전' : endless ? '무한' : `${player.ammo}/${w.ammo}`);
+  $('ammoBar').classList.toggle('low', id && !busy && !endless && player.ammo <= w.ammo * 0.25);
+  vary($('ammoBar'), '--k', busy || player.ammo / (w.ammo || 1));
+  vary($('ammoBar'), '--n', w.ammo > 40 ? Math.ceil(w.ammo / 5) : w.ammo || 1);
+  put($('ammo'), !id ? '–' : player.load ? '장전' : endless ? '무한' : `${player.ammo}/${w.ammo}`);
   $('hpBar').classList.toggle('low', player.hp <= Math.max(1, RULES.hp * 0.25));
   vary($('hpBar'), '--k', player.hp / RULES.hp);
   vary($('hpBar'), '--n', RULES.hp);
