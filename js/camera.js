@@ -1,7 +1,7 @@
-// 카메라: 둘러보는 동안에는 방 전체를 보여 주고, 싸움이 시작되면 다가와 나를 따라다닙니다. 본 게임과, 끌어서 제압을 켠 적 연구실에서만 움직입니다
+// 카메라: 둘러보는 동안에는 방 전체를 보여 주고, 싸움이 시작되면 다가와 나를 따라다닙니다. 본 게임에서만 움직입니다
 
 const cam = { k: 1, x: 0, y: 0 };             // 확대 배율과, 화면 가운데에 놓인 자리
-const closeUp = () => scene === 'game' || (scene === 'enemies' && lab.hands) ? RULES.zoom : 1;
+const closeUp = () => scene === 'game' ? RULES.zoom : 1;
 
 // 배율이 k일 때, 방 밖이 보이지 않으면서 나를 가장 가운데에 두는 자리
 function frameOn(o, k) {

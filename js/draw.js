@@ -78,7 +78,6 @@ function drawCover(o) {
 
 // 지금 하는 일에 맞는 손의 자세: turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도
 function foePose(e) {
-  if (e.mode === 'pulled') return pulledPose(e);
   if (e.mode === 'held' && player.grab?.beats) return { gait: 0, turn: player.grab.foe.turn, wind: 0, bend: player.grab.foe.bend, hands: 0.3 };   // 제압당하는 중
   if (e.mode === 'held') {                    // 버둥거림: 빠르기가 다른 두 흔들림을 겹쳐, 몸을 비틀고 발을 구르고 무기를 휘젓습니다
     const jerk = Math.sin(e.t * 15) * 0.6 + Math.sin(e.t * 23 + 1) * 0.4;
@@ -181,7 +180,7 @@ function drawPlayer() {
     return;
   }
   const stack = player.gun === 'shuriken', empty = !player.swing && (stack ? !player.ammo : player.toss);   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
-  const g = player.grab, hold = g ? Math.min(1, g.t / GRIP) : 0, act = g?.beats ? g.me : g ? { ...MY_POSE, hands: hold, thrust: hold * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) } : player.hold ? { ...MY_POSE, hands: 1, bend: 0.3 } : player.act;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
+  const g = player.grab, hold = g ? Math.min(1, g.t / GRIP) : 0, act = g?.beats ? g.me : g ? { ...MY_POSE, hands: hold, thrust: hold * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) } : player.act;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
   heroArt(ctx, empty ? '' : player.gun, { angle: player.angle + (g ? 0 : player.act.twist), way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, ...act, turn: player.swing ? swingTurn(player.swing) : act.turn, thrust: g ? act.thrust : act.thrust + (player.swing ? 8 : stack ? 7 * player.toss : 5 * player.draw), count: player.ammo });
   ctx.restore();
   const ring = player.load ? 1 - player.load / 0.7 : player.draw;
@@ -278,7 +277,6 @@ function drawWorld(dt) {
   enemies.forEach(drawEnemy);
   drawInReach();
   drawPlayer();
-  drawLean();
   for (const b of bullets) b.thrown ? drawTossed(b.by, b.x, b.y, b.angle + b.age * SPIN[b.by], b.hurled ? 1.25 : b.size / BASE.weapon[b.by].size) : SHOTS[b.look](b);
   bits.forEach(drawBit);
   drawInnerWalls();

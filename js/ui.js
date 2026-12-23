@@ -64,16 +64,11 @@ function restart() {
 function showTools() {
   for (const box of document.querySelectorAll('[data-lab]')) box.checked = lab[box.dataset.lab];
   put($('howMany').querySelector('b'), lab.n);
-  put($('whichGun').querySelector('b'), (lab.hands && scene === 'enemies' ? BARE : WEAPONS[lab.weapon] ?? BARE).name);
+  put($('whichGun').querySelector('b'), (WEAPONS[lab.weapon] ?? BARE).name);
 }
 for (const box of document.querySelectorAll('[data-lab]')) box.addEventListener('change', () => {
   lab[box.dataset.lab] = box.checked;
   player.hp = RULES.hp;
-  if (box.dataset.lab !== 'hands') return;
-  equip(lab.hands ? '' : lab.weapon);
-  player.hold = null;
-  for (const e of enemies) if (e.mode === 'pulled') e.mode = '';
-  showTools();
 });
 $('howMany').querySelectorAll('button').forEach((b, i) => holdable(b, () => {
   const n = clamp(lab.n + (i ? 1 : -1), 1, 12);
@@ -90,7 +85,6 @@ function nextGun(step) {
   const id = ids[(ids.indexOf(lab.weapon) + step + ids.length) % ids.length];
   if (scene === 'weapons') { pick(id); return; }
   lab.weapon = id;
-  lab.hands = false;                          // 무기를 고르면 끌어서 제압은 꺼집니다
   equip(id);
   showTools();
   retuned();                                  // 요약의 '몇 발에 쓰러지는지'가 달라집니다
@@ -133,9 +127,7 @@ function hud() {
     $('hold').hidden = !why;
     put($('hold'), why);
   } else {
-    const how = scene === 'enemies' && handsOn();
-    $('hold').hidden = !how;
-    if (how) put($('hold'), '적을 누른 채 끌어 보세요. 짧게 누르면 주먹입니다.');
+    $('hold').hidden = true;
     measure();
   }
 }

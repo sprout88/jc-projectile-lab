@@ -20,7 +20,7 @@ function steer() {
    일어난 직후에는 잠깐 걸음이 무겁습니다. */
 const ROLL = { time: 0.4, heavy: 0.25 };
 function tumble() {
-  if (over || player.roll || player.winded > 0 || player.grab || player.swing || player.box || player.hold || player.born < 1) return;
+  if (over || player.roll || player.winded > 0 || player.grab || player.swing || player.box || player.born < 1) return;
   const [dx, dy] = steer();
   if (scene === 'game') begin();
   if (!dx && !dy) { slip(); return; }
@@ -39,7 +39,7 @@ function movePlayer(dt) {
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   player.bleed = Math.max(0, player.bleed - dt);
   if (player.bleed && (player.drip = (player.drip ?? 0) - dt) <= 0) { player.drip = 0.18; dripAt(player.x, player.y); }
-  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? player.grab.beats ? 0.15 : 0.5 : player.box ? 0.4 : player.hold ? 0.5 : 1);
+  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? player.grab.beats ? 0.15 : 0.5 : player.box ? 0.4 : 1);
   player.winded = Math.max(0, player.winded - dt);
   if (player.roll) {
     const pace = RULES.roll / ROLL.time * (1.5 - player.roll) * (player.bleed ? RULES.bleeding : 1);   // 처음에 빠르고 끝에서 느려집니다
@@ -58,7 +58,7 @@ function movePlayer(dt) {
   player.x += (player.vx + player.kx) * dt;
   player.y += (player.vy + player.ky) * dt;
   for (let i = 0; i < 3; i++) {
-    for (const o of [...enemies.filter(e => e.born >= 1 && e.mode !== 'held' && e.mode !== 'pulled' && !e.flung), ...covers]) {   // 적의 몸과 엄폐물은 뚫고 지나갈 수 없습니다
+    for (const o of [...enemies.filter(e => e.born >= 1 && e.mode !== 'held'), ...covers]) {   // 적의 몸과 엄폐물은 뚫고 지나갈 수 없습니다
       const need = BODY + (o.def ? o.def.radius : COVER_RADIUS), gap = dist(player, o) || 1;
       if (gap >= need) continue;
       player.x += (player.x - o.x) / gap * (need - gap);
@@ -75,7 +75,7 @@ function movePlayer(dt) {
 /* ───────── 조준 ───────── */
 // 플레이어가 움직이면 마우스가 가만히 있어도 조준 방향이 달라지므로, 걸을 때마다 다시 부릅니다.
 function aim() {
-  if (player.grab?.beats || player.hold) return;             // 제압 동작이 몸의 방향을 정합니다
+  if (player.grab?.beats) return;             // 제압 동작이 몸의 방향을 정합니다
   if (stick.aim !== null) { player.angle = stick.aim; return; }
   if (!pointer.seen) return;
   const dx = pointer.x - player.x, dy = pointer.y - player.y;
@@ -103,12 +103,10 @@ function shootPlayer(dt) {
   for (const key in player.act) player.act[key] *= Math.exp(-12 * dt);
   if (player.slip) runSlip(dt);
   if (player.grab) runClinch(dt);
-  else if (player.hold) runHold(dt);
   else if (player.box) runPunch(dt);          // 치는 동안 누른 것은 다음 주먹으로 이어집니다
   else if (trigger.tap && !player.roll) {
     const e = clinchTarget();
-    if (e && handsOn() && !lying(e)) seize(e);
-    else if (e) boxes(e) ? punch(e) : clinch(e);
+    if (e) boxes(e) ? punch(e) : clinch(e);
     else if (!player.gun) {                   // 빈손으로 허공을 움켜쥡니다
       trigger.tap = false;
       if (!over && !player.toss) player.toss = 1;

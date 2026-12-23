@@ -37,8 +37,6 @@ const ATTACK = {
     const d = e.def;
     if (e.mode === 'dash') {
       e.clock -= dt;
-      const b = player.hold?.e;
-      if (b && b !== e && dist(b, e) < b.def.radius + d.radius + 8 && shielded(e)) { rest(e); return 0; }   // 앞세운 몸을 찌릅니다
       if (s.gap < d.radius + BODY + 7 && Math.abs(s.off) < 1.2) {
         if (!slipped(e) && hurtPlayer(e.angle, d.damage, 200, FOE_TOOLS[e.type])) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
         e.clock = 0;
@@ -111,14 +109,13 @@ function act(e, dt) {
   const look = s.clear ? s.off : wrap(Math.atan2(s.my, s.mx) - e.angle);   // 내가 보이지 않으면 걷는 쪽을 봅니다
   if (!locked) e.angle += clamp(look, -d.turn * dt, d.turn * dt);
 
-  const waits = handsOn() && !e.mode && !mayAttack(e);
-  const pace = waits ? 0.75 : ATTACK[d.attack](e, dt, s);
+  const pace = ATTACK[d.attack](e, dt, s);
   if (e.mode === 'dash') {
     e.vx = Math.cos(e.angle) * d.dash;
     e.vy = Math.sin(e.angle) * d.dash;
     return;
   }
-  let [wx, wy] = s.blocked ? [-s.ny * e.side, s.nx * e.side] : waits ? circle(e, s) : MOVE[d.move](e, s);
+  let [wx, wy] = s.blocked ? [-s.ny * e.side, s.nx * e.side] : MOVE[d.move](e, s);
   for (const o of covers) {                   // 엄폐물은 미리 비껴갑니다
     const c = dist(o, e);
     if (c > COVER_RADIUS + d.radius + 26 || d.move === 'still') continue;
@@ -142,7 +139,6 @@ function moveEnemy(e, dt) {
     if ((e.born += dt / BIRTH) < 1) return;
     e.born = 1;
   }
-  if (e.mode === 'pulled') { stride(e, dt); return; }   // 손이 움직입니다 (js/hands.js)
   if (e.mode === 'held') { drag(e, dt); stride(e, dt); return; }
   const still = d.move === 'still';
   if (e.stun > 0) {                           // 경직: 움직이지도 쏘지도 못하고, 발사 대기도 멈춥니다
@@ -164,7 +160,7 @@ function moveEnemy(e, dt) {
     pushOut(e, o, d.radius + o.def.radius, 0.5);
   }
   if (!still) {
-    if (!over && !e.flung) pushOut(e, player, d.radius + BODY, 1);
+    if (!over) pushOut(e, player, d.radius + BODY, 1);
     for (const o of covers) pushOut(e, o, d.radius + COVER_RADIUS, 1);
   }
   const bumped = !still && keepOut(e, d.radius);

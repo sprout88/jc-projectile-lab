@@ -62,7 +62,7 @@ function win() {
 }
 
 /* ───────── 연구실 ───────── */
-const lab = { weapon: 'knife', enemy: 'rusher', n: 2, endless: false, moving: false, immortal: true, frozen: false, hands: true };   // 연구실에서 고른 것들
+const lab = { weapon: 'knife', enemy: 'rusher', n: 2, endless: false, moving: false, immortal: true, frozen: false };   // 연구실에서 고른 것들
 
 // 다 쏘면 같은 무기를 잠깐 뒤에 다시 채웁니다.
 function refill() {
@@ -105,10 +105,10 @@ const ROOMS = {
   enemies: {
     open() {
       player.x = world.w * 0.3;
-      equip(lab.hands ? '' : lab.weapon);
+      equip(lab.weapon);
       callEnemies();
     },
-    dry: () => lab.weapon && !lab.hands ? refill() : goBare(),   // 빈손으로 고르면 빼앗은 것을 다 쓰고 다시 빈손이 됩니다
+    dry: () => lab.weapon ? refill() : goBare(),   // 빈손으로 고르면 빼앗은 것을 다 쓰고 다시 빈손이 됩니다
     killed() {
       after(0.9, () => {
         if (enemies.filter(o => o.type === lab.enemy).length < lab.n && enemies.length < 30) addEnemy(lab.enemy, freeSpot(ENEMIES[lab.enemy].radius, 220), { born: 0.4 });
