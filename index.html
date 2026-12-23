@@ -29,19 +29,19 @@
     <div data-for="weapons">
       <label><input type="checkbox" data-lab="endless">탄약 무한</label>
       <label><input type="checkbox" data-lab="moving">움직이는 표적</label>
-      <span class="keys">WASD 이동 · Space 구르기 · F 던지기 · 숫자·Q·E 무기 · R 장전</span>
+      <span class="keys">WASD 이동 · Space 구르기·숙이기 · F 던지기 · 숫자·Q·E 무기 · R 장전</span>
     </div>
     <div data-for="enemies">
       <span class="step" id="howMany"><button aria-label="마릿수 줄이기">◀</button><b>2</b>마리<button aria-label="마릿수 늘리기">▶</button></span>
       <span class="step" id="whichGun"><button aria-label="이전 무기">◀</button><b>자동권총</b><button aria-label="다음 무기">▶</button></span>
       <label><input type="checkbox" data-lab="immortal">나는 무적</label>
       <label><input type="checkbox" data-lab="frozen">적 멈춤</label>
-      <span class="keys">Space 구르기 · F 던지기 · Q·E 무기 · R 장전</span>
+      <span class="keys">Space 구르기·숙이기 · F 던지기 · Q·E 무기 · R 장전</span>
     </div>
     <div data-for="game">
       <button class="again" data-act="retry">처음부터</button>
-      <span>가까이서 클릭하면 제압, 누르고 있으면 방패, 그때 F로 내던지기. 덤비는 순간 붙잡으면 받아칩니다.</span>
-      <span class="keys">Space 구르기 · F 던지기 · R 내려놓기 · Esc 일시정지</span>
+      <span>가까이서 클릭하면 제압(빈손이면 주먹), 누르고 있으면 붙잡기, 그때 F로 내던지기.</span>
+      <span class="keys">Space 구르기(서서 누르면 숙이기) · F 던지기 · R 내려놓기 · Esc 일시정지</span>
     </div>
   </div>
 
@@ -129,6 +129,7 @@
 <script src="js/player.js"></script>
 <script src="js/moves.js"></script>
 <script src="js/clinch.js"></script>
+<script src="js/boxing.js"></script>
 <script src="js/house.js"></script>
 <script src="js/enemy.js"></script>
 <script src="js/rooms.js"></script>

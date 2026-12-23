@@ -78,7 +78,7 @@ function drawCover(o) {
 
 // 지금 하는 일에 맞는 손의 자세: turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도
 function foePose(e) {
-  if (e.mode === 'held' && player.grab?.beats) return { gait: 0, turn: 0.9, wind: 0, bend: player.grab.foe.bend, hands: 0.3 };   // 제압당하는 중
+  if (e.mode === 'held' && player.grab?.beats) return { gait: 0, turn: player.grab.foe.turn, wind: 0, bend: player.grab.foe.bend, hands: 0.3 };   // 제압당하는 중
   if (e.mode === 'held') {                    // 버둥거림: 빠르기가 다른 두 흔들림을 겹쳐, 몸을 비틀고 발을 구르고 무기를 휘젓습니다
     const jerk = Math.sin(e.t * 15) * 0.6 + Math.sin(e.t * 23 + 1) * 0.4;
     return { angle: e.angle + jerk * 0.24, way: e.angle + Math.sin(e.t * 7) * 0.7, step: e.t * 19, gait: 0.75, turn: Math.sin(e.t * 12 + 2) * 0.55, wind: 0 };
@@ -104,7 +104,7 @@ function drawEnemy(e) {
   const g = player.grab, low = g?.e === e && g.beats ? g.foe.low : 0;
   if (low > 0.3) {                            // 메다꽂혀 누웠습니다. 끝나면 이 모습 그대로 시체가 됩니다
     ctx.rotate(e.angle);
-    withPen(e.hurt > 0 ? { ink: COLOR.grey } : {}, () => sprawl({ ...FALLS[g.kind === 'bare' ? FOE_TOOLS[e.type] ?? 'bat' : player.gun] ?? FALLS.pistol, holes: [] }, low));
+    withPen(e.hurt > 0 ? { ink: COLOR.grey } : {}, () => sprawl(g.pose ?? { ...FALLS[g.kind === 'bare' ? FOE_TOOLS[e.type] ?? 'bat' : player.gun] ?? FALLS.pistol, holes: [] }, low));
   } else if (e.daze && e.stun > 0 && e.type !== 'dummy') drawDazed(e);
   else withPen(!born ? { ink: COLOR.shade, danger: COLOR.shade } : e.hurt > 0 || e.stun > 0 ? { ink: COLOR.grey } : {},
     () => foeArt(ctx, e.type, { angle: e.angle, way: e.way, step: e.step, gait: e.gait, wind: e.wind, jolt: e.jolt.x, ...foePose(e) }));
@@ -173,9 +173,15 @@ function drawPlayer() {
   ctx.scale(k, k);
   if (player.mercy > 0) ctx.globalAlpha = 0.4;   // 무적인 동안에는 비쳐 보입니다
   if (player.roll) { drawRoll(player.roll); ctx.restore(); return; }
+  if (player.grab?.beats && player.grab.me.low > 0.4) {   // 암바: 발을 상대 쪽으로 두고 드러눕습니다
+    ctx.rotate(player.angle + TAU / 2);
+    withPen({ ink: COLOR.orange }, () => sprawl(BAR_ME, player.grab.me.low));
+    ctx.restore();
+    return;
+  }
   const stack = player.gun === 'shuriken', empty = !player.swing && (stack ? !player.ammo : player.toss);   // 표창은 던져도 남은 것을 계속 쥐고 있습니다
   const g = player.grab, hold = g ? Math.min(1, g.t / GRIP) : 0, act = g?.beats ? g.me : g ? { ...MY_POSE, hands: hold, thrust: hold * (g.kind === 'stab' ? -9 : g.kind === 'shoot' ? -5 : 0) } : player.act;   // 붙잡은 손은 앞으로, 무기 든 손은 뒤로
-  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle, way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, ...act, turn: player.swing ? swingTurn(player.swing) : act.turn, thrust: g ? act.thrust : act.thrust + (player.swing ? 8 : stack ? 7 * player.toss : 5 * player.draw), count: player.ammo });
+  heroArt(ctx, empty ? '' : player.gun, { angle: player.angle + (g ? 0 : player.act.twist), way: player.way, step: player.step, gait: player.gait, jolt: player.jolt.x, toss: Ease.cubicOut(player.toss), wind: player.draw * 0.9, ...act, turn: player.swing ? swingTurn(player.swing) : act.turn, thrust: g ? act.thrust : act.thrust + (player.swing ? 8 : stack ? 7 * player.toss : 5 * player.draw), count: player.ammo });
   ctx.restore();
   const ring = player.load ? 1 - player.load / 0.7 : player.draw;
   if (!ring) return;

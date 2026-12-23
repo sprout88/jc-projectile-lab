@@ -112,9 +112,9 @@ function inHand(g, id, count = 1) {           // (0, 0)이 손입니다
 
 /* s: angle 바라보는 각도, way 걷는 방향, step 걸음의 위상, gait 걷는 정도(0 서 있음 ~ 1 달림)
       wind 공격 준비(0~1), jolt 총이 뒤로 밀린 거리
-      turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도(0~1), left·right 한 팔만 뻗거나(1) 당긴 정도(-1), bend 숙인 정도, toss 방금 던진 팔을 뻗은 정도, count 겹쳐 쥔 개수
+      turn 무기를 옆으로 돌린 각도, thrust 앞으로 내민 거리, hands 맨손을 앞으로 뻗은 정도(0~1), left·right 한 팔만 뻗거나(1) 당긴 정도(-1), bend 숙인 정도, lean 옆으로 기울인 정도, toss 방금 던진 팔을 뻗은 정도, count 겹쳐 쥔 개수
    서 있을 때는 그림도 가만히 있습니다. 아무것도 주지 않으면 표지판처럼 달리는 자세로 멈춰 있습니다. */
-const POSE = { angle: 0, way: 0, step: TAU / 4, gait: 1, wind: 0, jolt: 0, turn: 0, thrust: 0, hands: 0, left: 0, right: 0, bend: 0, toss: 0, count: 1 };
+const POSE = { angle: 0, way: 0, step: TAU / 4, gait: 1, wind: 0, jolt: 0, turn: 0, thrust: 0, hands: 0, left: 0, right: 0, bend: 0, lean: 0, toss: 0, count: 1 };
 const pulled = s => s.wind * 5 + s.jolt;      // 쏘기 전에는 총을 뒤로 당겼다가, 쏘는 순간 튕겨 나갑니다
 
 function person(g, s, { fill = pen.ink, tool }) {
@@ -132,7 +132,7 @@ function person(g, s, { fill = pen.ink, tool }) {
   if (tool) line([0, -10], [Math.max(6, hand[0] * 0.55), hand[1] * 0.55 - 10], hand);
   else free(-1, mix(swing, 1, s.toss));
 
-  const shoulders = new Path2D('M0-9V9');
+  const shoulders = new Path2D(`M${s.bend * 2} ${s.lean * 6 - 9}V${s.lean * 6 + 9}`);
   g.lineCap = g.lineJoin = 'round';
   for (const [edge, color] of [[2.6, pen.paper], [0, fill]]) {   // 테를 먼저 모두 두르고 안을 칠해, 몸이 한 덩이로 이어집니다
     g.strokeStyle = color;
@@ -142,7 +142,7 @@ function person(g, s, { fill = pen.ink, tool }) {
     g.stroke(shoulders);
   }
   if (tool) { g.save(); g.translate(...hand); g.rotate(s.turn); inHand(g, tool, s.count); g.restore(); }
-  g.translate(s.bend * 7, 0);
+  g.translate(s.bend * 7, s.lean * 11);
   paint(g, HEAD, fill, 3.6);        // 표지판처럼 머리가 몸에서 떨어져 보입니다
 }
 

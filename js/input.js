@@ -119,7 +119,8 @@ function touchMove(e) {
 function touchUp(e) {
   if (thumbs.walk?.id === e.pointerId) {
     const t = thumbs.walk;
-    if (performance.now() - t.at < 220 && Math.hypot(t.x - t.x0, t.y - t.y0) > 24 && fighting()) tumble();   // 왼손 엄지를 짧게 튕기면 구릅니다
+    const far = Math.hypot(t.x - t.x0, t.y - t.y0);
+    if (performance.now() - t.at < 220 && (far > 24 || far < 6) && fighting()) tumble();   // 왼손 엄지를 짧게 튕기면 구르고, 톡 치면 숙여 피합니다
     thumbs.walk = null; Object.assign(stick, { on: false, x: 0, y: 0 }); }
   if (thumbs.aim?.id === e.pointerId) { thumbs.aim = null; trigger.held = false; }
 }

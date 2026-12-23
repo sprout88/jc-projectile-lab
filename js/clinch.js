@@ -12,7 +12,7 @@ function closeKind() {
 // 지금 클릭하면 붙잡힐 적. 겨눈 쪽으로 팔이 닿는 적 가운데 가장 가까운 하나입니다.
 function clinchTarget() {
   const kind = closeKind();
-  if (!kind || over || player.grab || player.swing || player.roll || player.load || player.born < 1 || (kind !== 'bare' && player.ammo <= 0)) return null;
+  if (!kind || over || player.grab || player.swing || player.roll || player.box || player.load || player.born < 1 || (kind !== 'bare' && player.ammo <= 0)) return null;
   let best = null, least = RULES.reach + BODY + 30;
   for (const e of enemies) {
     const gap = dist(e, player) - e.def.radius;
@@ -26,19 +26,21 @@ function clinchTarget() {
 }
 
 // 붙잡습니다. 막 공격하려던 순간이었으면 받아치는 것(counter)이고, 쓰러져 있던 적은 그 자리에서 끝냅니다.
+const lying = e => e.daze > 0 && e.stun > 0.15;
+const attacking = e => ['coil', 'dash', 'aim'].includes(e.mode) || e.open > clock;   // 공격하려는 순간이거나, 헛쳐서 빈틈이 생겼거나
 const GRIP = 0.14;                            // 붙잡는 데 걸리는 시간. 이때까지 누르고 있으면 방패가 됩니다
 function clinch(e) {
-  const at = Math.atan2(e.y - player.y, e.x - player.x), lying = e.daze > 0 && e.stun > 0.15;
-  player.grab = { e, kind: closeKind(), t: 0, at, counter: ['coil', 'dash', 'aim'].includes(e.mode), beats: null };
+  const at = Math.atan2(e.y - player.y, e.x - player.x), down = lying(e);
+  player.grab = { e, kind: closeKind(), t: 0, at, counter: attacking(e), beats: null };
   player.draw = 0;
   trigger.tap = false;
-  if (lying) e.angle = e.dazeAngle;
+  if (down) e.angle = e.dazeAngle;
   Object.assign(e, { mode: 'held', wind: 0, stun: 0, daze: 0, flung: null });
   sound.grip();
-  if (lying) choreograph(player.grab, 'ground');
+  if (down) choreograph(player.grab, 'ground');
 }
 
-// 상황에 맞는 동작을 고릅니다. 받아치기, 등 뒤, 탁자, 벽 차례로 보고, 아무것도 아니면 정면에서 겨루는 동작을 돌아가며 씁니다.
+// 상황에 맞는 동작을 고릅니다. 받아치기, 탁자, 벽, 등 뒤 차례로 보고, 아무것도 아니면 정면에서 겨루는 동작을 돌아가며 씁니다.
 let lastMove = null;
 function choreograph(g, where) {
   const { e } = g, r = e.def.radius, near = r + BODY - 8;
@@ -46,17 +48,20 @@ function choreograph(g, where) {
   const set = g.kind === 'bare' && FOE_TOOLS[e.type] ? 'take' : g.kind, room = Math.max(0, sightLine(e.x, e.y, at) - r);
   const edge = Math.min(...tables.map(t => toBox(e.x, e.y, cos, sin, t)?.d ?? Infinity));   // 등 뒤의 탁자까지
   const twist = (wrap(e.angle - at) + TAU) % TAU, away = Math.min(twist, TAU - twist) < 1;
-  where ??= g.counter ? 'counter' : away ? 'behind' : edge < r + 45 ? 'table' : room < 72 ? 'wall' : 'front';
+  where ??= g.counter ? 'counter' : edge < r + 45 ? 'table' : room < 72 ? 'wall' : away ? 'behind' : 'front';
   g.where = where;
-  const c = { near, room, step: Math.max(0, dist(e, player) + edge - BODY - 2) };
-  if (AROUND[where]) g.beats = AROUND[where](c, set);
+  const c = { near, room, twist, step: Math.max(0, dist(e, player) + edge - BODY - 2) };
+  const bar = where === 'ground' && !player.gun && lastMove !== ARMBAR;   // 빈손이면 바닥에서 암바와 짓밟기를 번갈아 씁니다
+  if (bar) g.beats = (lastMove = ARMBAR)(c);
+  else if (AROUND[where]) { g.beats = AROUND[where](c, set); if (where === 'ground') lastMove = null; }
   else {
     const list = MOVES[set][where], fresh = list.filter(m => m !== lastMove);
     g.beats = (lastMove = shuffle(fresh.length ? fresh : list)[0])(c);
   }
   g.flip = where === 'front' && Math.random() < 0.5 ? -1 : 1;   // 좌우를 뒤집어, 같은 동작도 달라 보입니다
   g.me = { ...MY_POSE };
-  g.foe = { gap: dist(e, player), side: 0, twist: where === 'ground' ? twist : g.flip < 0 ? TAU - twist : twist, bend: 0, low: where === 'ground' ? 1 : 0 };
+  g.foe = { gap: dist(e, player), side: 0, twist: where === 'ground' ? twist : g.flip < 0 ? TAU - twist : twist, bend: 0, low: where === 'ground' ? 1 : 0, turn: 0.9 };
+  g.pose = g.beats.pose;
   g.beat = 0;
   g.clock = 0;
   g.from = { me: g.me, foe: g.foe };
@@ -85,9 +90,10 @@ function runClinch(dt) {
     g.from = { me: g.me, foe: g.foe };
     g.done = 0;
     g.beat++;
-    if (what === 'end') { drag(e, dt); finishClinch(g); return; }
+    if (what === 'end' || what === 'break') { g.broke ||= what === 'break'; drag(e, dt); finishClinch(g); return; }
     if (!what) continue;
     e.hurt = 1;
+    if (what === 'crack') { g.broke = true; sound.snap(); continue; }
     sound.thud(what === 'slam' ? 'slam' : 'fist');
   }
 }
@@ -95,7 +101,7 @@ function runClinch(dt) {
 function endClinch({ e, kind, me }) {
   player.grab = null;
   player.wait = 0.12;
-  Object.assign(player.act, me);              // 취하던 자세는 서서히 풉니다
+  Object.assign(player.act, me, { twist: 0 });            // 취하던 자세는 서서히 풉니다
   trigger.held = trigger.tap = false;
   e.mode = '';
   if (e.dead && kind === 'bare' && FOE_TOOLS[e.type]) arm(FOE_TOOLS[e.type]);
@@ -105,10 +111,16 @@ function finishClinch(g) {
   const { e, kind, where } = g, id = player.gun, w = armed(), angle = Math.atan2(e.y - player.y, e.x - player.x), tool = FOE_TOOLS[e.type];
   e.down = g.foe.low > 0.5;                   // 누운 채 끝났으면 시체도 그 자리에 그대로 남습니다
   endClinch(g);
-  if (kind === 'bare' && tool && (where === 'front' || where === 'behind' || where === 'wall')) {
+  if (g.pose) {                               // 암바: 팔을 꺾인 채 늘어집니다
+    e.pose = g.pose;
+    e.robbed = !!tool;
+    if (tool) arm(tool);
+    sound.snap();
+    wound(e, e.hp, angle, { by: 'bat' });
+  } else if (kind === 'bare' && tool && (where === 'front' || where === 'behind' || where === 'wall')) {
     arm(tool);
     e.down = false;
-    disarm(e, angle);
+    disarm(e, angle, g.broke ? 4 : 2.5);      // 팔이 꺾였으면 더 오래 못 일어납니다
   } else if (kind === 'bare') {
     e.robbed = !!tool;
     if (tool) arm(tool);
@@ -159,11 +171,11 @@ function tumbleInto(e, bumped) {              // 내던져진 e가 날아가는 
 }
 
 // 무기를 빼앗긴 적은 나가떨어졌다가, 일어나면 맨주먹으로 덤빕니다.
-function disarm(e, angle) {
+function disarm(e, angle, stun) {
   Object.assign(e, { type: 'rusher', def: ENEMIES.rusher });
   e.full = e.def.hp;
   e.hp = e.shown = Math.min(e.hp, e.full);
-  wound(e, 0, angle, { knock: 260, stun: 2.5 });
+  wound(e, 0, angle, { knock: 260, stun });
 }
 
 // 붙잡힌 적은 내가 겨누는 쪽의 코앞에 끌려다닙니다. 등을 돌려세워 앞을 막게 합니다.

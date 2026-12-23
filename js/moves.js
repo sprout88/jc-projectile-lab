@@ -1,13 +1,29 @@
 // 제압 동작: 붙잡은 다음 끝내기까지, 두 사람이 맞물려 움직이는 짧은 연속 동작들. 언제 무엇을 쓰는지는 js/clinch.js가 고릅니다
 
 /* 동작은 박자의 목록이고, 박자는 [걸리는 시간, 나의 자세, 상대의 자세, 끝에 생기는 일, 내가 내딛는 거리]입니다.
-     나      thrust 무기를 내민 거리, turn 무기를 옆으로 돌린 각도, left·right 두 팔(1 앞으로 뻗음, -1 뒤로 당김), hands 두 팔 모두, bend 숙인 정도, twist 몸을 튼 각도
+     나      thrust 무기를 내민 거리, turn 무기를 옆으로 돌린 각도, left·right 두 팔(1 앞으로 뻗음, -1 뒤로 당김), hands 두 팔 모두, bend 숙인 정도, lean 옆으로 기울인 정도, twist 몸을 튼 각도, low 바닥에 누운 정도
              적지 않은 것은 0으로 돌아갑니다
-     상대    gap 나와의 거리, side 내 정면에서 옆으로 돌아간 각도, twist 보는 쪽(π 나를 봄, 0 등을 보임), bend 숙인 정도, low 바닥에 누운 정도(0~1)
+     상대    gap 나와의 거리, side 내 정면에서 옆으로 돌아간 각도, twist 보는 쪽(π 나를 봄, 0 등을 보임), bend 숙인 정도, low 바닥에 누운 정도(0~1), turn 무기 든 팔이 돌아간 각도
              적지 않은 것은 그대로입니다
-     생기는 일   hit 때림, slam 벽이나 바닥에 부딪힘, end 마무리
+     생기는 일   hit 때림, slam 벽이나 바닥에 부딪힘, crack 팔이 꺾임, end 마무리, break 관절을 꺾어 마무리
    c는 상황입니다: near 바짝 붙은 거리, room 상대의 등 뒤로 벽까지 남은 거리, step 탁자 앞까지 내가 내디딜 거리 */
 const PI = Math.PI;
+
+/* 암바. 나는 드러누워 두 다리로 가슴을 누르고, 상대의 팔을 끌어안아 꺾습니다. side는 잡힌 팔(-1 왼쪽, 1 오른쪽)입니다. */
+const BAR_ME = { arms: [[[4, -13], [-7, -5]], [[4, 13], [-7, 5]]], legs: [[[-23, -8], [-40, -10]], [[-23, 8], [-40, 8]]], head: [19, 0] };
+const barred = side => {
+  const caught = [[7, 19 * side], [6, 35 * side]], loose = [[14, -16 * side], [5, -24 * side]];
+  return { arms: side < 0 ? [caught, loose] : [loose, caught], legs: [[[-21, -9], [-30, -4]], [[-20, 10], [-31, 13]]], head: [18, -3 * side], slide: 0, spin: 0 };
+};
+const ARMBAR = c => {
+  const side = c.twist < PI ? 1 : -1, twist = side > 0 ? PI / 2 : PI * 1.5;
+  return Object.assign([
+    [0.14, { hands: 1, bend: 1 }, { gap: 44 }],
+    [0.2, { hands: 1, low: 1 }, { gap: 42, twist }],
+    [0.24, { low: 1, lean: 0.3 }, { gap: 40 }],
+    [0.08, { low: 1 }, { gap: 46 }, 'break'],
+  ], { pose: barred(side) });
+};
 const MOVES = {
   shoot: {
     front: [
@@ -80,20 +96,53 @@ const MOVES = {
       [0.11, { right: 1, twist: 0.4 }, { side: 0.6, twist: PI + 1, bend: 0.8 }, 'hit'],
       [0.12, { hands: 1, twist: 0.3 }, { twist: TAU, side: 0.3, bend: -0.4 }, 'end'],
     ]],
-    behind: [() => [[0.12, { hands: 1 }, { bend: -0.5 }], [0.1, { hands: 1, twist: -0.5 }, { twist: 1.3 }, 'end']]],
+    behind: [
+      () => [[0.12, { hands: 1 }, { bend: -0.5 }], [0.1, { hands: 1, twist: -0.5 }, { twist: 1.3 }, 'end']],
+      c => [                                  // 뒤에서 목을 감아 조르며 주저앉음
+        [0.13, { hands: 1, bend: 0.5 }, { gap: c.near - 15, twist: 0, bend: -0.7 }],
+        [0.2, { hands: 1, bend: 0.2, lean: 0.4 }, { twist: 0.25 }],
+        [0.2, { hands: 1, bend: -0.2, lean: -0.4 }, { twist: -0.2, bend: -1 }],
+        [0.12, { hands: 0.7, bend: 0.7 }, { twist: 0, bend: 0.3 }, 'end'],
+      ],
+      c => [                                  // 팔을 등 뒤로 꺾고, 앞으로 메다꽂음
+        [0.12, { right: 1, left: 0.6 }, { bend: 1, twist: 0.4 }],
+        [0.1, { hands: 1, bend: 0.4 }, { bend: 1.3 }, 'crack'],
+        [0.16, { hands: 0.8, bend: 1 }, { gap: c.near + 8, low: 1, twist: 0 }, 'slam'],
+        [0.12, { left: 1, bend: 0.8 }, {}, 'end'],
+      ],
+    ],
   },
 
   take: {                                     // 빈손으로 무기를 든 적을 상대할 때. 마무리는 무기를 빼앗는 것입니다
-    front: [() => [                           // 손목을 꺾고, 팔꿈치로 치고, 빼앗음
-      [0.13, { right: 1 }, { twist: PI + 0.8, bend: 0.4 }],
-      [0.1, { right: 1, left: 1 }, { bend: -0.8 }, 'hit'],
-      [0.13, { hands: 1, twist: -0.3 }, { twist: PI + 0.3 }, 'end'],
-    ]],
+    front: [
+      () => [                                 // 손목을 꺾고, 팔꿈치로 치고, 빼앗음
+        [0.13, { right: 1 }, { twist: PI + 0.8, bend: 0.4 }],
+        [0.1, { right: 1, left: 1 }, { bend: -0.8 }, 'hit'],
+        [0.13, { hands: 1, twist: -0.3 }, { twist: PI + 0.3 }, 'end'],
+      ],
+      () => [                                 // 옆으로 비켜서며 무기 끝을 상대 쪽으로 돌려, 손가락째 비틀어 뺌
+        [0.1, { right: 1, lean: 0.8, twist: 0.2 }, { side: 0.35, turn: 1.3 }],
+        [0.12, { hands: 1, twist: 0.3 }, { turn: 2.7, bend: 0.5 }, 'crack'],
+        [0.12, { left: -0.8, right: 1 }, { bend: -0.6, twist: PI + 0.4 }, 'end'],
+      ],
+      c => [                                  // 팔꿈치를 겨드랑이에 끼우고 꺾음
+        [0.13, { hands: 1, twist: 0.5 }, { side: 0.5, twist: PI - 1.4, bend: 0.5, turn: 0.3, gap: c.near - 8 }],
+        [0.15, { hands: 1, bend: 0.9, twist: 0.3 }, { bend: 1.4 }, 'crack'],
+        [0.12, { left: 1, right: 0.4, bend: 0.3 }, { bend: 0.4, twist: PI - 0.5 }, 'end'],
+      ],
+    ],
     counter: [() => [                         // 덤벼드는 힘을 그대로 돌려, 제 무기에 쓰러지게 함
       [0.12, { right: 1, left: 0.5, twist: 0.4 }, { side: 0.5, twist: PI + 1, bend: 0.6 }, 'hit'],
       [0.12, { hands: 1, twist: 0.4 }, { side: 0.3, twist: PI + 0.2, bend: 1 }, 'end'],
     ]],
-    behind: [() => [[0.12, { hands: 1 }, { bend: 0.6 }], [0.1, { hands: 1 }, { twist: 0.6 }, 'end']]],
+    behind: [
+      () => [[0.12, { hands: 1 }, { bend: 0.6 }], [0.1, { hands: 1 }, { twist: 0.6 }, 'end']],
+      () => [                                 // 무기 든 팔을 등 뒤로 꺾어 올림
+        [0.13, { right: 1, left: 0.6 }, { bend: 0.9, turn: 2.2 }],
+        [0.11, { hands: 1, bend: 0.4 }, { bend: 1.3, turn: 2.9 }, 'crack'],
+        [0.1, { hands: 0.8 }, { bend: 0.6 }, 'end'],
+      ],
+    ],
   },
 };
 /* 둘레의 것을 쓰는 동작은 손에 든 것과 상관없이 같고, 마지막 한 박자만 다릅니다. */
@@ -117,5 +166,5 @@ const AROUND = {
   ],
 };
 
-const MY_POSE = { thrust: 0, turn: 0, left: 0, right: 0, hands: 0, bend: 0, twist: 0 };
+const MY_POSE = { thrust: 0, turn: 0, left: 0, right: 0, hands: 0, bend: 0, lean: 0, twist: 0, low: 0 };
 const ease = (from, to, t) => Object.fromEntries(Object.keys(from).map(key => [key, mix(from[key], to[key] ?? from[key], t)]));

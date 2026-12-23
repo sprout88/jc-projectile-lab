@@ -42,7 +42,7 @@ let corpses = [];
 
 function layCorpse(e, angle, by, stopped) {
   const me = e.type === 'player';
-  const fall = FALLS[by] ?? FALLS.pistol, r = e.def.radius;
+  const fall = e.pose ?? FALLS[by] ?? FALLS.pistol, r = e.def.radius;
   const far = e.down ? 0 : Math.max(0, Math.min(fall.slide * random(0.8, 1.2), sightLine(e.x, e.y, angle) - r));   // 벽이나 엄폐물 앞에서 멈춥니다
   const c = {
     x: e.x, y: e.y, k: r / 20, fall, by, angle: e.down ? e.angle : angle + random(-0.2, 0.2), side: e.down || Math.random() < 0.5 ? 1 : -1, open: e.down ? 1 : 0, alpha: 1,

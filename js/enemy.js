@@ -38,7 +38,7 @@ const ATTACK = {
     if (e.mode === 'dash') {
       e.clock -= dt;
       if (s.gap < d.radius + BODY + 7 && Math.abs(s.off) < 1.2) {
-        if (hurtPlayer(e.angle, d.damage, 200, FOE_TOOLS[e.type])) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
+        if (!slipped(e) && hurtPlayer(e.angle, d.damage, 200, FOE_TOOLS[e.type])) player.bleed = Math.max(player.bleed, d.bleed ?? 0);
         e.clock = 0;
       }
       if (e.clock <= 0 || sightLine(e.x, e.y, e.angle) < d.radius + 5) rest(e);
@@ -67,7 +67,7 @@ const ATTACK = {
         e.kx += Math.cos(e.angle) * 150;
         e.ky += Math.sin(e.angle) * 150;
       }
-      if (s.gap < reach + 12 && Math.abs(s.off) < e.def.sweep * DEG / 2 && s.clear) hurtPlayer(e.angle, e.def.damage, e.def.push, FOE_TOOLS[e.type] ?? 'bat');
+      if (s.gap < reach + 12 && Math.abs(s.off) < e.def.sweep * DEG / 2 && s.clear && !slipped(e)) hurtPlayer(e.angle, e.def.damage, e.def.push, FOE_TOOLS[e.type] ?? 'bat');
       return 0;
     }
     e.wait -= dt;

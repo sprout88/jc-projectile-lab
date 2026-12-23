@@ -15,18 +15,20 @@ function steer() {
   return [dx / length, dy / length];
 }
 
-/* 구르기: 걷던 쪽으로(서 있으면 겨눈 쪽으로) 몸을 던집니다. 무적이 아니라 자리를 빨리 옮기는 것뿐이고, 그동안 공격하지 못합니다.
+/* 스페이스. 걷고 있으면 그쪽으로 구르고, 서 있으면 그 자리에서 숙여 피합니다(js/boxing.js).
+   구르기: 걷던 쪽으로 몸을 던집니다. 무적이 아니라 자리를 빨리 옮기는 것뿐이고, 그동안 공격하지 못합니다.
    일어난 직후에는 잠깐 걸음이 무겁습니다. */
 const ROLL = { time: 0.4, heavy: 0.25 };
 function tumble() {
-  if (over || player.roll || player.winded > 0 || player.grab || player.swing || player.born < 1) return;
+  if (over || player.roll || player.winded > 0 || player.grab || player.swing || player.box || player.born < 1) return;
   const [dx, dy] = steer();
-  player.rollTo = dx || dy ? Math.atan2(dy, dx) : player.angle;
+  if (scene === 'game') begin();
+  if (!dx && !dy) { slip(); return; }
+  player.rollTo = Math.atan2(dy, dx);
   player.roll = 1e-6;
   player.winded = RULES.rollEvery;
   player.draw = 0;
   sound.roll();
-  if (scene === 'game') begin();
 }
 
 function movePlayer(dt) {
@@ -37,7 +39,7 @@ function movePlayer(dt) {
   const fromX = player.x, fromY = player.y, [dx, dy] = steer();
   player.bleed = Math.max(0, player.bleed - dt);
   if (player.bleed && (player.drip = (player.drip ?? 0) - dt) <= 0) { player.drip = 0.18; dripAt(player.x, player.y); }
-  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? player.grab.beats ? 0.15 : 0.5 : 1);
+  const speed = RULES.speed * (firing() ? armed().firePace : 1) * (player.bleed ? RULES.bleeding : 1) * (player.grab ? player.grab.beats ? 0.15 : 0.5 : player.box ? 0.4 : 1);
   player.winded = Math.max(0, player.winded - dt);
   if (player.roll) {
     const pace = RULES.roll / ROLL.time * (1.5 - player.roll) * (player.bleed ? RULES.bleeding : 1);   // 처음에 빠르고 끝에서 느려집니다
@@ -99,10 +101,12 @@ const firing = () => (trigger.held || trigger.tap) && !over && !player.load && !
 function shootPlayer(dt) {
   player.wait -= dt;
   for (const key in player.act) player.act[key] *= Math.exp(-12 * dt);
+  if (player.slip) runSlip(dt);
   if (player.grab) runClinch(dt);
+  else if (player.box) runPunch(dt);          // 치는 동안 누른 것은 다음 주먹으로 이어집니다
   else if (trigger.tap && !player.roll) {
     const e = clinchTarget();
-    if (e) clinch(e);
+    if (e) boxes(e) ? punch(e) : clinch(e);
     else if (!player.gun) {                   // 빈손으로 허공을 움켜쥡니다
       trigger.tap = false;
       if (!over && !player.toss) player.toss = 1;
