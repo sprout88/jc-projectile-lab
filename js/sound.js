@@ -4,98 +4,140 @@
    음원 파일 없이 Web Audio로 그때그때 만들어 냅니다.
    브라우저는 첫 클릭이나 키 입력 뒤에야 소리를 허용하므로, 그때 wakeAudio로 준비합니다. */
 const SOUND_KEY = 'jc-projectile-lab.muted';
-const VOLUME = 0.45;                          // 전체 음량 (0~1)
+const VOLUME = 0.5;                           // 전체 음량 (0~1)
+const ROOM = 0.22;                            // 방의 울림이 섞이는 양 (0~1)
 let audio = null, master = null, hiss = null, muted = false;
+let drift = 1;                                 // 같은 소리도 칠 때마다 높이가 조금씩 다릅니다
 try { muted = localStorage.getItem(SOUND_KEY) === '1'; } catch {}
 
 function wakeAudio() {
   if (!audio) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
-    audio = new Ctx();
-    master = audio.createGain();
-    master.gain.value = muted ? 0 : VOLUME;
-    master.connect(audio.createDynamicsCompressor()).connect(audio.destination);   // 여럿이 한꺼번에 울려도 찢어지지 않게 누릅니다
-    hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);   // 1초짜리 잡음
-    const data = hiss.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    buildMixer(new Ctx());
   }
   if (audio.state === 'suspended') audio.resume();
 }
 
-// volume에서 시작해 duration초 동안 잦아드는 음량 조절기입니다.
-function fadeOut(volume, duration, delay) {
+function buildMixer(ctx) {
+  audio = ctx;
+  hiss = makeNoise(1, () => 1);
+  master = audio.createGain();
+  master.gain.value = muted ? 0 : VOLUME;
+  const press = audio.createDynamicsCompressor();   // 여럿이 한꺼번에 울려도 찢어지지 않게 누릅니다
+  press.connect(audio.destination);
+  master.connect(press);
+  // 작은 방의 짧고 어두운 울림입니다. 소리들이 한 공간에서 나는 것처럼 묶어 줍니다.
+  const room = audio.createConvolver(), dark = audio.createBiquadFilter(), wet = audio.createGain();
+  room.buffer = makeNoise(0.6, k => (1 - k) ** 5);
+  dark.frequency.value = 2200;
+  wet.gain.value = ROOM;
+  master.connect(room).connect(dark).connect(wet).connect(press);
+}
+
+function makeNoise(seconds, shape) {
+  const buffer = audio.createBuffer(1, Math.round(audio.sampleRate * seconds), audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * shape(i / data.length);
+  return buffer;
+}
+
+// rise초 동안 차올랐다가 duration이 끝날 때까지 잦아드는 음량 조절기입니다.
+function swell(volume, duration, delay, rise) {
   const gain = audio.createGain(), t = audio.currentTime + delay;
-  gain.gain.setValueAtTime(volume, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume, t + rise);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
   gain.connect(master);
   return gain;
 }
 
-// 걸러 낸 잡음입니다. 총소리와 부서지는 소리의 거친 부분을 맡습니다.
-function noise(duration, pitch, volume, kind = 'lowpass', to = pitch) {
-  const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), t = audio.currentTime;
+/* ── 재료 ──
+   전자음처럼 들리지 않도록 square나 sawtooth 파형은 쓰지 않고, 음이 크게 미끄러지지도 않습니다. */
+
+// 공기: 걸러 낸 잡음입니다. 화약, 바람, 부스러기를 맡습니다.
+function air(duration, pitch, volume, { to = pitch, kind = 'lowpass', q = 0.7, rise = 0.002, delay = 0 } = {}) {
+  const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), t = audio.currentTime + delay;
   source.buffer = hiss;
+  source.loop = true;
   filter.type = kind;
-  filter.frequency.setValueAtTime(pitch, t);
-  filter.frequency.exponentialRampToValueAtTime(to, t + duration);
-  source.connect(filter).connect(fadeOut(volume, duration, 0));
-  source.start(t, Math.random() * 0.5, duration);
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(pitch * drift, t);
+  filter.frequency.exponentialRampToValueAtTime(to * drift, t + duration);
+  source.connect(filter).connect(swell(volume, duration, delay, rise));
+  source.start(t, Math.random() * 0.9);
+  source.stop(t + duration);
 }
 
-// from에서 to로 미끄러지는 음입니다.
-function tone(from, to, duration, volume, wave = 'triangle', delay = 0) {
+function hum(pitch, to, duration, volume, delay, rise) {
   const osc = audio.createOscillator(), t = audio.currentTime + delay;
-  osc.type = wave;
-  osc.frequency.setValueAtTime(from, t);
-  osc.frequency.exponentialRampToValueAtTime(to, t + duration);
-  osc.connect(fadeOut(volume, duration, delay));
+  osc.frequency.setValueAtTime(pitch * drift, t);
+  osc.frequency.exponentialRampToValueAtTime(to * drift, t + duration);
+  osc.connect(swell(volume, duration, delay, rise));
   osc.start(t);
   osc.stop(t + duration);
 }
-const chord = (notes, gap, duration, volume, wave) => notes.forEach((f, i) => tone(f, f, duration, volume, wave, i * gap));
+
+// 몸통: 가슴께에서 울리는 낮은 쿵 소리입니다.
+const thump = (pitch, duration, volume, delay = 0) => hum(pitch, pitch * 0.6, duration, volume, delay, 0.004);
+
+// 물체: 부딪친 것이 제 몸으로 우는 소리입니다. 배음이 어긋나 있어 음정이 아니라 재질로 들립니다.
+const METAL = [1, 1.51, 2.32, 3.17], WOOD = [1, 1.83, 2.71];
+const knock = (body, pitch, duration, volume, delay = 0) => body.forEach((ratio, i) =>
+  hum(pitch * ratio, pitch * ratio, duration / (1 + i * 0.6), volume / (1 + i), delay, 0.001));
+
+// 걸쇠: 총의 쇠붙이가 짧게 맞물리는 소리입니다.
+function latch(pitch, volume, delay = 0) {
+  air(0.025, pitch * 2.5, volume, { kind: 'bandpass', delay });
+  knock(METAL, pitch, 0.035, volume * 0.3, delay);
+}
 
 const VOICES = {                              // 무기마다 다른 발사음
-  pistol() { noise(0.12, 2400, 0.6); tone(200, 60, 0.1, 0.4); },
-  machinegun() { noise(0.06, 2800, 0.4); tone(170, 70, 0.05, 0.25); },
-  shotgun() { noise(0.3, 1500, 0.9, 'lowpass', 300); tone(130, 38, 0.22, 0.7); },
-  sniper() { noise(0.45, 5000, 0.7, 'lowpass', 400); tone(900, 60, 0.22, 0.4, 'sawtooth'); },
-  rocket() { noise(0.5, 400, 0.8, 'bandpass', 1400); tone(90, 220, 0.35, 0.3, 'sawtooth'); },
-  seeker() { tone(500, 1200, 0.14, 0.16, 'square'); noise(0.1, 1800, 0.25); },
-  bouncer() { tone(760, 260, 0.11, 0.25, 'square'); },
-  flamer() { noise(0.16, 700, 0.4, 'bandpass', 300); },
-  disc() { tone(320, 680, 0.16, 0.3); noise(0.14, 1600, 0.3, 'bandpass', 3200); },
-  tesla() { tone(1500, 200, 0.12, 0.2, 'sawtooth'); noise(0.08, 4200, 0.35, 'highpass'); },
+  pistol() { air(0.03, 5000, 0.5); air(0.17, 1500, 0.7, { to: 300 }); thump(120, 0.12, 0.5); },
+  machinegun() { air(0.02, 4000, 0.3); air(0.09, 1300, 0.45, { to: 350 }); thump(105, 0.07, 0.3); },
+  shotgun() { air(0.04, 4500, 0.6); air(0.42, 1100, 1, { to: 160 }); thump(85, 0.25, 0.8); latch(700, 0.25, 0.3); },
+  sniper() { air(0.04, 8000, 0.8); air(0.7, 1800, 0.8, { to: 140 }); thump(95, 0.22, 0.6); latch(850, 0.2, 0.42); },
+  rocket() { thump(80, 0.18, 0.5); air(0.6, 500, 0.8, { to: 900, rise: 0.05 }); air(0.5, 2200, 0.18, { kind: 'bandpass', rise: 0.08 }); },
+  seeker() { air(0.05, 900, 0.4); air(0.26, 1500, 0.4, { to: 2100, kind: 'bandpass', rise: 0.03 }); },
+  bouncer() { air(0.06, 900, 0.5); knock(WOOD, 210, 0.09, 0.3); },
+  flamer() { air(0.2, 650, 0.35, { to: 380, rise: 0.05 }); },
+  disc() { air(0.24, 1100, 0.6, { to: 1900, kind: 'bandpass', q: 1.5, rise: 0.06 }); knock(METAL, 620, 0.09, 0.05); },
+  tesla() { for (let i = 0; i < 4; i++) air(0.02, 3200, 0.4 - i * 0.07, { kind: 'highpass', delay: i * (0.014 + Math.random() * 0.012) }); air(0.1, 700, 0.4); },
 };
 const sound = {
   shot(id) { VOICES[id](); },
-  enemyShot(big) { noise(0.12, big ? 700 : 1300, 0.4); tone(big ? 90 : 150, 45, 0.12, 0.3); },
-  wound() { noise(0.06, 900, 0.3, 'bandpass'); },                                        // 적이 맞았지만 버팀
-  kill(big) { noise(big ? 0.9 : 0.24, big ? 700 : 1300, big ? 1 : 0.5, 'lowpass', 120); tone(big ? 300 : 620, big ? 30 : 120, big ? 0.9 : 0.18, 0.3, 'square'); },
-  boom(r) { noise(0.35 + r / 400, 900, 0.9, 'lowpass', 80); tone(120, 28, 0.4, 0.8); },  // 폭발. 클수록 깁니다
-  ping() { tone(1300, 900, 0.07, 0.16); },                                               // 튕김
-  clang() { tone(1900, 1500, 0.12, 0.16, 'square'); noise(0.05, 5000, 0.2, 'highpass'); },   // 방패에 막힘
-  crack() { noise(0.2, 1400, 0.5, 'bandpass', 300); },                                   // 엄폐물이나 미사일이 부서짐
-  zap() { tone(2200, 400, 0.08, 0.14, 'sawtooth'); },
-  hurt() { noise(0.18, 700, 0.6); tone(240, 80, 0.2, 0.4, 'sawtooth'); },
-  fall() { tone(280, 40, 0.8, 0.45, 'sawtooth'); },
-  dash() { noise(0.16, 500, 0.5, 'bandpass', 1800); },
-  aim() { tone(1700, 1700, 0.05, 0.1, 'square'); },
-  fuse() { chord([900, 900, 1100], 0.09, 0.05, 0.14, 'square'); },
-  tick(i) { tone(420 + i * 45, 420 + i * 45, 0.035, 0.16, 'square'); },                  // 룰렛이 한 칸 넘어감. 갈수록 높아집니다
-  grab() { chord([660, 990], 0.05, 0.1, 0.2, 'square'); },
-  reload() { noise(0.05, 2600, 0.25, 'highpass'); tone(300, 220, 0.06, 0.2, 'square'); },
-  ready() { noise(0.04, 3000, 0.3, 'highpass'); tone(420, 560, 0.06, 0.22, 'square'); },
-  wave(boss) { boss ? chord([110, 110, 82], 0.22, 0.3, 0.4, 'sawtooth') : chord([330, 440, 660], 0.07, 0.14, 0.18, 'square'); },
-  clear() { chord([523, 659, 784], 0.07, 0.16, 0.2); },
-  won() { chord([523, 659, 784, 1047, 784, 1047], 0.11, 0.26, 0.28); },
-  lost() { chord([392, 330, 262, 196], 0.16, 0.3, 0.28); },
-  click() { tone(520, 900, 0.07, 0.16, 'square'); },
+  enemyShot(big) { air(big ? 0.24 : 0.13, big ? 600 : 850, 0.45, { to: 220 }); thump(big ? 75 : 100, 0.12, 0.3); },
+  wound() { air(0.05, 700, 0.35); knock(WOOD, 150, 0.05, 0.12); },                       // 적이 맞았지만 버팀
+  kill(big) {                                                                            // 쓰러지고, 부스러기가 흩어짐
+    air(big ? 0.9 : 0.2, big ? 700 : 900, big ? 1 : 0.55, { to: 110 });
+    thump(big ? 70 : 95, big ? 0.6 : 0.16, big ? 0.9 : 0.45);
+    air(big ? 0.7 : 0.16, 1800, big ? 0.3 : 0.16, { to: 900, kind: 'bandpass', rise: 0.03, delay: 0.04 });
+  },
+  boom(r) { air(0.05, 3500, 0.6); air(0.5 + r / 300, 800, 1, { to: 70 }); thump(70, 0.5, 0.9); },   // 폭발. 클수록 깁니다
+  ping() { air(0.02, 2500, 0.2, { kind: 'bandpass' }); knock(WOOD, 340, 0.05, 0.12); },  // 튕김
+  clang() { air(0.03, 4000, 0.25, { kind: 'bandpass' }); knock(METAL, 540, 0.2, 0.13); },   // 방패에 막힘
+  crack() { for (const d of [0, 0.03, 0.075]) air(0.07, 1300 - d * 6000, 0.6 - d * 4, { kind: 'bandpass', q: 1.2, delay: d }); thump(110, 0.1, 0.25); },   // 엄폐물이나 미사일이 부서짐
+  zap() { air(0.02, 3500, 0.25, { kind: 'highpass' }); air(0.03, 2600, 0.2, { kind: 'highpass', delay: 0.022 }); },
+  hurt() { air(0.14, 500, 0.8, { to: 200 }); thump(90, 0.22, 0.7); },
+  fall() { thump(75, 0.4, 0.45); air(0.9, 500, 0.4, { to: 90 }); thump(60, 0.35, 0.3, 0.28); },
+  dash() { air(0.24, 500, 0.6, { to: 850, kind: 'bandpass', rise: 0.07 }); },
+  aim() { latch(900, 0.6); },
+  fuse() { for (const d of [0, 0.1, 0.2]) latch(620, 0.45, d); },
+  tick(i) { latch(560, 0.45 + i * 0.015); },                                             // 룰렛이 한 칸 넘어감. 갈수록 또렷해집니다
+  grab() { air(0.07, 900, 0.3); latch(480, 0.4, 0.05); },
+  reload() { latch(520, 0.35); air(0.1, 1500, 0.16, { kind: 'bandpass', rise: 0.03, delay: 0.05 }); },
+  ready() { latch(640, 0.35); latch(430, 0.5, 0.07); },
+  wave(boss) { for (const d of boss ? [0, 0.32, 0.64] : [0]) { thump(boss ? 62 : 80, 0.5, boss ? 0.8 : 0.5, d); air(0.3, 300, boss ? 0.6 : 0.4, { to: 90, delay: d }); } },   // 북
+  clear() { air(0.5, 700, 0.25, { kind: 'bandpass', rise: 0.2 }); thump(90, 0.3, 0.35); },
+  won() { [131, 196, 247, 294].forEach((f, i) => hum(f, f, 2.2, 0.12 - i * 0.02, i * 0.03, 0.05)); thump(65, 0.6, 0.3); },   // 낮고 긴 화음 한 번
+  lost() { [98, 117, 147].forEach((f, i) => hum(f, f * 0.98, 1.8, 0.12 - i * 0.025, 0.1, 0.12)); thump(55, 0.8, 0.45); },
+  click() { latch(500, 0.5); },
 };
 const lately = {};                            // 같은 소리가 한꺼번에 겹치면 하나만 냅니다
 for (const [name, play] of Object.entries(sound)) sound[name] = (...args) => {
   if (!audio || muted || audio.currentTime - (lately[name] ?? -1) < 0.028) return;
   lately[name] = audio.currentTime;
+  drift = 0.94 + Math.random() * 0.12;
   play(...args);
 };
 
