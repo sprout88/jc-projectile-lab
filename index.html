@@ -17,6 +17,7 @@
     <button data-go="weapons">무기 연구실</button>
     <button data-go="enemies">적 연구실</button>
     <button data-go="game">본 게임</button>
+    <button data-go="duel">격투</button>
   </nav>
   <button data-act="night">흑백 뒤집기</button>
   <button data-act="sound">소리 켜짐</button>
@@ -37,6 +38,12 @@
       <label><input type="checkbox" data-lab="immortal">나는 무적</label>
       <label><input type="checkbox" data-lab="frozen">적 멈춤</label>
       <span class="keys">Space 구르기·숙이기 · F 던지기 · Q·E 무기 · R 장전</span>
+    </div>
+    <div data-for="duel">
+      <span class="step" id="duelSpeed">상대 빠르기 <button aria-label="느리게">◀</button><b></b><button aria-label="빠르게">▶</button></span>
+      <span class="step" id="duelZoom">확대 <button aria-label="작게">◀</button><b></b><button aria-label="크게">▶</button></span>
+      <span class="keys by-key">마우스로 기울여 피하기 · 틈이 나면 클릭</span>
+      <span class="keys by-touch">왼손으로 기울여 피하기 · 틈이 나면 오른쪽을 톡</span>
     </div>
     <div data-for="game">
       <button class="again" data-act="retry">처음부터</button>
@@ -96,6 +103,10 @@
         <div><dt>맞은 횟수</dt><dd id="struck"></dd></div>
         <div class="big"><dt>적이 버틴 시간</dt><dd id="lasted"></dd></div>
       </dl>
+      <dl data-for="duel">
+        <div><dt>맞은 횟수</dt><dd id="beaten"></dd></div>
+        <div class="big"><dt>상대</dt><dd id="bout"></dd></div>
+      </dl>
       <button id="pauseButton" aria-label="일시정지">❚❚</button>
     </div>
   </footer>
@@ -136,6 +147,7 @@
 <script src="js/camera.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/panel.js"></script>
+<script src="js/duel.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/input.js"></script>
 <script src="js/main.js"></script>

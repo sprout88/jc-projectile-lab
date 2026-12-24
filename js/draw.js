@@ -257,6 +257,7 @@ function draw(dt = 0) {
 }
 
 function drawWorld(dt) {
+  if (room.solo) { room.paint(); return; }
   const k = world.scale * world.dpr;
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.fillStyle = COLOR.white;

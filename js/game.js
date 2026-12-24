@@ -172,6 +172,7 @@ function stride(o, dt) {
 
 /* ───────── 한 걸음 ───────── */
 function update(dt) {
+  if (room.solo) { room.tick(dt); return; }   // 격투 방은 따로 돕니다
   if (scene !== 'game' || !battle.standing) clock += dt;   // 계획하는 시간은 기록에 넣지 않습니다
   runTweens('game', dt);
   movePlayer(dt);

@@ -31,6 +31,10 @@ addEventListener('keydown', e => {
     if (arrow) e.preventDefault();
     return;
   }
+  if (room.solo && ['Space', 'KeyR', 'KeyF'].includes(code)) {   // 격투 방에는 무기도 구르기도 없습니다. 스페이스는 클릭과 같습니다
+    if (code === 'Space' && !control) { trigger.tap = !e.repeat; e.preventDefault(); }
+    return;
+  }
   if (code === 'Space' && !control) {
     if (fighting() && !e.repeat) tumble();
     e.preventDefault();
@@ -120,7 +124,7 @@ function touchUp(e) {
   if (thumbs.walk?.id === e.pointerId) {
     const t = thumbs.walk;
     const far = Math.hypot(t.x - t.x0, t.y - t.y0);
-    if (performance.now() - t.at < 220 && (far > 24 || far < 6) && fighting()) tumble();   // 왼손 엄지를 짧게 튕기면 구르고, 톡 치면 숙여 피합니다
+    if (performance.now() - t.at < 220 && (far > 24 || far < 6) && fighting() && !room.solo) tumble();   // 왼손 엄지를 짧게 튕기면 구르고, 톡 치면 숙여 피합니다
     thumbs.walk = null; Object.assign(stick, { on: false, x: 0, y: 0 }); }
   if (thumbs.aim?.id === e.pointerId) { thumbs.aim = null; trigger.held = false; }
 }

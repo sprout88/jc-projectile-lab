@@ -23,8 +23,9 @@ canvas{display:block}
 @media (hover:none) and (pointer:coarse){.by-key{display:none}.by-touch{display:inline}}
 
 /* 방마다 감추는 것 */
-[data-scene=game] #list,:is([data-scene=weapons],[data-scene=enemies]) #pauseButton,[data-for]{display:none}
-[data-scene=game] [data-for=game],[data-scene=weapons] [data-for=weapons],[data-scene=enemies] [data-for=enemies]{display:flex!important}
+[data-scene=game] #list,:is([data-scene=weapons],[data-scene=enemies],[data-scene=duel]) #pauseButton,[data-scene=duel] :is(#list,#panel,.arms,#ammoName,#ammoBar,#ammo),[data-for]{display:none}
+[data-scene=game] [data-for=game],[data-scene=weapons] [data-for=weapons],[data-scene=enemies] [data-for=enemies],[data-scene=duel] [data-for=duel]{display:flex!important}
+[data-scene=duel] .bars{justify-content:start}
 
 /* ───────── 위쪽 띠: 방 고르기 ───────── */
 #top{grid-area:top;z-index:2;display:flex;align-items:stretch;gap:4px;height:46px;padding:0 10px;background:var(--black)}

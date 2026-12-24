@@ -96,6 +96,7 @@ const stamp = (t, digits = 0) => `${Math.floor(t / 60)}:${(digits ? (t % 60).toF
 let dps = 0;                                  // 연구실에서 마지막으로 잰 초당 피해
 
 function hud() {
+  if (room.solo) { room.hud(); return; }
   const id = player.gun, w = armed();
   const busy = player.load ? 1 - player.load / 0.7 : 0;
 
